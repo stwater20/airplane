@@ -32,6 +32,12 @@ export const ACHIEVEMENTS = [
   { id: 'oka', name: '沖繩假期', desc: '降落沖繩那霸機場' },
   { id: 'allroutes', name: '環遊資安航線', desc: '三條航線都飛過一次' },
   { id: 'rain', name: '雨中飛行', desc: '在雨天完成一次飛行' },
+  { id: 'tp101', name: '台北 101 觀光', desc: '低空飛近台北 101', secret: true },
+  { id: 'skytree', name: '晴空塔巡禮', desc: '低空飛近東京晴空塔', secret: true },
+  { id: 'capsule', name: '扭蛋獵人', desc: '撞破空中的巨型資安航空扭蛋', secret: true },
+  { id: 'ufo', name: '第三類接觸', desc: '在夜空中遇見 UFO', secret: true },
+  { id: 'paper', name: '紙飛機大師', desc: '解鎖隱藏機型：紙飛機', secret: true },
+  { id: 'rainbow', name: '飛行表演', desc: '輸入秘技，拉出彩虹煙霧', secret: true },
 ];
 export const todayKey = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);   // 以台灣時間換日
 export const todaySeed = () => Number(todayKey().replace(/-/g, ''));

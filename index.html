@@ -270,7 +270,7 @@
   .gl::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
     background: radial-gradient(120% 60% at 20% 0%, rgba(255,255,255,0.18), transparent 60%); }
   .homeHero { text-align: center; margin-bottom: auto; padding-top: 4vh; animation: rise .8s cubic-bezier(.2,.9,.3,1) both; }
-  .brandPill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  .brandPill { cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; font-size: 13px; font-weight: 600;
     background: rgba(255,255,255,0.14); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.22); }
   .logoS { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #2f7be0, #0a84ff); font-weight: 800; font-size: 13px; }
   .homeTitle { margin: 14px 0 6px; font: 800 clamp(48px, 12vw, 92px)/1 var(--sf); letter-spacing: -0.04em;
@@ -461,6 +461,7 @@
       <button class="planeCard" data-plane="narrow"><span>✈️</span><b>窄體客機</b><small>A320 型・均衡</small></button>
       <button class="planeCard" data-plane="wide"><span>🛫</span><b>廣體客機</b><small>777 型・大又穩</small></button>
       <button class="planeCard" data-plane="biz"><span>🛩️</span><b>商務噴射機</b><small>小巧・最靈活</small></button>
+      <button class="planeCard hidden" data-plane="paper"><span>📄</span><b>紙飛機</b><small>隱藏機型</small></button>
     </div>
     <button class="startBig" id="startBtn"><span>開始飛行</span><i class="shine"></i></button>
     <div class="twoTiles">
@@ -542,6 +543,6 @@
   </div>
 </div>
 
-<script type="module" src="js/main.js?v=20261107130638"></script>
+<script type="module" src="js/main.js?v=20261115014143"></script>
 </body>
 </html>

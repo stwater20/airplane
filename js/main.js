@@ -1,19 +1,20 @@
 import * as THREE from 'three';
-import { buildWorld, runways, terrainHeight } from './world.js?v=20261107130638';
-import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261107130638';
-import { Autopilot } from './autopilot.js?v=20261107130638';
-import { HUD } from './hud.js?v=20261107130638';
-import { Casual } from './casual.js?v=20261107130638';
-import { GameAudio } from './audio.js?v=20261107130638';
-import { SpeedFX } from './effects.js?v=20261107130638';
-import { Taoyuan } from './taoyuan.js?v=20261107130638';
-import { DESTS } from './geo.js?v=20261107130638';
-import { Boarding } from './boarding.js?v=20261107130638';
-import { progress, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261107130638';
-import { Terrain } from './terrain.js?v=20261107130638';
-import { Cockpit } from './cockpit.js?v=20261107130638';
-import { Scenery } from './scenery.js?v=20261107130638';
-import { Traffic } from './traffic.js?v=20261107130638';
+import { buildWorld, runways, terrainHeight } from './world.js?v=20261115014143';
+import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261115014143';
+import { Autopilot } from './autopilot.js?v=20261115014143';
+import { HUD } from './hud.js?v=20261115014143';
+import { Casual } from './casual.js?v=20261115014143';
+import { GameAudio } from './audio.js?v=20261115014143';
+import { SpeedFX } from './effects.js?v=20261115014143';
+import { Taoyuan } from './taoyuan.js?v=20261115014143';
+import { DESTS } from './geo.js?v=20261115014143';
+import { Boarding } from './boarding.js?v=20261115014143';
+import { progress, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261115014143';
+import { Terrain } from './terrain.js?v=20261115014143';
+import { Cockpit } from './cockpit.js?v=20261115014143';
+import { EasterEggs } from './eastereggs.js?v=20261115014143';
+import { Scenery } from './scenery.js?v=20261115014143';
+import { Traffic } from './traffic.js?v=20261115014143';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
 // 自動畫質：依實際每秒畫面數調整解析度（手機上避免卡頓）
@@ -91,13 +92,23 @@ sim.audio = new GameAudio();
 sim.runways = runways;
 window.__sim = sim;
 const casual = new Casual(scene, sim, (m) => toast(m));
+// 彩蛋：地標、巨型扭蛋、UFO
+const eggs = new EasterEggs(scene, sim, (id, msg, opts = {}) => {
+  toast(msg);
+  sim.audio.chime(); try { navigator.vibrate?.([40, 60, 40]); } catch { /* 不支援 */ }
+  if (opts.coins) { progress.addCoins(opts.coins); casual.score += opts.coins; refreshCoins(); }
+  if (!sim.autoUsed && !sim.jumped) achieve(id); else if (['tp101', 'skytree', 'capsule', 'ufo'].includes(id)) achieve(id);
+});
+sim.eggs = eggs;
 sim.casualGame = casual;
 const SCALES = [1, 2, 4, 8, 16, 32, 64];
 const CAM_NAMES = ['追蹤視角', '駕駛艙', '自由環繞', '塔台／地面'];
 
 // ───── 輸入 ─────
 const keys = new Set();
-const tapped = new Set();   // 本幀內按過的鍵（快速點按也能生效）
+const tapped = new Set();
+const KONAMI = 'arrowup,arrowup,arrowdown,arrowdown,arrowleft,arrowright,arrowleft,arrowright,b,a';
+const konami = [];   // 本幀內按過的鍵（快速點按也能生效）
 // 以實體按鍵位置判斷，避免中文輸入法影響 e.key
 function keyName(e) {
   const c = e.code || '';
@@ -116,6 +127,14 @@ addEventListener('keydown', (e) => {
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'pageup', 'pagedown'].includes(k)) e.preventDefault();
   if (e.repeat) { keys.add(k); return; }
   keys.add(k); tapped.add(k);
+  // 秘技：↑↑↓↓←→←→BA → 彩虹煙霧
+  konami.push(k); if (konami.length > 10) konami.shift();
+  if (konami.join(',') === KONAMI) {
+    konami.length = 0;
+    sim.rainbow = fx.rainbow = !sim.rainbow;
+    toast(sim.rainbow ? '🌈 秘技成功：彩虹煙霧！' : '彩虹煙霧關閉');
+    if (sim.rainbow) achieve('rainbow');
+  }
   if (!sim.started && (k === 'enter' || k === ' ')) { startGame(true); return; }
   if ((ac.crashed || ac.landed) && k === 'enter') { restart(); return; }
   if (sim.casual) {
@@ -348,6 +367,7 @@ function startGame(easy, daily = false) {
   sim.audio.init();
   sim.daily = daily;
   sim.autoUsed = sim.autoFly = false; sim.jumped = false;
+  eggs.resetFlight();
   document.querySelector('[data-c="auto"]')?.classList.remove('on');
   casual.daily = daily ? todaySeed() : 0;
   if (daily) { env.weather = todaySeed() % 4 === 0 ? 'rain' : 'clear'; env.setTime(['day', 'dawn', 'night'][todaySeed() % 3]); } else pickTime();
@@ -398,6 +418,7 @@ function restart() {
   sim.resetCam = true;
   fx.reset();
   sim.autoUsed = sim.autoFly; sim.jumped = false;
+  eggs.resetFlight();
   if (sim.casual) { if (!sim.daily) pickTime(); applyLivery(); casual.short = true; casual.reset(); casual.setStage(casual.stage); sim.briefT = 0; }
   document.getElementById('result').classList.add('hidden');
   shownResult = false;
@@ -429,7 +450,7 @@ function refreshCoins() {
   document.getElementById('achCount').textContent = `${progress.data.ach.length}/${ACHIEVEMENTS.length}`;
   document.getElementById('achList').innerHTML = ACHIEVEMENTS.map((a) => {
     const got = progress.data.ach.includes(a.id);
-    return `<div class="${got ? '' : 'lock'}"><b>${got ? '🏆' : '🔒'}</b><span>${a.name}<small>${a.desc}</small></span></div>`;
+    return `<div class="${got ? '' : 'lock'}"><b>${got ? (a.secret ? '🥚' : '🏆') : (a.secret ? '❓' : '🔒')}</b><span>${got || !a.secret ? a.name : '隱藏成就'}<small>${got || !a.secret ? a.desc : '自己去找找看吧'}</small></span></div>`;
   }).join('');
   const spin = document.getElementById('spinBtn');
   spin.disabled = progress.data.coins < GACHA_COST;
@@ -498,6 +519,21 @@ function setPlane(type) {
   document.querySelectorAll('[data-plane]').forEach((x) => x.classList.toggle('on', x.dataset.plane === T));
 }
 document.querySelectorAll('[data-plane]').forEach((b) => b.addEventListener('click', () => setPlane(b.dataset.plane)));
+// 彩蛋：連點品牌標誌 7 下解鎖紙飛機
+const showSecrets = () => { if ((progress.data.secret || []).includes('paper')) document.querySelector('[data-plane="paper"]')?.classList.remove('hidden'); };
+showSecrets();
+{
+  let taps = 0, last = 0;
+  document.querySelector('.brandPill')?.addEventListener('click', () => {
+    const now = performance.now(); taps = now - last < 600 ? taps + 1 : 1; last = now;
+    if (taps >= 7) {
+      taps = 0;
+      progress.data.secret = [...new Set([...(progress.data.secret || []), 'paper'])]; progress.save();
+      showSecrets(); setPlane('paper'); achieve('paper');
+      toast('📄 隱藏機型解鎖：紙飛機！');
+    }
+  });
+}
 ac.type = 'narrow';
 setPlane(progress.data.plane || 'narrow');
 
@@ -810,6 +846,7 @@ function frame() {
   if (!sim.paused) taoyuan.update(Math.min(0.1, dt * (sim.started ? Math.min(sim.timeScale, 4) : 1)), !sim.started || (sim.casual && ['briefing', 'takeoff'].includes(casual.stage)) || (!sim.casual && ac.onGround && !ac.touchdown));
   if (!sim.paused) traffic.update(Math.min(1, dt * (sim.started ? sim.timeScale : 1)));
   env.update(clock.elapsedTime);
+  if (sim.started && !sim.paused) eggs.update(dt * Math.min(sim.timeScale, 4), ac, env, casual.stage);
   if (!sim.started) boarding.update(dt, env.mode !== 'day');
   scenery.update(sim.paused ? 0 : dt * Math.min(sim.started ? sim.timeScale : 1, 8), env);
   if (ac.touchdown && !sim.tdSmoke) { scenery.touchdown(ac); sim.tdSmoke = true; }

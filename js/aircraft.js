@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261107130638';
+import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261115014143';
 
 // 單位：SI。機身座標：-Z 前、+Y 上、+X 右
 const G = 9.81;
@@ -99,9 +99,35 @@ export const PLANE_TYPES = {
   narrow: { name: '窄體客機', sub: 'A320 型・180 人', icon: '✈️', scale: 1, roll: 0.5, bank: 40, pax: 180, comfort: 1 },
   wide: { name: '廣體客機', sub: '777 型・320 人', icon: '🛫', scale: 1.4, roll: 0.36, bank: 32, pax: 320, comfort: 0.75 },
   biz: { name: '商務噴射機', sub: '12 人・最靈活', icon: '🛩️', scale: 0.62, roll: 0.78, bank: 48, pax: 12, comfort: 1.25 },
+  paper: { name: '紙飛機', sub: '隱藏機型', icon: '📄', scale: 1, roll: 0.7, bank: 45, pax: 1, comfort: 0.9, secret: true },
 };
 
+// 隱藏機型：巨大紙飛機（摺紙飛鏢造型）
+function paperPlane() {
+  const g = new THREE.Group();
+  const v = (x, y, z) => new THREE.Vector3(x, y, z);
+  const nose = v(0, 0, -21), tL = v(-15, 1.3, 16), tR = v(15, 1.3, 16), cL = v(-1.2, 0, 16), cR = v(1.2, 0, 16), keel = v(0, -4.4, 16);
+  const tris = [[nose, cL, tL], [nose, tR, cR], [nose, keel, cL], [nose, cR, keel]];
+  const pos = [];
+  for (const t of tris) for (const p of t) pos.push(p.x, p.y, p.z);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.computeVertexNormals();
+  const paper = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: 0xfbfbf7, side: THREE.DoubleSide, flatShading: true }));
+  paper.position.y = 1.0;
+  g.add(paper);
+  // 摺線
+  const lines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([nose, cL, nose, cR, nose, keel, v(-7, 0.6, -2), v(-7.5, 0.65, 16), v(7, 0.6, -2), v(7.5, 0.65, 16)]),
+    new THREE.LineBasicMaterial({ color: 0xc8c8c0 }));
+  lines.position.y = 1.0;
+  g.add(lines);
+  const stub = () => { const x = new THREE.Group(); g.add(x); return x; };
+  g.userData = { gear: stub(), strobe: stub(), beacon: stub(), landing: stub() };
+  return g;
+}
+
 export function buildAircraftModel(livery = 0x1b4f9c, type = 'narrow') {
+  if (type === 'paper') return paperPlane();
   const g = new THREE.Group();
   FUS_TEX ||= fuselageTexture(); LOGO_TEX ||= tailLogo(); GLOW_TEX ||= glowTexture();
   const body = new THREE.MeshLambertMaterial({ map: FUS_TEX });

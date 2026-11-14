@@ -58,7 +58,8 @@ export class SpeedFX {
   updateTips(ac, camera, simDt, timeScale, wet) {
     if (!this.tips) return;
     const speed = ac.vel.length();
-    const on = speed > 55 && timeScale <= 4 && !ac.onGround;
+    this.hue = ((this.hue || 0) + simDt * 0.25) % 1;
+    const on = (speed > 55 || (this.rainbow && speed > 20)) && timeScale <= 4 && !ac.onGround;
     const s = ac.mesh.scale.x;
     const strength = Math.min(1, 0.22 + Math.max(0, ac.gLoad - 1) * 1.4 + (wet ? 0.3 : 0));
     const camDir = new THREE.Vector3();
@@ -81,7 +82,13 @@ export class SpeedFX {
         const f = i / t.N, w = (0.12 + f * 0.9) * s;
         const a = i >= n ? 0 : Math.min(1, i / 3) * (1 - f) * strength * 0.85;
         pos.set([p.x + side.x * w, p.y + side.y * w, p.z + side.z * w, p.x - side.x * w, p.y - side.y * w, p.z - side.z * w], i * 6);
-        col.set([1, 1, 1, a, 1, 1, 1, a], i * 8);
+        if (this.rainbow) {
+          // 彩虹煙霧：沿尾跡變換色相，比一般尾跡更濃更寬
+          const c = new THREE.Color().setHSL((f * 1.5 + this.hue) % 1, 0.9, 0.6);
+          const ra = i >= n ? 0 : Math.min(1, i / 3) * (1 - f) * 0.9;
+          col.set([c.r, c.g, c.b, ra, c.r, c.g, c.b, ra], i * 8);
+          pos.set([p.x + side.x * w * 3, p.y + side.y * w * 3, p.z + side.z * w * 3, p.x - side.x * w * 3, p.y - side.y * w * 3, p.z - side.z * w * 3], i * 6);
+        } else col.set([1, 1, 1, a, 1, 1, 1, a], i * 8);
       }
       t.geo.attributes.position.needsUpdate = true; t.geo.attributes.color.needsUpdate = true;
     }

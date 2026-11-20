@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261115014143';
+import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261120221254';
 
 // 單位：SI。機身座標：-Z 前、+Y 上、+X 右
 const G = 9.81;
@@ -307,7 +307,7 @@ export class Aircraft {
     this.vel.set(0, 0, 0);
     this.omega.set(0, 0, 0);
     this.onGround = true;
-    this.crashed = false;
+    this.crashed = false; this.taxiing = false;
     this.landed = null;
     this.touchdown = null;
     this.throttle = 0;
@@ -327,6 +327,8 @@ export class Aircraft {
   step(dt) {
     if (this.crashed) return;
     this.t += dt;
+    // 滑行時位置由滑行動畫控制，不跑物理與墜機判定（滑行道不在跑道上）
+    if (this.taxiing) return;
     const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(this.quat);
     const up = new THREE.Vector3(0, 1, 0).applyQuaternion(this.quat);
     const right = new THREE.Vector3(1, 0, 0).applyQuaternion(this.quat);

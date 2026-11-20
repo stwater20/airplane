@@ -1,8 +1,8 @@
 // 輕鬆模式：自動起飛／巡航／降落，玩家只需拖曳讓飛機穿過金色圓環
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight } from './world.js?v=20261115014143';
-import { DESTS } from './geo.js?v=20261115014143';
-import { GEAR_H } from './aircraft.js?v=20261115014143';
+import { RUNWAY_Y, terrainHeight } from './world.js?v=20261120221254';
+import { DESTS } from './geo.js?v=20261120221254';
+import { GEAR_H } from './aircraft.js?v=20261120221254';
 
 const D2R = Math.PI / 180, KT = 0.514444, FT = 0.3048;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -181,10 +181,12 @@ export class Casual {
     ac.quat.slerp(q, Math.min(1, dt * 3));
     ac.vel.copy(dir).multiplyScalar(13);
     ac.onGround = true; ac.throttle = 0.12; ac.brakes = false;
+    ac.taxiing = true;
   }
 
   finishTaxi() {
     const rw = this.sim.boarding?.rw || this.sim.runways.find((r) => r.id.startsWith('05R'));
+    this.sim.ac.taxiing = false;
     this.sim.ac.placeOnRunway(rw, -1);
     this.sim.timeScale = 1; this.sim.briefT = 0;
     this.taxi = null;
@@ -375,6 +377,7 @@ export class Casual {
   // 跳到指定階段：takeoff / climb / cruise / approach
   jumpTo(stage) {
     const { ac, ap } = this;
+    ac.taxiing = false; this.taxi = null;
     if (window.speechSynthesis) speechSynthesis.cancel();
     if (this.ring) { this.scene.remove(this.ring.mesh); this.ring = null; }
     for (const c of this.coins) this.scene.remove(c);

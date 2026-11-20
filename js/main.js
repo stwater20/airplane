@@ -1,20 +1,20 @@
 import * as THREE from 'three';
-import { buildWorld, runways, terrainHeight } from './world.js?v=20261115014143';
-import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261115014143';
-import { Autopilot } from './autopilot.js?v=20261115014143';
-import { HUD } from './hud.js?v=20261115014143';
-import { Casual } from './casual.js?v=20261115014143';
-import { GameAudio } from './audio.js?v=20261115014143';
-import { SpeedFX } from './effects.js?v=20261115014143';
-import { Taoyuan } from './taoyuan.js?v=20261115014143';
-import { DESTS } from './geo.js?v=20261115014143';
-import { Boarding } from './boarding.js?v=20261115014143';
-import { progress, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261115014143';
-import { Terrain } from './terrain.js?v=20261115014143';
-import { Cockpit } from './cockpit.js?v=20261115014143';
-import { EasterEggs } from './eastereggs.js?v=20261115014143';
-import { Scenery } from './scenery.js?v=20261115014143';
-import { Traffic } from './traffic.js?v=20261115014143';
+import { buildWorld, runways, terrainHeight } from './world.js?v=20261120221254';
+import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261120221254';
+import { Autopilot } from './autopilot.js?v=20261120221254';
+import { HUD } from './hud.js?v=20261120221254';
+import { Casual } from './casual.js?v=20261120221254';
+import { GameAudio } from './audio.js?v=20261120221254';
+import { SpeedFX } from './effects.js?v=20261120221254';
+import { Taoyuan } from './taoyuan.js?v=20261120221254';
+import { DESTS } from './geo.js?v=20261120221254';
+import { Boarding } from './boarding.js?v=20261120221254';
+import { progress, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261120221254';
+import { Terrain } from './terrain.js?v=20261120221254';
+import { Cockpit } from './cockpit.js?v=20261120221254';
+import { EasterEggs } from './eastereggs.js?v=20261120221254';
+import { Scenery } from './scenery.js?v=20261120221254';
+import { Traffic } from './traffic.js?v=20261120221254';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
 // 自動畫質：依實際每秒畫面數調整解析度（手機上避免卡頓）
@@ -836,6 +836,8 @@ function frame() {
       acc -= FIXED; n++;
       if (ac.crashed || ac.landed) break;
     }
+    // 慢的裝置追不上快轉時，丟掉積欠的時間，避免之後（例如轉到進場）一口氣補算造成瞬間衝向地面
+    if (n >= 400 || acc > FIXED * 400) acc = 0;
     if (sim.timeScale > 4) {
       const agl = ac.pos.y - GEAR_H - terrainHeight(ac.pos.x, ac.pos.z);
       if (agl < 3000 * 0.3048 && casual.stage !== 'takeoff') { sim.timeScale = 4; if (!sim.casual) toast('低高度：時間加速降為 x4'); }

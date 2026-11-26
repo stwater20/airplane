@@ -1,8 +1,8 @@
 // 乘客登機：桃園機場遠端停機位
 // 接駁巴士 → 登機梯車 → 左前門；地面有導引線、機位編號、安全錐，引導員揮棒，右側有行李輸送帶車、行李拖車與空廚車
 import * as THREE from 'three';
-import { runways, RUNWAY_Y } from './world.js?v=20261120221254';
-import { GEAR_H } from './aircraft.js?v=20261120221254';
+import { runways, RUNWAY_Y } from './world.js?v=20261126182151';
+import { GEAR_H } from './aircraft.js?v=20261126182151';
 
 const WALKERS = 30;
 const APRON = 1.62;                         // 停機坪地面高度
@@ -37,7 +37,7 @@ export class Boarding {
 
     // ── 地面標線：導引線、停止線、機位編號、機位邊界 ──
     const lineMat = new THREE.MeshBasicMaterial({ color: 0xffd21f });
-    const flat = (w, l, mat, x, z, rot = 0) => { const g = new THREE.PlaneGeometry(w, l); g.rotateX(-Math.PI / 2); const m = add(g, mat, x, 0.02, z, rot); return m; };
+    const flat = (w, l, mat, x, z, rot = 0) => { const g = new THREE.PlaneGeometry(w, l); g.rotateX(-Math.PI / 2); const m = add(g, mat, x, 0.12, z, rot); return m; };
     flat(0.3, 70, lineMat, 0, 8);
     flat(5, 0.5, lineMat, 0, -22 * sc);
     const standTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#ffd21f'; g.font = 'bold 150px -apple-system, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('A5', w / 2, h / 2); });

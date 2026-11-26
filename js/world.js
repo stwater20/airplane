@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { COASTLINES, MOUNTAINS, AIRPORTS, EXTRA_CITIES, toWorld } from './geo.js?v=20261120221254';
+import { COASTLINES, MOUNTAINS, AIRPORTS, EXTRA_CITIES, toWorld } from './geo.js?v=20261126182151';
 
 export const RUNWAY_Y = 2.0;      // 跑道表面高度
 const LAND_Y = 1.0;
@@ -383,7 +383,7 @@ export function buildWorld(scene) {
       const gW = 1300, gL = rw.length + 1600;
       const grass = new THREE.Mesh(scaleUV(new THREE.PlaneGeometry(gW, gL), gW / 96, gL / 96), grassMat);
       grass.rotation.set(-Math.PI / 2, 0, rot);
-      grass.position.set(c.x - dirZ * 120, LAND_Y + 0.4 - rwIndex * 0.05, c.z + dirX * 120);
+      grass.position.set(c.x - dirZ * 120, LAND_Y + 0.4 - rwIndex * 0.1, c.z + dirX * 120);
       grass.receiveShadow = true;
       scene.add(grass);
       rwIndex++;
@@ -416,7 +416,7 @@ export function buildWorld(scene) {
         const tw = new THREE.Mesh(scaleUV(new THREE.PlaneGeometry(23, tl), 1, tl / 40), taxiMat);
         tw.rotation.set(-Math.PI / 2, 0, rot + Math.PI / 2);
         const sAl = f * rw.length, mid = rw.width / 2 + 4 + tl / 2;
-        tw.position.set(c.x + dirX * sAl + px * mid, LAND_Y + 0.62, c.z + dirZ * sAl + pz * mid);
+        tw.position.set(c.x + dirX * sAl + px * mid, LAND_Y + 0.75, c.z + dirZ * sAl + pz * mid);
         tw.receiveShadow = true;
         scene.add(tw);
         for (let k = 0; k <= tl; k += 30) for (const side of [-1, 1]) {

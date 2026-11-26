@@ -1,40 +1,42 @@
 import * as THREE from 'three';
-import { buildWorld, runways, terrainHeight } from './world.js?v=20261120221254';
-import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261120221254';
-import { Autopilot } from './autopilot.js?v=20261120221254';
-import { HUD } from './hud.js?v=20261120221254';
-import { Casual } from './casual.js?v=20261120221254';
-import { GameAudio } from './audio.js?v=20261120221254';
-import { SpeedFX } from './effects.js?v=20261120221254';
-import { Taoyuan } from './taoyuan.js?v=20261120221254';
-import { DESTS } from './geo.js?v=20261120221254';
-import { Boarding } from './boarding.js?v=20261120221254';
-import { progress, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261120221254';
-import { Terrain } from './terrain.js?v=20261120221254';
-import { Cockpit } from './cockpit.js?v=20261120221254';
-import { EasterEggs } from './eastereggs.js?v=20261120221254';
-import { Scenery } from './scenery.js?v=20261120221254';
-import { Traffic } from './traffic.js?v=20261120221254';
+import { buildWorld, runways, terrainHeight } from './world.js?v=20261126182151';
+import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261126182151';
+import { Autopilot } from './autopilot.js?v=20261126182151';
+import { HUD } from './hud.js?v=20261126182151';
+import { Casual } from './casual.js?v=20261126182151';
+import { GameAudio } from './audio.js?v=20261126182151';
+import { SpeedFX } from './effects.js?v=20261126182151';
+import { Taoyuan } from './taoyuan.js?v=20261126182151';
+import { DESTS } from './geo.js?v=20261126182151';
+import { Boarding } from './boarding.js?v=20261126182151';
+import { progress, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261126182151';
+import { Terrain } from './terrain.js?v=20261126182151';
+import { Cockpit } from './cockpit.js?v=20261126182151';
+import { EasterEggs } from './eastereggs.js?v=20261126182151';
+import { Scenery } from './scenery.js?v=20261126182151';
+import { Traffic } from './traffic.js?v=20261126182151';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
 // 自動畫質：依實際每秒畫面數調整解析度（手機上避免卡頓）
 const PR_MAX = Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.5 : 2);
-const quality = { pr: PR_MAX, acc: 0, frames: 0, cool: 0 };
+const quality = { pr: PR_MAX, acc: 0, frames: 0, cool: 0, slow: 0, fast: 0, ceiling: PR_MAX };
 renderer.setPixelRatio(quality.pr);
 function adaptQuality(dt) {
   if (document.hidden) return;
   quality.acc += dt; quality.frames++; quality.cool -= dt;
-  if (quality.acc < 2) return;
+  if (quality.acc < 3) return;
   const fps = quality.frames / quality.acc;
   quality.acc = 0; quality.frames = 0;
   if (quality.cool > 0) return;
+  // 連續兩次偏慢才降、連續三次很順才升，而且不再升回曾經太慢的解析度 → 不會來回切換造成閃爍
+  quality.slow = fps < 34 ? quality.slow + 1 : 0;
+  quality.fast = fps > 58 ? quality.fast + 1 : 0;
   let pr = quality.pr;
-  if (fps < 40) pr = Math.max(0.6, pr - 0.2);
-  else if (fps > 57) pr = Math.min(PR_MAX, pr + 0.1);
+  if (quality.slow >= 2) { quality.ceiling = Math.max(0.6, pr - 0.1); pr = Math.max(0.6, pr - 0.25); }
+  else if (quality.fast >= 3 && pr + 0.1 <= quality.ceiling) pr += 0.1;
   if (Math.abs(pr - quality.pr) > 0.01) {
-    quality.pr = pr; quality.cool = 3;
+    quality.pr = pr; quality.cool = 8; quality.slow = quality.fast = 0;
     renderer.setPixelRatio(pr);
-    renderer.setSize(innerWidth, innerHeight);
   }
 }
 renderer.setSize(innerWidth, innerHeight);
@@ -815,7 +817,19 @@ function updateCamera(dt) {
   sun.position.copy(focus).addScaledVector(env.sunDir, 1000);
   sun.target.position.copy(focus);
   sun.target.updateMatrixWorld();
-  sun.castShadow = (ac.pos.y - GEAR_H) < 1500 && quality.pr >= 0.85;
+  // 陰影：不在飛行中切換 castShadow（切換會讓所有材質重新編譯而閃爍）
+  if (quality.pr < 0.85 && sun.castShadow) sun.castShadow = false;           // 裝置太慢：永久關閉一次
+  renderer.shadowMap.autoUpdate = sun.castShadow;
+  if (sun.castShadow) {
+    // 把陰影相機對齊到貼圖像素格線，飛機移動時陰影邊緣不會抖動
+    const texel = (SHADOW * 2) / sun.shadow.mapSize.x;
+    const L = env.sunDir, upW = Math.abs(L.y) > 0.99 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+    const rX = new THREE.Vector3().crossVectors(upW, L).normalize(), rY = new THREE.Vector3().crossVectors(L, rX);
+    const u = Math.round(focus.dot(rX) / texel) * texel, v = Math.round(focus.dot(rY) / texel) * texel, w = focus.dot(L);
+    const snapped = rX.multiplyScalar(u).addScaledVector(rY, v).addScaledVector(L, w);
+    sun.target.position.copy(snapped); sun.position.copy(snapped).addScaledVector(L, 1000);
+    sun.target.updateMatrixWorld();
+  }
 }
 
 function frame() {

@@ -1,20 +1,20 @@
 import * as THREE from 'three';
-import { buildWorld, runways, terrainHeight } from './world.js?v=20261126182151';
-import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261126182151';
-import { Autopilot } from './autopilot.js?v=20261126182151';
-import { HUD } from './hud.js?v=20261126182151';
-import { Casual } from './casual.js?v=20261126182151';
-import { GameAudio } from './audio.js?v=20261126182151';
-import { SpeedFX } from './effects.js?v=20261126182151';
-import { Taoyuan } from './taoyuan.js?v=20261126182151';
-import { DESTS } from './geo.js?v=20261126182151';
-import { Boarding } from './boarding.js?v=20261126182151';
-import { progress, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261126182151';
-import { Terrain } from './terrain.js?v=20261126182151';
-import { Cockpit } from './cockpit.js?v=20261126182151';
-import { EasterEggs } from './eastereggs.js?v=20261126182151';
-import { Scenery } from './scenery.js?v=20261126182151';
-import { Traffic } from './traffic.js?v=20261126182151';
+import { buildWorld, runways, terrainHeight } from './world.js?v=20261128015628';
+import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261128015628';
+import { Autopilot } from './autopilot.js?v=20261128015628';
+import { HUD } from './hud.js?v=20261128015628';
+import { Casual } from './casual.js?v=20261128015628';
+import { GameAudio } from './audio.js?v=20261128015628';
+import { SpeedFX } from './effects.js?v=20261128015628';
+import { Taoyuan } from './taoyuan.js?v=20261128015628';
+import { DESTS } from './geo.js?v=20261128015628';
+import { Boarding } from './boarding.js?v=20261128015628';
+import { progress, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261128015628';
+import { Terrain } from './terrain.js?v=20261128015628';
+import { Cockpit } from './cockpit.js?v=20261128015628';
+import { EasterEggs } from './eastereggs.js?v=20261128015628';
+import { Scenery } from './scenery.js?v=20261128015628';
+import { Traffic } from './traffic.js?v=20261128015628';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
 // 自動畫質：依實際每秒畫面數調整解析度（手機上避免卡頓）
@@ -140,8 +140,12 @@ addEventListener('keydown', (e) => {
   if (!sim.started && (k === 'enter' || k === ' ')) { startGame(true); return; }
   if ((ac.crashed || ac.landed) && k === 'enter') { restart(); return; }
   if (sim.casual) {
-    if (k === 'c') cycleCam();
-    if (k === 'p' || k === 'escape') sim.paused = !sim.paused;
+    // 電腦快捷鍵：等同點下方工具列按鈕（UI 狀態會一起同步）
+    const press = (c) => document.querySelector(`[data-c="${c}"]`)?.click();
+    const map = { c: 'cam', p: 'pause', escape: 'pause', v: 'voice', m: 'music', o: 'auto', j: 'jump', f: 'photo' };
+    if (map[k]) press(map[k]);
+    if ((k === ' ' || k === 'enter') && getComputedStyle(document.getElementById('skipBtn')).display !== 'none') press('skip');
+    if (k === 'h' || k === '/') document.getElementById('kbHelp')?.classList.toggle('show');
     return;
   }
   switch (k) {
@@ -362,6 +366,11 @@ function startGame(easy, daily = false) {
   setDest(progress.data.dest || 'NRT');
 
   document.body.classList.add('playing');
+  // 電腦版：開場自動秀一次鍵盤說明
+  if (easy && matchMedia('(pointer: fine)').matches) {
+    const kb = document.getElementById('kbHelp'); kb.classList.add('show');
+    clearTimeout(sim.kbT); sim.kbT = setTimeout(() => kb.classList.remove('show'), 9000);
+  }
   document.getElementById('menu').classList.add('hidden');
   // 不播登機時，直接把飛機放到跑道
   if (!easy || casual.short || progress.data.flights > 0) { boarding.stop(); ac.placeOnRunway(startRunway, -1); }
@@ -390,6 +399,9 @@ document.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('clic
   const d = progress.data.daily;
   if (d && d.date === todayKey() && d.best) document.getElementById('dailyInfo').textContent = `今天最佳 ${d.best.toLocaleString()} 分・每天固定的圓環路線`;
 }
+// 工具列滑鼠提示加上快捷鍵
+{ const K = { pause: 'P', cam: 'C', voice: 'V', music: 'M', auto: 'O', jump: 'J', photo: 'F' };
+  document.querySelectorAll('#cbar [data-c]').forEach((b) => { if (K[b.dataset.c]) b.title = `${b.getAttribute('aria-label')}（${K[b.dataset.c]}）`; }); }
 document.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', () => {
   const c = b.dataset.c;
   if (c === 'cam') cycleCam();
@@ -647,11 +659,18 @@ let camInit = false;
 let camRoll = 0;
 const camFwd = new THREE.Vector3(0, 0, -1);
 
+const kbAxis = { x: 0, y: 0 };
 function readControls(dt) {
   const k = (...ks) => ks.some((x) => keys.has(x) || tapped.has(x));
   if (sim.casual) {
-    let x = (k('d', 'arrowright') ? 1 : 0) - (k('a', 'arrowleft') ? 1 : 0);
-    let y = (k('w', 'arrowup') ? 1 : 0) - (k('s', 'arrowdown') ? 1 : 0);
+    // 鍵盤：按住時逐漸加大舵量（約 0.35 秒到滿），放開時較快回中，轉向更細膩不會一下甩太多
+    const kx = (k('d', 'arrowright') ? 1 : 0) - (k('a', 'arrowleft') ? 1 : 0);
+    const ky = (k('w', 'arrowup') ? 1 : 0) - (k('s', 'arrowdown') ? 1 : 0);
+    const ramp = (cur, tgt) => { const r = (tgt === 0 || Math.sign(tgt) !== Math.sign(cur) ? 6 : 3) * dt; return cur + Math.max(-r, Math.min(r, tgt - cur)); };
+    kbAxis.x = ramp(kbAxis.x, kx); kbAxis.y = ramp(kbAxis.y, ky);
+    if (Math.abs(kbAxis.x) < 0.02 && !kx) kbAxis.x = 0;
+    if (Math.abs(kbAxis.y) < 0.02 && !ky) kbAxis.y = 0;
+    let x = kbAxis.x, y = kbAxis.y;
     const portrait = innerHeight > innerWidth;
     const R = sim.stickR = portrait ? 46 : 60;           // 直式手機：拇指移動距離小，搖桿更靈敏
     if (drag.active) {

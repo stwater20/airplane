@@ -56,7 +56,7 @@ def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行
 </section>
 </main>
 <footer>
-  <p>{'Made and maintained by' if lang == 'en' else '由'} <a href="https://sectools.tw/">sectools.tw</a>{'' if lang == 'en' else ' 製作與維護'}・<a href="https://gacha-sho.sectools.tw/">{'SecTools Airlines Gacha' if lang == 'en' else '資安航空扭蛋'}</a></p>
+  <p>{'Made and maintained by' if lang == 'en' else '由'} <a href="https://sectools.tw/tools">sectools.tw</a>{'' if lang == 'en' else ' 製作與維護'}・<a href="https://gacha-sho.sectools.tw/">{'SecTools Airlines Gacha' if lang == 'en' else '資安航空扭蛋'}</a></p>
   <p>{'Terrain' if lang == 'en' else '地形'}：USGS SRTM / GMTED2010、NOAA ETOPO1（Mapzen / AWS Terrain Tiles）・{'Imagery' if lang == 'en' else '地表影像'}：NASA Blue Marble（NASA GIBS）。{'Not affiliated with or endorsed by NASA, USGS or NOAA.' if lang == 'en' else '本遊戲與 NASA、USGS、NOAA 無關，亦未獲其背書。'}</p>
   <p>{'A game for entertainment only — not for real-world navigation.' if lang == 'en' else '本遊戲僅供娛樂，不可用於真實飛航。'}</p>
 </footer>

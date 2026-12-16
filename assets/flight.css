@@ -14,7 +14,21 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline:3px solid
 .homePanel .planeCard.on { border-color:#a4eada; background:#81d7c024; }
 .homePanel .destCard.on { background:linear-gradient(140deg,#008878dc,#006055da); }
 .brandPill { background:#113b427a; }
-.logoS { border:1px solid #ffffffdc; }
+.glyph { width:18px; height:18px; flex:none; vertical-align:middle; fill:none; stroke:currentColor;
+  stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.jet { width:20px; height:20px; display:block; }
+#hPlane .jet { width:17px; height:17px; }
+.dIcon { width:min(100%,94px); height:44px; color:#f2fffc; }
+.profile { width:min(100%,90px); height:25px; margin-bottom:2px; }
+.flightOptions .glyph { color:#ccf6ed; }
+.flightOptions .arrow { width:13px; height:13px; opacity:.8; }
+.tileBtn .tIc { width:25px; height:25px; margin-bottom:3px; stroke-width:1.6; }
+.record .glyph { width:15px; height:15px; color:#ffd4a2; vertical-align:-3px; }
+#preferences summary .glyph { margin-right:3px; vertical-align:-4px; }
+#achList .glyph { color:#a1ebd8; width:21px; height:21px; }
+#achList .lock .glyph { color:inherit; }
+#gallery .glyph { width:26px; height:26px; }
+#capture .glyph { width:21px; height:21px; }
 .boardingPass { padding:0 2px 13px; border-bottom:1px dashed #ffffff4f; margin-bottom:12px; }
 .flightNumber, .airports { display:flex; align-items:center; justify-content:space-between; }
 .flightNumber { font-size:12px; font-weight:600; color:#e8f6f2; }
@@ -31,7 +45,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline:3px solid
 .startBig { display:flex; align-items:center; justify-content:center; gap:9px; }
 .startBig svg { fill:currentColor; width:21px; height:21px; transition:transform .32s; }
 #companyLivery { width:100%; background:var(--fill); color:white; border:1px solid transparent; border-radius:14px; padding:12px; font:600 14px var(--sf); margin-top:14px; }
-#companyLivery::before { content:'S'; padding:3px 6px; margin-right:8px; border:1px solid white; border-radius:50%; background:#00675e; }
+#companyLivery::before { content:''; display:inline-block; width:22px; height:22px; vertical-align:middle; margin-right:8px; background:url(mark.svg) center/contain; }
 #companyLivery[aria-pressed=true] { border-color:#87e9cc; }
 #companyLivery[aria-pressed=true]::after { content:'  ✓'; color:#87e9cc; }
 @media(hover:hover) and (prefers-reduced-motion:no-preference) {
@@ -44,7 +58,9 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline:3px solid
 }
 .planeCards:has([data-plane=paper]:not(.hidden)) { grid-template-columns:repeat(4,1fr); }
 .flightOptions { display:flex; gap:8px; margin-top:10px; }
-.flightOptions button { flex:1; color:white; border:1px solid #ffffff28; border-radius:14px; padding:10px 2px; background:#ffffff17; font-weight:600; font-size:14px; }
+.flightOptions button { display:flex; align-items:center; justify-content:center; gap:7px; flex:1;
+  color:white; border:1px solid #ffffff28; border-radius:14px; padding:10px 2px; background:#ffffff17; font-weight:600; font-size:14px; }
+.planeCard { min-width:0; }
 .tileBtn { min-width:0; padding:10px 8px; align-items:center; text-align:center; }
 .tileBtn b { font-size:14px; }
 .tileBtn small { color:#ffffffcb; }
@@ -69,10 +85,10 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline:3px solid
   .homeHero { padding-top:0; }
   .homePanel { max-height:calc(100dvh - max(224px, 32dvh) - var(--st)); overflow:auto; }
   .homePanel .destCard { padding:6px 3px; border-radius:15px; }
-  .homePanel .dIcon { font-size:23px; }
+  .homePanel .dIcon { height:39px; }
   .homePanel .planeCard { padding:6px 3px; }
   .homePanel .tileBtn { padding-block:7px; }
-  .homePanel .tileBtn .tIc { font-size:18px; }
+  .homePanel .tileBtn .tIc { width:22px; height:22px; }
   .boardingPass { padding-bottom:10px; margin-bottom:9px; }
   .startBig { padding-block:13px; }
   .airports { margin-top:4px; }
@@ -93,9 +109,9 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline:3px solid
   .homePanel .planeCard { padding-block:6px; }
   .startBig { padding-block:14px; }
   .homeCredit { margin-top:5px; }
-  .homePanel .destCard .dIcon { font-size:21px; }
-  .homePanel .planeCard span { font-size:16px; }
-  .tileBtn .tIc { font-size:18px; }
+  .homePanel .destCard .dIcon { height:35px; }
+  .homePanel .planeCard .profile { height:21px; }
+  .tileBtn .tIc { width:22px; height:22px; }
   .homePanel .flightOptions button { padding-block:8px; }
 }
 @media (max-width:599px) {
@@ -110,22 +126,42 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline:3px solid
   .tileBtn { padding-inline:3px; }
   .destCard b, .tileBtn b, .flightOptions button { font-size:13px; }
   .planeCard b { font-size:12px; }
+  .flightOptions button { gap:4px; }
 
   .homeSub { font-size:12px; }
 }
-@media (max-height:530px) and (min-width:600px) {
+@media (max-height:730px) and (max-width:599px) {
+  .homePanel { max-height:calc(100dvh - 218px - var(--st)); }
+  .homePanel .tileBtn .tIc { width:20px; height:20px; margin-bottom:1px; }
+  .homePanel .planeCard .profile { height:20px; }
+  .homePanel .flightOptions, .planeCards, .twoTiles, .startBig { margin-top:7px; }
+  .homePanel .destCard .dIcon { height:32px; }
+  .airports strong { font-size:23px; }
+  .boardingPass { margin-bottom:7px; padding-bottom:7px; }
+  .homeHero .homeSub { display:none; }
+}
+@media (max-height:599px) and (max-width:539px) {
+  .homePanel .planeCard .profile { display:none; }
+}
+@media (max-height:530px) and (min-width:540px) {
   .home { flex-direction:row; padding:8px 14px; align-items:center; gap:12px; }
   .homeHero { width:auto; flex:1; margin:0; padding:0; text-align:left; }
   .homeHero .brandPill { font-size:11px; padding-right:8px; }
   .homeTitle { font-size:clamp(36px,6vw,55px); }
   .homeSub { margin:0; font-size:13px; }
-  .homePanel { overflow:auto; width:55%; max-height:calc(100dvh - 16px); }
-  .homePanel .destCard .dIcon, .homePanel .planeCard span { display:none; }
-  .homePanel .destCard, .homePanel .planeCard { padding-block:7px; }
+  .homePanel { overflow:auto; width:55%; max-height:calc(100dvh - 16px); border-radius:28px; }
+  .homePanel .grabber { display:none; }
+  .homePanel .destCard .dIcon { height:30px; }
+  .homePanel .planeCard .profile { height:19px; }
+  .homePanel .destCard, .homePanel .planeCard { padding-block:5px; }
   .homePanel .startBig, .homePanel .flightOptions, .homePanel .planeCards { margin-top:7px; }
   .homeHero { align-self:flex-start; padding-top:12px; }
   .homePanel .flightOptions button { padding-block:7px; }
+}
 
+@media (max-height:374px) and (min-width:540px) {
+  .homePanel .startBig { padding-block:11px; }
+  .homePanel .destCard .dIcon, .homePanel .planeCard .profile { display:none; }
 }
 
 /* 新功能沿用結算頁的圓角玻璃底和分段選擇器。 */
@@ -315,13 +351,4 @@ body.playing:has(#storyGuide.show) #toast { bottom:calc(185px + var(--sb)); }
 
 @media (prefers-reduced-motion:reduce) {
   .homeHero, .homePanel, dialog[open], .startBig .shine, .sheet { animation:none; }
-}
-@media (max-height:730px) and (max-width:599px) {
-  .homePanel { max-height:calc(100dvh - 218px - var(--st)); }
-  .homePanel .tileBtn .tIc, .homePanel .planeCard span { display:none; }
-  .homePanel .flightOptions, .planeCards, .twoTiles, .startBig { margin-top:7px; }
-  .homePanel .dIcon { font-size:18px; }
-  .airports strong { font-size:23px; }
-  .boardingPass { margin-bottom:7px; padding-bottom:7px; }
-  .homeHero .homeSub { display:none; }
 }

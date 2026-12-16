@@ -36,11 +36,11 @@ def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行
 <meta property="og:description" content="{desc}">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#102e30">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
-<link rel="stylesheet" href="/assets/site.css?v={TODAY}-3">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css?v={TODAY}-4">
 {lds}</head>
 <body>
-<nav class="nav"><div class="in"><a class="brand" href="/">✈️ 資安航空</a>{nav}</div></nav>
+<nav class="nav"><div class="in"><a class="brand" href="/"><img src="/assets/mark.svg" width="22" height="22" alt="">資安航空</a>{nav}</div></nav>
 <header class="hero">
   <div class="eyebrow">{eyebrow}</div>
   <h1>{h1}</h1>
@@ -139,7 +139,7 @@ route_body = '''<section class="card"><h2>三條觀景航線</h2>
 <h3>沖繩那霸機場</h3><p>沖繩的主要機場，緊鄰海岸。遊戲中從北方沿海岸進場 18 號跑道。</p></section>'''
 urls.append(page('/route/', 'zh-Hant', '桃園飛東京成田、大阪關西、沖繩那霸航線介紹：距離與飛行時間｜飛向日本',
                  '桃園（TPE）飛東京成田（NRT）、大阪關西（KIX）、沖繩那霸（OKA）航線介紹：三條觀景航線與拍照景點，包括富士山、明石海峽大橋和慶良間群島。在瀏覽器免費體驗。',
-                 '桃園飛日本航線', 'TPE ✈ NRT・KIX・OKA', '從桃園出發，飛往東京成田、大阪關西或沖繩那霸。在遊戲裡幾分鐘就能飛完，沿途看真實的海岸與山脈。',
+                 '桃園飛日本航線', 'TPE → NRT・KIX・OKA', '從桃園出發，飛往東京成田、大阪關西或沖繩那霸。在遊戲裡幾分鐘就能飛完，沿途看真實的海岸與山脈。',
                  route_body, [{'@context': 'https://schema.org', '@type': 'Article', 'headline': '桃園飛日本航線介紹',
                                'author': {'@type': 'Organization', 'name': 'sectools.tw', 'url': 'https://sectools.tw/'},
                                'publisher': {'@type': 'Organization', 'name': 'sectools.tw'}, 'datePublished': '2026-11-04', 'dateModified': TODAY,

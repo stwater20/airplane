@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- 航點剪影。日輪、遠景與近景分層，縮到小螢幕仍保留輪廓。 -->
+  <symbol id="tokyo" viewBox="0 0 100 48" fill="currentColor">
+    <circle cx="64" cy="13" r="9.5" fill="#ffca91"/>
+    <path opacity=".32" d="M44 37Q59 32 70 17H77Q85 29 98 35V37Z"/>
+    <path d="M64 24L70 17H77L83 24L76 21L74 24L71 21Z"/>
+    <path opacity=".46" d="M6 42V32H12V35H15V26H20V36H22V23H29V33H34V42ZM53 42V31H61V39H65V29H71V35H75V32H80V38H83V30H88V36H93V42Z"/>
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke-width="1.4" d="M10 17H25M20 13H32M87 14H93M4 42H96M13 45H39M62 45H84" opacity=".75"/>
+      <path stroke-width="2.2" d="M44 2V12M34 42Q41 30 42.5 12H45.5Q47 30 54 42M37 36Q44 29 51 36"/>
+      <path stroke-width="1.5" d="M41 17L47 23M47 17L41 23M40 27L49 33M48 27L39 33M25 23V19M85 30V27"/>
+    </g>
+    <path d="M40 12H48V15H40ZM37 23H51L50 27H38ZM10 42V38H17V42ZM23 42V35H28V42ZM57 42V35H60V42ZM77 42V38H81V42Z"/>
+  </symbol>
+
+  <symbol id="osaka" viewBox="0 0 100 48" fill="currentColor">
+    <circle cx="28" cy="15" r="9.5" fill="#ffca91"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <path opacity=".7" d="M9 21H24M69 12H82M77 16H92M4 41H96M14 45H38M45 45H54M64 45H86"/>
+      <path stroke-width="2" d="M45 4Q45 7 49 7H56Q60 7 60 4"/>
+    </g>
+    <path opacity=".5" d="M6 40Q11 36 19 36V33Q12 34 9 31Q11 27 17 28Q21 21 26 29Q32 29 32 32Q29 34 22 33V37L34 40ZM69 40L80 36V32Q74 32 71 30Q72 27 76 27Q82 19 87 27Q92 26 94 30Q91 33 83 32V36L95 40Z"/>
+    <path d="M37 12Q43 13 49 7H56Q62 13 68 12Q63 16 52.5 14Q42 16 37 12Z"/>
+    <path opacity=".68" d="M44 15.5H47V19H44ZM58 15.5H61V19H58ZM40 23.5H44V28H40ZM61 23.5H65V28H61Z"/>
+    <path d="M33 20Q44 21 52.5 15Q61 21 72 20Q68 23 61 22H44Q37 23 33 20Z"/>
+    <path d="M28 28Q36 29 43 24L47 27L52.5 23L58 27L62 24Q69 29 77 28Q73 32 63 31H42Q32 32 28 28Z"/>
+    <path fill-rule="evenodd" d="M36 32H69V36H36ZM40 33V36H43V33ZM46 33V36H49V33ZM51 33V36H54V33ZM56 33V36H59V33ZM62 33V36H65V33Z"/>
+    <path opacity=".8" d="M31 41L36 37H69L74 41Z"/>
+  </symbol>
+
+  <symbol id="okinawa" viewBox="0 0 100 48" fill="currentColor">
+    <circle cx="62" cy="16" r="10" fill="#ffca91"/>
+    <path opacity=".4" d="M28 32Q40 28 46 28T59 30Q76 28 78 25T89 25L97 32Z"/>
+    <path d="M5 40Q24 32 42 39L50 42H5ZM21 37Q27 27 27 14H29Q31 26 26 37Z"/>
+    <path d="M28 15Q13 10 12 24L18 19L18 21L22 17L22 19ZM28 14Q19 0 7 12L15 11L14 13L20 12L19 14ZM28 15Q26 2 15 2L19 6L17 6L24 11ZM28 14Q28 1 41 4L36 7H38L32 11L35 10ZM28 15Q45 4 48 20L41 16L42 18L36 15L37 17ZM28 14Q42 15 38 28L34 22L34 25L31 18Z"/>
+    <path d="M72 33V21L65 33ZM74 33V25L79 33ZM63 35H81L78 38H66Z"/>
+    <path stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" opacity=".83" d="M35 33H59M82 33H96M49 37H57M84 38H92M54 42H80M27 45H42M47 45H59M77 10H90M82 14H95"/>
+  </symbol>
+
+  <!-- 機隊側影，保留舷窗、引擎位置與尾翼塗裝。 -->
+  <symbol id="a320" viewBox="0 0 100 28">
+    <path fill="#87d8c7" d="M21 16L17 2H22L33 15Z"/>
+    <path fill="currentColor" d="M19 14L33 12H71Q76 12 79 15L84 17Q86 19 82 20Q78 21 73 21H39Q27 21 19 16Z"/>
+    <path fill="#ffffff" d="M19 16L13 11H17L25 15ZM20 9L26 7.5L27 9L20 11Z"/>
+    <path fill="#234549" d="M74 13.5L77 14L79 16H73Z"/>
+    <path stroke="#234549" stroke-width="1.8" stroke-dasharray="1.45 1.35" d="M32 15.6H71"/>
+    <path fill="#459888" d="M57 18L37 17L32 12H29L33 19L46 21H54Z"/>
+    <path fill="#9cebd6" stroke="#295955" stroke-width=".8" d="M49 21L57 20Q60 20 59 26H52L49 25Z"/>
+  </symbol>
+  <symbol id="b777" viewBox="0 0 100 28">
+    <path fill="#87d8c7" d="M9 14L5 1H11L24 13Z"/>
+    <path fill="currentColor" d="M5 14L24 10H81Q87 10 91 14L96 16Q99 18 94 19Q90 20 83 20H32Q19 20 5 15Z"/>
+    <path fill="#fff" d="M9 16L1 10H6L18 15ZM8 8L15 6L17 7.5L9 10Z"/>
+    <path fill="#234549" d="M85 11.5L88 12L91 14H84Z"/>
+    <path stroke="#234549" stroke-width="2" stroke-dasharray="1.45 1.35" d="M21 14H37M40 14H58M61 14H82"/>
+    <path fill="#459888" d="M58 17L31 16L22 13H18L41 20H55Z"/>
+    <path fill="#9cebd6" stroke="#295955" stroke-width=".8" d="M48 20L58 18Q62 18 60 26H52L48 24Z"/>
+  </symbol>
+  <symbol id="business" viewBox="0 0 100 28">
+    <path fill="#87d8c7" d="M29 18L25 5H30L41 17Z"/>
+    <path fill="currentColor" d="M22 5H36L38 7H28ZM28 16L44 14H63Q68 14 72 17L79 20Q76 22 68 22H47Q38 22 28 18Z"/>
+    <path fill="#234549" d="M65 15L68 15.5L71 18H64Z"/>
+    <path stroke="#234549" stroke-width="2.6" stroke-linecap="round" stroke-dasharray=".2 3.8" d="M47 17.6H62"/>
+    <path fill="#9cebd6" stroke="#295955" stroke-width=".8" d="M33 14L42 12Q45 12 44 18H37L33 17Z"/>
+    <path fill="#87d8c7" d="M59 20L39 23L34 21H31L40 26L55 23Z"/>
+  </symbol>
+  <symbol id="paper" viewBox="0 0 100 28">
+    <path fill="#8ddfcc" d="M37 15L73 3L42 24Z"/>
+    <path fill="currentColor" d="M24 11L74 2L37 16ZM41 18L74 2L55 26Z"/>
+  </symbol>
+
+  <!-- 航廈與飛行操作。線條和底色由使用位置繼承。 -->
+  <symbol id="aircraft" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M2 5.5H4L7 10.3H10L7.2 2.5H9.7L15.6 10.3H20C24.3 10.3 24.3 13.7 20 13.7H15.6L9.7 21.5H7.2L10 13.7H7L4 18.5H2L3.5 12Z"/>
+  </symbol>
+  <symbol id="depart" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M1 10L3.5 9L7.4 12L11 10.5L5 4L7.5 3L16.1 8.4L19 7.2C23.3 5.5 24.2 9.2 20.7 10.6L6 16.7Z"/>
+    <path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M3 21H21"/>
+  </symbol>
+  <symbol id="yoke" viewBox="0 0 24 24">
+    <path d="M6 4H3C1 15 4 17 9 17H15C20 17 23 15 21 4H18L17 10L14 11H10L7 10ZM10 17V21H14V17M11 14H13"/>
+  </symbol>
+  <symbol id="route" viewBox="0 0 24 24">
+    <path d="M5 16H4.5a3 3 0 0 1 0-6H9M9 20H17a2.5 2.5 0 0 0 0-5H14" stroke-dasharray="2.5 3.2"/>
+    <circle cx="5" cy="18.5" r="2.5"/>
+    <path d="M21 7Q21 10 16 15Q11 10 11 7a5 5 0 0 1 10 0Z"/>
+    <circle cx="16" cy="7" r="1.55" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="M9 5L16 12L9 19"/></symbol>
+  <symbol id="daily" viewBox="0 0 24 24">
+    <rect x="3" y="4.5" width="18" height="16.5" rx="3"/>
+    <path d="M7.5 2V7M16.5 2V7M3 9H21"/>
+    <path d="M8 15L11 18L16.5 12.5" stroke="#a1ebd8" stroke-width="2"/>
+  </symbol>
+  <symbol id="hangar" viewBox="0 0 24 24">
+    <path d="M4.5 20H2V7L12 3L22 7V20H19.5M2 7.5H22"/>
+    <path d="M5 13.5L10 15M19 13.5L14 15M12 10V12M9 18V20M15 18V20"/>
+    <circle cx="12" cy="15" r="2.75" fill="#a1ebd8" stroke="none"/>
+  </symbol>
+  <symbol id="passport" viewBox="0 0 24 24">
+    <rect x="4" y="2.5" width="16" height="19" rx="2.5"/>
+    <g stroke="#a1ebd8" stroke-width="1.2">
+      <circle cx="12" cy="10.3" r="4.6"/>
+      <ellipse cx="12" cy="10.3" rx="1.9" ry="4.6"/>
+      <path d="M7.5 10.3H16.5"/>
+    </g>
+    <path d="M9 18H15"/>
+  </symbol>
+  <symbol id="settings" viewBox="0 0 24 24">
+    <path d="M3 7H6M11 7H21M3 17H13M18 17H21"/>
+    <circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>
+  </symbol>
+  <symbol id="trophy" viewBox="0 0 24 24">
+    <path d="M6 3H18V8C18 18 6 18 6 8ZM6 5H2Q2 12 7 12M18 5H22Q22 12 17 12M12 16V20M8 21H16"/>
+  </symbol>
+  <symbol id="passenger" viewBox="0 0 24 24">
+    <circle cx="14" cy="4" r="2" fill="currentColor"/>
+    <path d="M4 8L7 21H16M11 10L12 15H18L21 21" stroke-width="2.6"/>
+  </symbol>
+  <symbol id="camera" viewBox="0 0 24 24">
+    <path d="M4 7H7L9 4H15L17 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18V9Q2 7 4 7Z"/>
+    <circle cx="12" cy="13" r="4"/>
+  </symbol>
+  <symbol id="keyboard" viewBox="0 0 24 24">
+    <rect x="1" y="5" width="22" height="14" rx="2.5"/>
+    <path d="M5 9H19M5 12H19" stroke-dasharray=".25 3"/>
+    <path d="M8 15H16"/>
+  </symbol>
+  <symbol id="locked" viewBox="0 0 24 24">
+    <rect x="4" y="10" width="16" height="12" rx="3"/>
+    <path d="M7 10V7a5 5 0 0 1 10 0V10M12 15V17"/>
+  </symbol>
+  <symbol id="earned" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M7.5 12L10.5 15L16.5 9"/>
+  </symbol>
+  <symbol id="secret" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M9.5 9a2.6 2.6 0 1 1 4 2.2Q12 12 12 13.5M12 17V17.1"/>
+  </symbol>
+</svg>

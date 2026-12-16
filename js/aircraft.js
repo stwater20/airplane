@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261216155507';
+import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261216175047';
 
 // 單位：SI。機身座標：-Z 前、+Y 上、+X 右
 const G = 9.81;
@@ -109,10 +109,10 @@ function latheAlong(points, segs, phiStart, phiLen, scale = 1) {
 
 // 機型：窄體（預設）、廣體（放大）、商務噴射機（縮小、引擎在機尾）
 export const PLANE_TYPES = {
-  narrow: { name: '窄體客機', sub: 'A320 型・180 人', icon: '✈️', scale: 1, roll: 0.5, bank: 40, pax: 180, comfort: 1 },
-  wide: { name: '廣體客機', sub: '777 型・320 人', icon: '🛫', scale: 1.4, roll: 0.36, bank: 32, pax: 320, comfort: 0.75 },
-  biz: { name: '商務噴射機', sub: '12 人・最靈活', icon: '🛩️', scale: 0.62, roll: 0.78, bank: 48, pax: 12, comfort: 1.25 },
-  paper: { name: '紙飛機', sub: '隱藏機型', icon: '📄', scale: 1, roll: 0.7, bank: 45, pax: 1, comfort: 0.9, secret: true },
+  narrow: { name: '窄體客機', sub: 'A320 型・180 人', scale: 1, roll: 0.5, bank: 40, pax: 180, comfort: 1 },
+  wide: { name: '廣體客機', sub: '777 型・320 人', scale: 1.4, roll: 0.36, bank: 32, pax: 320, comfort: 0.75 },
+  biz: { name: '商務噴射機', sub: '12 人・最靈活', scale: 0.62, roll: 0.78, bank: 48, pax: 12, comfort: 1.25 },
+  paper: { name: '紙飛機', sub: '隱藏機型', scale: 1, roll: 0.7, bank: 45, pax: 1, comfort: 0.9, secret: true },
 };
 
 // 隱藏機型：巨大紙飛機（摺紙飛鏢造型）

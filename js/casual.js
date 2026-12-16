@@ -1,10 +1,10 @@
 // 輕鬆模式：自動起飛／巡航／降落，玩家只需拖曳讓飛機穿過金色圓環
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight } from './world.js?v=20261216155507';
-import { GUIDES, MISSIONS, itinerary, lightAt } from './journeys.js?v=20261216155507';
-import { DESTS } from './geo.js?v=20261216155507';
-import { SHOT_SECONDS, flyPast } from './tour.js?v=20261216155507';
-import { GEAR_H, PLANE_TYPES } from './aircraft.js?v=20261216155507';
+import { RUNWAY_Y, terrainHeight } from './world.js?v=20261216175047';
+import { GUIDES, MISSIONS, itinerary, lightAt } from './journeys.js?v=20261216175047';
+import { DESTS } from './geo.js?v=20261216175047';
+import { SHOT_SECONDS, flyPast } from './tour.js?v=20261216175047';
+import { GEAR_H, PLANE_TYPES } from './aircraft.js?v=20261216175047';
 
 const D2R = Math.PI / 180, KT = 0.514444, FT = 0.3048;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -36,7 +36,7 @@ const SPEAKER = {
   tower: ['塔台 TOWER', '#7fd4ff'],
   atc: ['管制 ATC', '#7fd4ff'],
   pilot: ['機師', '#ffc83d'],
-  crew: ['👨‍副機師', '#b8f5c8'],
+  crew: ['副機師', '#b8f5c8'],
   captain: ['機長廣播', '#ffffff'],
   cabin: ['空服員', '#ffb3d1'],
   gpws: ['自動語音', '#ffb52e'],
@@ -715,7 +715,10 @@ export class Casual {
     }
     $('hBelt').classList.toggle('on', this.belt);
     const cf = Math.round(this.comfort);
-    if (setText('hComfort', `${cf < 50 ? '😣' : cf < 80 ? '🙂' : '😊'} 乘客 ${cf}%`)) $('hComfortWrap').classList.toggle('bad', cf < 50);
+    if (setText('hComfort', `乘客 ${cf}%`)) {
+      $('hComfortWrap').classList.toggle('warn', cf >= 50 && cf < 80);
+      $('hComfortWrap').classList.toggle('bad', cf < 50);
+    }
     $('hComfortWrap').classList.toggle('turb', this.turbT > 0);
     g.textAlign = 'center';
 
@@ -733,7 +736,7 @@ export class Casual {
     // 操作提示
     if ((this.stage === 'climb' || this.stage === 'approach') && !this.sim.autoFly && !stick.active && this.total <= 1 && this.sim.ctrl !== 'buttons') {
       g.font = font(15, 'normal'); g.fillStyle = 'rgba(255,255,255,0.9)';
-      g.fillText(small ? '👆 按住拖曳操控' : '👆 按住螢幕拖曳：左右轉彎、上下爬升／下降', W / 2, H - (small ? 278 : 120) - safeBottom());
+      g.fillText(small ? '按住拖曳操控' : '按住螢幕拖曳：左右轉彎、上下爬升／下降', W / 2, H - (small ? 278 : 120) - safeBottom());
     }
 
     const line = this.guideLine;

@@ -1,7 +1,7 @@
-import { DESTS } from './geo.js?v=20261216155507';
-import { progress } from './progress.js?v=20261216155507';
-import { CHAPTERS, GUIDES, MISSIONS, itinerary, rank } from './journeys.js?v=20261216155507';
-import { readPhotos } from './album.js?v=20261216155507';
+import { DESTS } from './geo.js?v=20261216175047';
+import { progress } from './progress.js?v=20261216175047';
+import { CHAPTERS, GUIDES, MISSIONS, itinerary, rank } from './journeys.js?v=20261216175047';
+import { readPhotos } from './album.js?v=20261216175047';
 
 const $ = id => document.getElementById(id);
 const book = progress.data.passport;
@@ -85,7 +85,7 @@ export async function openPassport() {
         };
       } else {
         const blank = document.createElement('i');
-        blank.textContent = '📷';
+        blank.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#camera"/></svg>';
         tile.append(blank);
       }
       const caption = document.createElement('small');

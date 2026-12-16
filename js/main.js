@@ -1,25 +1,25 @@
 import * as THREE from 'three';
-import { buildWorld, runways, terrainHeight } from './world.js?v=20261216155507';
-import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261216155507';
-import { Autopilot } from './autopilot.js?v=20261216155507';
-import { HUD } from './hud.js?v=20261216155507';
-import { arrivalReport } from './passport.js?v=20261216155507';
-import { storePhoto } from './album.js?v=20261216155507';
-import { MISSIONS, lightAt } from './journeys.js?v=20261216155507';
-import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261216155507';
-import { Casual } from './casual.js?v=20261216155507';
-import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261216155507';
-import { SpeedFX } from './effects.js?v=20261216155507';
-import { Taoyuan } from './taoyuan.js?v=20261216155507';
-import { DESTS } from './geo.js?v=20261216155507';
-import { Boarding } from './boarding.js?v=20261216155507';
-import { progress, todayKey } from './progress.js?v=20261216155507';
-import { Terrain } from './terrain.js?v=20261216155507';
-import { Cockpit } from './cockpit.js?v=20261216155507';
-import { EasterEggs } from './eastereggs.js?v=20261216155507';
-import { landmarks } from './landmarks.js?v=20261216155507';
-import { Scenery } from './scenery.js?v=20261216155507';
-import { Traffic } from './traffic.js?v=20261216155507';
+import { buildWorld, runways, terrainHeight } from './world.js?v=20261216175047';
+import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261216175047';
+import { Autopilot } from './autopilot.js?v=20261216175047';
+import { HUD } from './hud.js?v=20261216175047';
+import { arrivalReport } from './passport.js?v=20261216175047';
+import { storePhoto } from './album.js?v=20261216175047';
+import { MISSIONS, lightAt } from './journeys.js?v=20261216175047';
+import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261216175047';
+import { Casual } from './casual.js?v=20261216175047';
+import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261216175047';
+import { SpeedFX } from './effects.js?v=20261216175047';
+import { Taoyuan } from './taoyuan.js?v=20261216175047';
+import { DESTS } from './geo.js?v=20261216175047';
+import { Boarding } from './boarding.js?v=20261216175047';
+import { progress, todayKey } from './progress.js?v=20261216175047';
+import { Terrain } from './terrain.js?v=20261216175047';
+import { Cockpit } from './cockpit.js?v=20261216175047';
+import { EasterEggs } from './eastereggs.js?v=20261216175047';
+import { landmarks } from './landmarks.js?v=20261216175047';
+import { Scenery } from './scenery.js?v=20261216175047';
+import { Traffic } from './traffic.js?v=20261216175047';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
 // 自動畫質：依實際每秒畫面數調整解析度（手機上避免卡頓）
@@ -149,7 +149,7 @@ addEventListener('keydown', (e) => {
   if (konami.join(',') === KONAMI) {
     konami.length = 0;
     sim.rainbow = fx.rainbow = !sim.rainbow;
-    toast(sim.rainbow ? '🌈 秘技成功：彩虹煙霧！' : '彩虹煙霧關閉');
+    toast(sim.rainbow ? '秘技成功：彩虹煙霧！' : '彩虹煙霧關閉');
     if (sim.rainbow) achieve('rainbow');
   }
   if (sim.casual) {
@@ -785,7 +785,7 @@ function updateCamera(dt) {
     const side = new THREE.Vector3(-runway.z, 0, runway.x);
     const center = ac.pos.clone().addScaledVector(side, -6);
     // 留出玻璃選單的空間，直式把飛機移到標題與面板之間。
-    const compact = innerWidth < 900 && (innerWidth < 600 || innerHeight > 530);
+    const compact = innerWidth < 900 && (innerWidth < 540 || innerHeight > 530);
     const radius = (compact ? Math.max(50,36/camera.aspect) : 46) * PLANE_TYPES[ac.type].scale;
     camera.fov = compact ? 80 : 65;
     const shiftX = compact ? 0 : innerWidth < 900 ? .208 : .092;

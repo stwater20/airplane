@@ -133,11 +133,11 @@ export const AIRPORTS = {
 // 目的地（廣播、介面用文字）
 export const DESTS = {
   NRT: { code: 'NRT', zh: '東京成田', full: 'Tokyo Narita International Airport', fullZh: '東京成田國際機場', city: 'Tokyo Narita',
-    tower: 'Narita Tower', approach: 'Narita Approach', rwy: 'three four left', rwyId: '34L', time: 'about three hours', timeZh: '約三小時', km: 2180, icon: '🗼' },
+    tower: 'Narita Tower', approach: 'Narita Approach', rwy: 'three four left', rwyId: '34L', time: 'about three hours', timeZh: '約三小時', km: 2180 },
   KIX: { code: 'KIX', zh: '大阪關西', full: 'Kansai International Airport', fullZh: '大阪關西國際機場', city: 'Osaka Kansai',
-    tower: 'Kansai Tower', approach: 'Kansai Approach', rwy: 'zero six right', rwyId: '06R', time: 'about two and a half hours', timeZh: '約兩個半小時', km: 1720, icon: '🏯' },
+    tower: 'Kansai Tower', approach: 'Kansai Approach', rwy: 'zero six right', rwyId: '06R', time: 'about two and a half hours', timeZh: '約兩個半小時', km: 1720 },
   OKA: { code: 'OKA', zh: '沖繩那霸', full: 'Naha Airport', fullZh: '沖繩那霸機場', city: 'Okinawa Naha',
-    tower: 'Naha Tower', approach: 'Naha Approach', rwy: 'one eight', rwyId: '18', time: 'about one hour and fifteen minutes', timeZh: '約一小時十五分', km: 650, icon: '🏝️' },
+    tower: 'Naha Tower', approach: 'Naha Approach', rwy: 'one eight', rwyId: '18', time: 'about one hour and fifteen minutes', timeZh: '約一小時十五分', km: 650 },
 };
 
 export const EXTRA_CITIES = [

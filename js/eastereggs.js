@@ -1,8 +1,8 @@
 // 彩蛋：地標（台北 101、東京晴空塔）、巨型資安航空扭蛋、夜晚 UFO
 import * as THREE from 'three';
-import { toWorld } from './geo.js?v=20261216155507';
-import { runways, RUNWAY_Y } from './world.js?v=20261216155507';
-import { GEAR_H } from './aircraft.js?v=20261216155507';
+import { toWorld } from './geo.js?v=20261216175047';
+import { runways, RUNWAY_Y } from './world.js?v=20261216175047';
+import { GEAR_H } from './aircraft.js?v=20261216175047';
 
 const lam = (c, extra = {}) => new THREE.MeshLambertMaterial({ color: c, ...extra });
 
@@ -135,7 +135,7 @@ export class EasterEggs {
     const p = ac.pos;
     // 地標：低空飛近
     for (const L of this.landmarks) {
-      if (!L.found && Math.hypot(p.x - L.x, p.z - L.z) < 1800 && p.y < L.h + 900) { L.found = true; this.onFound(L.id, `🏙️ 發現地標：${L.name}！`); }
+      if (!L.found && Math.hypot(p.x - L.x, p.z - L.z) < 1800 && p.y < L.h + 900) { L.found = true; this.onFound(L.id, `發現地標：${L.name}！`); }
     }
     // 扭蛋：上下漂浮、旋轉，撞到就爆開
     for (const c of this.capsules) {
@@ -145,7 +145,7 @@ export class EasterEggs {
       if (c.mesh.position.distanceTo(p) < 120) {
         c.popped = true;
         this.burst(c.mesh.position);
-        this.onFound('capsule', '🎰 撞破巨型扭蛋！+500 金幣・去 gacha-sho.sectools.tw 轉真的扭蛋', { coins: 500 });
+        this.onFound('capsule', '撞破巨型扭蛋！+500 金幣・去 gacha-sho.sectools.tw 轉真的扭蛋', { coins: 500 });
       }
     }
     // 彩帶
@@ -171,7 +171,7 @@ export class EasterEggs {
       this.ufo.userData.lights.forEach((l, i) => { l.visible = Math.floor(this.t * 6 + i) % 2 === 0; });
       if (this.ufoState === 'hover') {
         this.ufo.position.y += Math.sin(this.t * 2) * 0.3;
-        if (this.ufo.position.distanceTo(p) < 1400) { this.ufoState = 'leave'; this.leaveT = 0; this.onFound('ufo', '🛸 第三類接觸！UFO 一溜煙飛走了'); }
+        if (this.ufo.position.distanceTo(p) < 1400) { this.ufoState = 'leave'; this.leaveT = 0; this.onFound('ufo', '第三類接觸！UFO 一溜煙飛走了'); }
       } else {
         this.leaveT += dt;
         this.ufo.position.y += (40 + this.leaveT * 900) * dt;

@@ -1,8 +1,8 @@
-import { CHAPTERS } from './journeys.js?v=20261216155507';
-import { openPassport, showItinerary } from './passport.js?v=20261216155507';
-import { DESTS } from './geo.js?v=20261216155507';
-import { progress, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261216155507';
-import { GameAudio } from './audio.js?v=20261216155507';
+import { CHAPTERS } from './journeys.js?v=20261216175047';
+import { openPassport, showItinerary } from './passport.js?v=20261216175047';
+import { DESTS } from './geo.js?v=20261216175047';
+import { progress, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261216175047';
+import { GameAudio } from './audio.js?v=20261216175047';
 
 const $ = (id) => document.getElementById(id);
 const menu = $('menu');
@@ -128,7 +128,7 @@ $('distanceSummary').textContent = data.passport.km.toLocaleString() + ' km';
 $('dailySummary').textContent = data.daily?.date === todayKey() ? '最佳 ' + data.daily.best.toLocaleString() : '每日指定航線';
 
 // 首頁與遊戲共用同一個 3D 場景。模組下載期間選單仍可使用。
-const sceneReady = import('./main.js?v=20261216155507').then(game => {
+const sceneReady = import('./main.js?v=20261216175047').then(game => {
   preview = game.previewStand;
   updatePreview();
   return game;
@@ -197,7 +197,8 @@ export function refreshCoins() {
   document.getElementById('achCount').textContent = `${progress.data.ach.length}/${ACHIEVEMENTS.length}`;
   document.getElementById('achList').innerHTML = ACHIEVEMENTS.map((a) => {
     const got = progress.data.ach.includes(a.id);
-    return `<div class="${got ? '' : 'lock'}"><b>${got ? (a.secret ? '🎁' : '✅') : (a.secret ? '❓' : '🔒')}</b><span>${got || !a.secret ? a.name : '隱藏成就'}<small>${got || !a.secret ? a.desc : '自己去找找看吧'}</small></span></div>`;
+    const badge = got ? (a.secret ? 'trophy' : 'earned') : (a.secret ? 'secret' : 'locked');
+    return `<div class="${got ? '' : 'lock'}"><svg class="glyph" role="img" aria-label="${got ? '已解鎖' : '未解鎖'}"><use href="assets/airline.svg#${badge}"/></svg><span>${got || !a.secret ? a.name : '隱藏成就'}<small>${got || !a.secret ? a.desc : '自己去找找看吧'}</small></span></div>`;
   }).join('');
   const spin = document.getElementById('spinBtn');
   spin.disabled = progress.data.coins < GACHA_COST;

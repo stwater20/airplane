@@ -41,7 +41,7 @@
   "publisher": { "@type": "Organization", "name": "sectools.tw", "url": "https://sectools.tw/" }
 }
 </script>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <style>
   :root {
     --accent: #00796d; --green: #30d158; --orange: #ff9f0a; --yellow: #ffd60a; --pink: #ff375f; --indigo: #5e5ce6; --teal: #84e6d5;
@@ -82,8 +82,9 @@
   .belt { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 4px 10px 4px 7px; border-radius: 999px;
     background: var(--fill); color: var(--label3); transition: .3s; }
   .pills { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
-  #hComfortWrap { background: rgba(48,209,88,0.22); color: #d9ffe3; }
-  #hComfortWrap.bad { background: rgba(255,69,58,0.35); color: #fff; }
+  #hComfortWrap { background: #00584cd9; color: #edfffa; }
+  #hComfortWrap.warn { background: #834b14e8; color: #fff3df; }
+  #hComfortWrap.bad { background: #9f322ae8; color: #fff; }
   #hComfortWrap.turb { animation: wobble .25s infinite; }
   @keyframes wobble { 0%,100% { transform: translateX(-1px); } 50% { transform: translateX(1px); } }
   .belt.on { background: rgba(255,159,10,0.92); color: #1c1200; box-shadow: 0 0 16px rgba(255,159,10,0.55); }
@@ -144,7 +145,7 @@
   #achList { display: grid; gap: 6px; margin: 12px 0 4px; }
   #achList div { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: var(--fill); font-size: 13px; }
   #achList div.lock { opacity: 0.45; }
-  #achList b { font-size: 18px; } #achList small { display: block; color: var(--label2); font-size: 11px; }
+  #achList small { display: block; color: var(--label2); font-size: 11px; }
   .sectionTitle { margin: 16px 0 0; font-size: 13px; font-weight: 600; color: var(--label2); }
   #dpad button { position: absolute; width: 66px; height: 66px; border-radius: 50%; color: #fff; display: grid; place-items: center; touch-action: none; cursor: pointer; }
   #dpad button:active, #dpad button.held { background: rgba(0,119,107,0.75); transform: scale(0.94); }
@@ -168,7 +169,7 @@
     opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s; pointer-events: none; z-index: 30; }
   #kbHelp b { display: block; font-size: 14px; margin-bottom: 8px; }
   #kbHelp div { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; color: var(--label); }
-  #kbHelp div span:first-child { opacity: .75; }
+  #kbHelp div span:first-child { opacity: .75; white-space: nowrap; }
   #kbHelp small { display: block; margin-top: 8px; opacity: .6; }
   @media (pointer: fine) and (min-width: 820px) { body.casual.playing #kbHelp { display: block; } }
   #kbHelp.show { opacity: 1; transform: none; }
@@ -258,7 +259,6 @@
   .homeHero { text-align: center; margin-bottom: auto; padding-top: 4vh; animation: rise .8s cubic-bezier(.2,.9,.3,1) both; }
   .brandPill { cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; font-size: 13px; font-weight: 600;
     background: rgba(255,255,255,0.14); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.22); }
-  .logoS { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #079a85, #00574f); font-weight: 800; font-size: 13px; }
   .homeTitle { margin: 14px 0 6px; font: 800 clamp(48px, 12vw, 92px)/1 var(--sf); letter-spacing: -0.04em;
     background: linear-gradient(180deg, #ffffff 30%, rgba(255,255,255,0.9)); -webkit-background-clip: text; background-clip: text; color: transparent;
     text-shadow: 0 10px 40px rgba(0,40,90,0.35); }
@@ -267,7 +267,6 @@
   .destCards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .destCard { position: relative; border: 1px solid rgba(255,255,255,0.16); border-radius: 20px; padding: 12px 6px 10px; cursor: pointer; color: #fff;
     background: rgba(255,255,255,0.08); display: flex; flex-direction: column; align-items: center; gap: 2px; transition: transform .2s, background .2s, border-color .2s, box-shadow .2s; }
-  .destCard .dIcon { font-size: 28px; line-height: 1.2; }
   .destCard b { font-size: 15px; } .destCard small { font-size: 11px; color: rgba(255,255,255,0.65); }
   .destCard.on { background: linear-gradient(160deg, rgba(0,119,107,0.55), rgba(0,82,76,0.74)); border-color: #8ce9d5;
     box-shadow: 0 8px 24px rgba(0,119,107,0.35), inset 0 1px 0 rgba(255,255,255,0.4); transform: translateY(-2px); }
@@ -275,7 +274,7 @@
   .planeCards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
   .planeCard { border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 8px 4px; cursor: pointer; color: #fff; background: rgba(255,255,255,0.06);
     display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 12px; transition: background .2s, border-color .2s; }
-  .planeCard span { font-size: 20px; } .planeCard b { font-size: 13px; } .planeCard small { font-size: 10px; color: rgba(255,255,255,0.6); }
+  .planeCard b { font-size: 13px; } .planeCard small { font-size: 10px; color: rgba(255,255,255,0.6); }
   .planeCard.on { background: rgba(255,255,255,0.22); border-color: rgba(255,255,255,0.6); }
   .destLine { text-align: center; font-size: 12px; color: rgba(255,255,255,0.7); margin: 10px 0 0; min-height: 16px; }
   .startBig { position: relative; overflow: hidden; width: 100%; margin-top: 12px; border: 0; border-radius: 20px; padding: 17px; cursor: pointer;
@@ -289,7 +288,7 @@
   .twoTiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
   .tileBtn { border: 1px solid rgba(255,255,255,0.16); border-radius: 20px; padding: 12px; text-align: left; cursor: pointer; color: #fff;
     background: rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 2px; }
-  .tileBtn .tIc { font-size: 22px; } .tileBtn b { font-size: 15px; } .tileBtn small { font-size: 11px; color: rgba(255,255,255,0.65); }
+  .tileBtn b { font-size: 15px; } .tileBtn small { font-size: 11px; color: rgba(255,255,255,0.65); }
   .settings { margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 10px; }
   .settings summary { text-align: left; font-size: 14px; color: rgba(255,255,255,0.8); }
   .homeLinks { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin-top: 14px; font-size: 13px; }
@@ -336,7 +335,7 @@
   }
   @media (max-width: 700px) { #fcu { top: 8px; right: 8px; transform: scale(.8); transform-origin: top right; } }
 </style>
-<link rel="stylesheet" href="assets/flight.css?v=20261216155507">
+<link rel="stylesheet" href="assets/flight.css?v=20261216175047">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -357,7 +356,7 @@
   <div class="center">
     <div class="island" id="hStage">準備中</div>
     <div class="pills">
-    <div class="belt" id="hComfortWrap"><span id="hComfort">😊 乘客 100%</span></div>
+    <div class="belt" id="hComfortWrap"><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#passenger"/></svg><span id="hComfort">乘客 100%</span></div>
     <div class="belt" id="hBelt">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.2"/><path d="M8 21v-7a4 4 0 0 1 8 0v7"/><path d="M7 11l10 5"/></svg>
       <span>繫好安全帶</span>
@@ -372,7 +371,7 @@
 <div id="hSub" class="glass"><div class="who" id="hWho"></div><div class="en" id="hEn"></div><div class="zh" id="hZh"></div></div>
 <div id="hProg" class="glass">
   <span>TPE</span>
-  <div class="track"><div class="fill" id="hFill"></div><div class="plane" id="hPlane">✈︎</div></div>
+  <div class="track"><div class="fill" id="hFill"></div><div class="plane" id="hPlane"><svg class="jet" aria-hidden="true"><use href="assets/airline.svg#aircraft"/></svg></div></div>
   <span id="hLeft">NRT</span>
 </div>
 
@@ -386,7 +385,7 @@
   <button data-c="music" aria-label="背景音樂"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
   <button data-c="auto" aria-label="自動飛行" title="自動飛行"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.3"/><path d="m16 7-2.5 6.5L7 16l2.5-6.5Z" fill="currentColor" stroke-width="1"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg></button>
   <button data-c="jump" aria-label="跳到階段" title="跳到階段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l7 6-7 6z" fill="currentColor"/><path d="M13 6l6 6-6 6"/></svg></button>
-  <button data-c="photo" aria-label="拍照"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+  <button data-c="photo" aria-label="拍照"><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#camera"/></svg></button>
   <button data-c="cinema" aria-label="療癒飛行" title="療癒飛行（I）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 9V4h5M16 4h5v5M21 15v5h-5M8 20H3v-5M10 8l6 4-6 4Z"/></svg></button>
   <button data-c="tilt" aria-label="傾斜手機操控" class="tiltbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5" transform="rotate(-18 12 12)"/><path d="M3 9a9 9 0 0 1 3-4M21 15a9 9 0 0 1-3 4"/></svg></button>
 </div>
@@ -396,7 +395,7 @@
 <div id="postcard" class="glass">
   <small id="stopIndex"></small>
   <strong id="stopName"></strong>
-  <button id="capture" data-c="capture"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="shootLabel"></span></button>
+  <button id="capture" data-c="capture"><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#camera"/></svg><span id="shootLabel"></span></button>
   <div class="timer"><div id="windowBar"></div></div>
 </div>
 <button id="flightPause" class="glass" data-c="pause" aria-label="暫停">Ⅱ</button>
@@ -450,7 +449,7 @@
 
 <div id="toast" class="glass"></div>
 <div id="kbHelp" class="glass" aria-label="鍵盤操作">
-  <b>⌨️ 鍵盤操作</b>
+  <b><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#keyboard"/></svg> 鍵盤操作</b>
   <div><span>轉向／爬升下降</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或 <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span></div>
   <div><span>滑鼠</span><span>按住拖曳＝搖桿</span></div>
   <div><span>跳過登機／滑行</span><span><kbd>Space</kbd></span></div>
@@ -465,7 +464,7 @@
 
 <main id="menu" class="home">
   <div class="homeHero">
-    <button class="brandPill"><span class="logoS">S</span>資安航空 SecTools Airlines</button>
+    <button class="brandPill"><img src="assets/mark.svg" width="24" height="24" alt="">資安航空 SecTools Airlines</button>
     <h1 class="homeTitle">飛向日本</h1>
     <p class="homeSub">從桃園起飛，前往東京、大阪或沖繩。</p>
   </div>
@@ -475,33 +474,33 @@
       <div class="flightNumber"><span>資安航空　123 號班機</span><span id="aircraftLabel"></span></div>
       <div class="airports" aria-live="polite">
         <div><strong>TPE</strong><small>台灣桃園</small></div>
-        <div class="elapsed"><span id="destInfo"></span><i aria-hidden="true">✈︎</i><span id="flightDistance"></span></div>
+        <div class="elapsed"><span id="destInfo"></span><i aria-hidden="true"><svg class="jet" aria-hidden="true"><use href="assets/airline.svg#aircraft"/></svg></i><span id="flightDistance"></span></div>
         <div><strong id="arrivalCode"></strong><small id="arrivalName"></small></div>
       </div>
     </section>
     <div class="destCards" role="group" aria-label="目的地">
-      <button class="destCard" data-dest="NRT"><span class="dIcon">🗼</span><b>東京成田</b></button>
-      <button class="destCard" data-dest="KIX"><span class="dIcon">🏯</span><b>大阪關西</b></button>
-      <button class="destCard" data-dest="OKA"><span class="dIcon">🏝️</span><b>沖繩那霸</b></button>
+      <button class="destCard" data-dest="NRT"><svg class="dIcon" aria-hidden="true"><use href="assets/airline.svg#tokyo"/></svg><b>東京成田</b></button>
+      <button class="destCard" data-dest="KIX"><svg class="dIcon" aria-hidden="true"><use href="assets/airline.svg#osaka"/></svg><b>大阪關西</b></button>
+      <button class="destCard" data-dest="OKA"><svg class="dIcon" aria-hidden="true"><use href="assets/airline.svg#okinawa"/></svg><b>沖繩那霸</b></button>
     </div>
     <div class="planeCards" role="group" aria-label="機型">
-      <button class="planeCard" data-plane="narrow"><span>✈️</span><b>窄體客機</b><small>A320 型・均衡</small></button>
-      <button class="planeCard" data-plane="wide"><span>🛫</span><b>廣體客機</b><small>777 型・大又穩</small></button>
-      <button class="planeCard" data-plane="biz"><span>🛩️</span><b>商務噴射機</b><small>小巧・最靈活</small></button>
-      <button class="planeCard hidden" data-plane="paper"><span>📄</span><b>紙飛機</b><small>隱藏機型</small></button>
+      <button class="planeCard" data-plane="narrow"><svg class="profile" aria-hidden="true"><use href="assets/airline.svg#a320"/></svg><b>窄體客機</b><small>A320 型・均衡</small></button>
+      <button class="planeCard" data-plane="wide"><svg class="profile" aria-hidden="true"><use href="assets/airline.svg#b777"/></svg><b>廣體客機</b><small>777 型・大又穩</small></button>
+      <button class="planeCard" data-plane="biz"><svg class="profile" aria-hidden="true"><use href="assets/airline.svg#business"/></svg><b>商務噴射機</b><small>小巧・最靈活</small></button>
+      <button class="planeCard hidden" data-plane="paper"><svg class="profile" aria-hidden="true"><use href="assets/airline.svg#paper"/></svg><b>紙飛機</b><small>隱藏機型</small></button>
     </div>
     <div class="flightOptions">
-      <button class="picker" data-open="modes" title="飛行模式">🎮 <span id="modeLabel">輕鬆飛行</span> ›</button>
-      <button data-open="journey">📍 <span id="chapterLabel">航線任務</span> ›</button>
+      <button class="picker" data-open="modes" title="飛行模式"><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#yoke"/></svg><span id="modeLabel">輕鬆飛行</span><svg class="glyph arrow" aria-hidden="true"><use href="assets/airline.svg#chevron"/></svg></button>
+      <button data-open="journey"><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#route"/></svg><span id="chapterLabel">航線任務</span><svg class="glyph arrow" aria-hidden="true"><use href="assets/airline.svg#chevron"/></svg></button>
     </div>
-    <button class="startBig" id="startBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21h18M2 10l2-1 4 3 4-2-6-6 2-1 9 5 2-1c3-1 5 2 2 3.5L7 16z"/></svg><span>開始飛行</span><i class="shine"></i></button>
+    <button class="startBig" id="startBtn"><svg class="jet" aria-hidden="true"><use href="assets/airline.svg#depart"/></svg><span>開始飛行</span><i class="shine"></i></button>
     <div class="twoTiles">
-      <button class="tileBtn" data-open="challenge"><span class="tIc">📅</span><b>今日挑戰</b><small id="dailySummary"></small></button>
-      <button class="tileBtn" data-open="hangar"><span class="tIc">🎰</span><b>機庫與扭蛋</b><small>🪙 <span class="coinBal">0</span></small></button>
-      <button class="tileBtn" data-open="passport"><span class="tIc">📘</span><b>旅行護照</b><small id="distanceSummary"></small></button>
+      <button class="tileBtn" data-open="challenge"><svg class="glyph tIc" aria-hidden="true"><use href="assets/airline.svg#daily"/></svg><b>今日挑戰</b><small id="dailySummary"></small></button>
+      <button class="tileBtn" data-open="hangar"><svg class="glyph tIc" aria-hidden="true"><use href="assets/airline.svg#hangar"/></svg><b>機庫與扭蛋</b><small><span class="coinBal">0</span> 金幣</small></button>
+      <button class="tileBtn" data-open="passport"><svg class="glyph tIc" aria-hidden="true"><use href="assets/airline.svg#passport"/></svg><b>旅行護照</b><small id="distanceSummary"></small></button>
     </div>
     <details id="preferences" class="settings">
-      <summary>⚙️ 飛行設定 <span id="conditions"></span></summary>
+      <summary><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#settings"/></svg> 飛行設定 <span id="conditions"></span></summary>
       <h3>飛行時段</h3>
       <div class="seg" role="group" aria-label="飛行時段">
         <button data-tod="story">沿途光影</button><button data-tod="day">白天</button><button data-tod="dawn">日出</button><button data-tod="sunset">夕陽</button><button data-tod="night">夜晚</button><button data-tod="random">隨機</button>
@@ -521,7 +520,7 @@
       </div>
       <p>療癒飛行、自動觀光、今日挑戰與專業模式從跑道出發。</p>
     </details>
-    <div class="record">🏆 最佳分數 <b class="bestVal">0</b></div>
+    <div class="record"><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#trophy"/></svg> 最佳分數 <b class="bestVal">0</b></div>
     <div class="homeLinks">
       <a href="/guide/">遊戲攻略</a><a href="/route/">航線介紹</a><a href="/faq/">常見問題</a><a href="/en/">English</a>
       <a href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener">資安航空扭蛋</a>
@@ -622,7 +621,7 @@
     <button class="btn primary" id="againBtn">再飛一次</button>
     <div class="twin"><button class="btn gray" id="shareBtn">分享成績</button><button class="btn gray" data-open="hangar">機庫・扭蛋</button></div>
     <button class="btn gray" data-open="passport">查看旅行護照</button>
-    <a class="btn gacha" href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener">🎰 降落後來轉一顆資安航空扭蛋 ›</a>
+    <a class="btn gacha" href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener">降落後來轉一顆資安航空扭蛋 ›</a>
     <button class="btn gray" data-c="menu">回主選單</button>
     <div class="links"><a href="https://sectools.tw/tools" target="_blank" rel="noopener">喜歡嗎？看看 sectools.tw 的更多作品</a></div>
   </div>
@@ -644,6 +643,6 @@
     <button class="btn gray" id="hangarClose">完成</button>
 </dialog>
 
-<script type="module" src="js/lobby.js?v=20261216155507"></script>
+<script type="module" src="js/lobby.js?v=20261216175047"></script>
 </body>
 </html>

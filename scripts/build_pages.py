@@ -9,6 +9,24 @@ TODAY = '2026-12-16'
 NAV = [('/', '開始飛行'), ('/guide/', '遊戲攻略'), ('/route/', '航線介紹'), ('/faq/', '常見問題'), ('/en/', 'English')]
 
 
+SUPPORT_STYLE = """<style>
+/* Buy Me a Coffee */
+.st-support { display: flex; justify-content: center; align-items: center; box-sizing: border-box; width: 100%; padding: 16px 12px; }
+a.st-coffee {
+  display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; max-width: 100%; width: fit-content; min-height: 44px;
+  padding: 10px 18px; gap: 8px; border: 0; border-radius: 24px;
+  background: #ffdd00; color: #202419; text-decoration: none; text-transform: none;
+  font: 700 15px/1.4 system-ui, sans-serif; letter-spacing: normal; white-space: nowrap;
+}
+a.st-coffee svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; }
+a.st-coffee span { font: inherit; color: inherit; letter-spacing: inherit; }
+a.st-coffee:hover { background: #ffcf00; color: #202419; text-decoration: underline; text-underline-offset: 3px; }
+a.st-coffee:focus-visible { outline: 3px solid #356c76; outline-offset: 4px; }
+@media print { .st-support, a.st-coffee { display: none; } }
+</style>"""
+SUPPORT = '<div class="st-support"><a class="st-coffee" href="https://buymeacoffee.com/stwater20" target="_blank" rel="noopener noreferrer" title="Buy Me a Coffee"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>Buy me a coffee</span></a></div>'
+
 def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行'):
     url = SITE + path
     cur = ' aria-current="page"'
@@ -38,7 +56,7 @@ def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行
 <meta name="theme-color" content="#102e30">
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css?v={TODAY}-4">
-{lds}</head>
+{lds}{SUPPORT_STYLE if lang == 'en' else ''}</head>
 <body>
 <nav class="nav"><div class="in"><a class="brand" href="/"><img src="/assets/mark.svg" width="22" height="22" alt="">資安航空</a>{nav}</div></nav>
 <header class="hero">
@@ -55,7 +73,7 @@ def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行
   <a class="cta" href="/">{cta}</a>
 </section>
 </main>
-<footer>
+{SUPPORT if lang == 'en' else ''}<footer>
   <p>{'Made and maintained by' if lang == 'en' else '由'} <a href="https://sectools.tw/tools">sectools.tw</a>{'' if lang == 'en' else ' 製作與維護'}・<a href="https://gacha-sho.sectools.tw/">{'SecTools Airlines Gacha' if lang == 'en' else '資安航空扭蛋'}</a></p>
   <p>{'Terrain' if lang == 'en' else '地形'}：USGS SRTM / GMTED2010、NOAA ETOPO1（Mapzen / AWS Terrain Tiles）・{'Imagery' if lang == 'en' else '地表影像'}：NASA Blue Marble（NASA GIBS）。{'Not affiliated with or endorsed by NASA, USGS or NOAA.' if lang == 'en' else '本遊戲與 NASA、USGS、NOAA 無關，亦未獲其背書。'}</p>
   <p>{'A game for entertainment only — not for real-world navigation.' if lang == 'en' else '本遊戲僅供娛樂，不可用於真實飛航。'}</p>

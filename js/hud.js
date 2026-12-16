@@ -1,7 +1,7 @@
-import { COASTLINES, ROUTE, toLonLat } from './geo.js?v=20261128015628';
-import { FLAP_NAMES, GEAR_H } from './aircraft.js?v=20261128015628';
-import { terrainHeight } from './world.js?v=20261128015628';
-import { wrap180 } from './autopilot.js?v=20261128015628';
+import { COASTLINES, ROUTE, toLonLat } from './geo.js?v=20261216155507';
+import { FLAP_NAMES, GEAR_H } from './aircraft.js?v=20261216155507';
+import { terrainHeight } from './world.js?v=20261216155507';
+import { wrap180 } from './autopilot.js?v=20261216155507';
 
 const R2D = 180 / Math.PI;
 const GREEN = '#3dff8a', CYAN = '#4fe3ff', MAG = '#ff5cf0', AMBER = '#ffb52e', WHITE = '#f4f7fb';
@@ -326,7 +326,7 @@ export class HUD {
     g.font = '11px ui-monospace, monospace'; g.textAlign = 'left'; g.fillStyle = MAG;
     g.fillText(`→ ${wpt.name}  ${wd.toFixed(0)} NM`, x0 + 6, y0 - 24);
     g.fillStyle = WHITE;
-    g.fillText(`NRT ${dist.toFixed(0)} NM  ETE ${Math.floor(ete / 60)}:${String(Math.floor(ete % 60)).padStart(2, '0')}`, x0 + 6, y0 - 9);
+    g.fillText(`${ap.dest} ${dist.toFixed(0)} NM  ETE ${Math.floor(ete / 60)}:${String(Math.floor(ete % 60)).padStart(2, '0')}`, x0 + 6, y0 - 9);
     g.font = '9px ui-monospace, monospace'; g.fillStyle = 'rgba(255,255,255,0.6)'; g.textAlign = 'right';
     g.fillText('M 切換縮放', x0 + size - 4, y0 + size - 4);
   }

@@ -1,0 +1,327 @@
+/* 首頁沿用停機坪、玻璃面板與系統字體。 */
+#view { position:fixed; inset:0; background:linear-gradient(#487cb3,#94c5ed 55%,#42546b); }
+body:not(.playing) :is(#credits,#hud) { display:none; }
+button { cursor:pointer; }
+button:disabled { cursor:default; opacity:.56; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline:3px solid #86cfff; outline-offset:2px; }
+.home { justify-content:flex-start; }
+.brandPill { color:white; }
+.homeHero, .homePanel { flex-shrink:0; }
+.homePanel { background-color:rgba(17,39,41,.29); scrollbar-width:thin; scrollbar-color:#ffffff54 transparent; }
+.homePanel .grabber { background:#ffffff50; }
+.homePanel :is(.planeCard,.tileBtn,.flightOptions button) { transition:background .18s, border-color .18s, transform .18s; }
+.homePanel .planeCard small { color:#ffffffc9; }
+.homePanel .planeCard.on { border-color:#a4eada; background:#81d7c024; }
+.homePanel .destCard.on { background:linear-gradient(140deg,#008878dc,#006055da); }
+.brandPill { background:#113b427a; }
+.logoS { border:1px solid #ffffffdc; }
+.boardingPass { padding:0 2px 13px; border-bottom:1px dashed #ffffff4f; margin-bottom:12px; }
+.flightNumber, .airports { display:flex; align-items:center; justify-content:space-between; }
+.flightNumber { font-size:12px; font-weight:600; color:#e8f6f2; }
+.flightNumber span:first-child::before { content:''; display:inline-block; margin-right:7px; width:7px; height:7px; border-radius:50%; background:#ffba71; }
+.flightNumber #aircraftLabel { font:600 13px var(--sfr); letter-spacing:.06em; }
+.airports { margin-top:7px; }
+.airports div { display:grid; gap:2px; }
+.airports div:last-child { text-align:right; }
+.airports strong { font:700 31px/1.1 var(--sfr); letter-spacing:.025em; }
+.airports small { font-size:13px; font-weight:500; color:#fff; }
+.elapsed { flex:1; margin:0 7%; text-align:center; font-size:11px; color:#ecf6f4; font-variant-numeric:tabular-nums; }
+.elapsed i { display:flex; align-items:center; gap:8px; font:20px/1 var(--sf); color:#ffd4a2; }
+.elapsed i::before, .elapsed i::after { content:''; flex:1; border-top:1px dashed #e8fffa90; }
+.startBig { display:flex; align-items:center; justify-content:center; gap:9px; }
+.startBig svg { fill:currentColor; width:21px; height:21px; transition:transform .32s; }
+#companyLivery { width:100%; background:var(--fill); color:white; border:1px solid transparent; border-radius:14px; padding:12px; font:600 14px var(--sf); margin-top:14px; }
+#companyLivery::before { content:'S'; padding:3px 6px; margin-right:8px; border:1px solid white; border-radius:50%; background:#00675e; }
+#companyLivery[aria-pressed=true] { border-color:#87e9cc; }
+#companyLivery[aria-pressed=true]::after { content:'  ✓'; color:#87e9cc; }
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .startBig:hover svg { transform:translate(3px,-3px); }
+  .homePanel :is(.destCard,.planeCard,.tileBtn,.flightOptions button):hover { transform:translateY(-2px); }
+  .startBig:hover { filter:brightness(1.09); }
+}
+@media(prefers-reduced-transparency:reduce) {
+  .home .gl, .glass, dialog, .sheet { backdrop-filter:none; background:#21383c; }
+}
+.planeCards:has([data-plane=paper]:not(.hidden)) { grid-template-columns:repeat(4,1fr); }
+.flightOptions { display:flex; gap:8px; margin-top:10px; }
+.flightOptions button { flex:1; color:white; border:1px solid #ffffff28; border-radius:14px; padding:10px 2px; background:#ffffff17; font-weight:600; font-size:14px; }
+.tileBtn { min-width:0; padding:10px 8px; align-items:center; text-align:center; }
+.tileBtn b { font-size:14px; }
+.tileBtn small { color:#ffffffcb; }
+.tileBtn:hover, .flightOptions button:hover, .planeCard:not(.on):hover, .destCard:not(.on):hover { background:#ffffff2b; }
+#preferences h3 { font:600 13px var(--sf); margin:14px 0 6px; }
+#preferences .seg { margin:0; }
+#preferences [aria-label="飛行時段"] { display:grid; grid-template-columns:repeat(3,1fr); }
+#preferences p, .record { font-size:12px; margin:8px 0 0; line-height:1.5; color:#ffffffbf; }
+.record { text-align:center; }
+#conditions { float:right; font-size:12px; color:#c8eee8; }
+.homeLinks { margin-top:8px; gap:6px 12px; }
+.homeLinks a { color:#c6f7eb; }
+.homeCredit { color:#ffffffa8; }
+@media (min-width:900px) {
+  .home { padding-block:18px; justify-content:space-between; align-items:safe center; }
+  .homePanel { max-height:calc(100dvh - 44px); overflow:auto; scrollbar-width:thin; }
+  .homeHero { width:calc(100% - 460px); align-self:flex-start; padding-top:8vh; }
+  .homeTitle { font-size:clamp(54px,7.4vw,92px); }
+  .homeSub { max-width:410px; }
+}
+@media (max-width:899px) {
+  .homeHero { padding-top:0; }
+  .homePanel { max-height:calc(100dvh - max(224px, 32dvh) - var(--st)); overflow:auto; }
+  .homePanel .destCard { padding:6px 3px; border-radius:15px; }
+  .homePanel .dIcon { font-size:23px; }
+  .homePanel .planeCard { padding:6px 3px; }
+  .homePanel .tileBtn { padding-block:7px; }
+  .homePanel .tileBtn .tIc { font-size:18px; }
+  .boardingPass { padding-bottom:10px; margin-bottom:9px; }
+  .startBig { padding-block:13px; }
+  .airports { margin-top:4px; }
+  .airports strong { font-size:26px; }
+  .homeTitle { margin-top:6px; }
+  .homeTitle { font-size:clamp(46px,11vw,68px); margin:9px 0 5px; }
+  .homeSub { margin:0 10px; font-size:14px; }
+  .homePanel { padding:17px 14px calc(13px + var(--sb)); }
+  .homePanel .grabber { margin:-6px auto 11px; }
+
+  .homeCredit { margin-top:7px; }
+}
+@media (max-height:780px) {
+  .home { padding-block:12px; }
+  .homePanel { padding-top:14px; }
+  .homePanel .tileBtn { padding-block:6px; }
+  .homePanel .destCard { padding-block:7px; }
+  .homePanel .planeCard { padding-block:6px; }
+  .startBig { padding-block:14px; }
+  .homeCredit { margin-top:5px; }
+  .homePanel .destCard .dIcon { font-size:21px; }
+  .homePanel .planeCard span { font-size:16px; }
+  .tileBtn .tIc { font-size:18px; }
+  .homePanel .flightOptions button { padding-block:8px; }
+}
+@media (max-width:599px) {
+  .home { padding:calc(12px + var(--st)) 0 0; }
+  .homePanel { margin-top:0; }
+  .homeHero { width:100%; }
+  .homeLinks { font-size:12px; }
+
+}
+@media (max-width:380px) {
+  .homePanel { padding-inline:10px; }
+  .tileBtn { padding-inline:3px; }
+  .destCard b, .tileBtn b, .flightOptions button { font-size:13px; }
+  .planeCard b { font-size:12px; }
+
+  .homeSub { font-size:12px; }
+}
+@media (max-height:530px) and (min-width:600px) {
+  .home { flex-direction:row; padding:8px 14px; align-items:center; gap:12px; }
+  .homeHero { width:auto; flex:1; margin:0; padding:0; text-align:left; }
+  .homeHero .brandPill { font-size:11px; padding-right:8px; }
+  .homeTitle { font-size:clamp(36px,6vw,55px); }
+  .homeSub { margin:0; font-size:13px; }
+  .homePanel { overflow:auto; width:55%; max-height:calc(100dvh - 16px); }
+  .homePanel .destCard .dIcon, .homePanel .planeCard span { display:none; }
+  .homePanel .destCard, .homePanel .planeCard { padding-block:7px; }
+  .homePanel .startBig, .homePanel .flightOptions, .homePanel .planeCards { margin-top:7px; }
+  .homeHero { align-self:flex-start; padding-top:12px; }
+  .homePanel .flightOptions button { padding-block:7px; }
+
+}
+
+/* 新功能沿用結算頁的圓角玻璃底和分段選擇器。 */
+dialog { width:min(455px,92vw); max-width:none; max-height:90dvh; padding:24px 20px 20px;
+  background:rgba(20,37,40,.86); color:var(--label); border:1px solid #ffffff27; border-radius:28px;
+  -webkit-backdrop-filter:var(--sat); backdrop-filter:var(--sat); box-shadow:0 24px 68px #0006; }
+dialog::backdrop { background:#0005; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+dialog[open] { animation:rise .24s ease-out; }
+dialog h2 { font-size:24px; margin:0 38px 14px 0; }
+dialog p { font-size:14px; line-height:1.6; color:#ffffffbf; }
+dialog h3 { font-size:16px; margin:18px 0 10px; }
+dialog .dismiss:not(.btn) { position:absolute; right:16px; top:18px; width:35px; height:35px; border-radius:50%;
+  border:0; color:var(--label); background:var(--fill); font:500 24px/1 var(--sf); }
+dialog .dismiss:hover { background:#ffffff38; }
+dialog .grabber { margin-top:-13px; }
+.options { display:grid; gap:8px; }
+.options button { border-radius:16px; padding:13px 14px; text-align:left; color:var(--label);
+  font-size:16px; border:1px solid #ffffff14; background:var(--fill); }
+.options button[aria-pressed=true] { background:#00958052; border-color:#7fe3c9; }
+.options button:not(:disabled):hover { border-color:#88e9cd; }
+.options small { display:block; font-size:13px; line-height:1.5; margin-top:4px; color:#ffffffc7; }
+.autoTag { display:block; font-size:13px; color:#98edda; margin-top:7px; font-weight:500; }
+#dailyRoute { font-size:16px; font-weight:600; }
+#dailyInfo, #taskReport b, #missionBrief b { color:#94edda; }
+#taskReport p { margin:6px 0; }
+#toast { z-index:8; }
+#result .sheet { max-height:94dvh; overflow:auto; }
+#result .grabber { margin-top:-6px; }
+#result .muted { color:var(--label2); }
+#result .btn.gray, #hangar .btn.gray, #filmConfirm .btn.gray, #pauseSheet .btn.gray { color:#a9f0df; }
+#hangar .liv.locked { opacity:.75; }
+@media (max-width:599px) {
+  dialog { width:100%; margin:auto 0 0; border-radius:28px 28px 0 0; padding:26px 16px calc(20px + var(--sb)); max-height:94dvh; }
+  .stats div { padding-inline:1px; }
+}
+
+/* 旅行護照 */
+.portrait { display:block; flex-shrink:0; width:50px; aspect-ratio:1; border-radius:50%; background:#385855 url(art/crew.webp) 0 8% / 200% auto no-repeat; }
+.portrait.attendant { background-position-x:100%; }
+.introCrew, .rankPanel { display:flex; align-items:center; gap:12px; border-radius:18px; padding:12px;
+  background:var(--fill); margin-bottom:12px; }
+#journey .introCrew p { margin:0; color:var(--label); }
+#journeyChoices em, #branchList span { float:right; font-style:normal; font-size:12px; color:#a1ecdc; }
+#journeyNote, #missionBrief p, #passport p { font-size:13px; margin:7px 0; }
+#passport h3 { display:flex; justify-content:space-between; }
+.rankPanel .portrait { width:70px; }
+.rankPanel div { flex:1; }
+#passport .rankPanel p { margin:3px 0; color:white; }
+.rankPanel b { font:700 24px var(--sfr); }
+.rankPanel progress { width:100%; height:6px; border:0; border-radius:6px; overflow:hidden; display:block; accent-color:var(--accent); }
+.rankPanel progress::-webkit-progress-bar { background:#ffffff2b; }
+.rankPanel progress::-webkit-progress-value { background:var(--accent); }
+.rankPanel small, #branchList small, #saveStatus { display:block; font-size:12px; color:var(--label2); margin-top:6px; }
+.bookTabs [aria-pressed=true] { background:#ffffff38; font-weight:600; }
+#stamps, #gallery { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; text-align:center; }
+.stamp { --stamp:#ff8383; font-size:12px; color:var(--label2); }
+.stamp.KIX { --stamp:#84c9ff; }
+.stamp.OKA { --stamp:#74e1bc; }
+.stamp div { border:2px dashed #ffffff52; border-radius:50%; width:min(100%,100px); aspect-ratio:1; margin:0 auto 6px; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+.stamp.inked div { border:3px double; color:var(--stamp); transform:rotate(-7deg); }
+.stamp.KIX.inked div { transform:rotate(6deg); }
+.stamp svg { width:51%; height:34%; stroke:currentColor; fill:none; stroke-width:2.4; stroke-linecap:round; }
+.stamp b { font:700 15px var(--sfr); }
+.stamp small { display:block; font-size:11px; }
+#branchList div { border-top:1px solid var(--sep); padding:10px 0; font-size:14px; }
+#saveStatus { margin-top:13px; }
+#gallery button, #gallery > div { background:var(--fill); padding:5px; border:0; border-radius:12px; color:inherit; }
+#gallery button:hover { outline:2px solid var(--accent); }
+#gallery :is(img,i) { width:100%; aspect-ratio:1.28; object-fit:cover; display:grid; place-items:center; border-radius:8px; background:#ffffff0d; font-style:normal; }
+#gallery i { opacity:.5; }
+#gallery small { display:block; margin:4px 0 1px; font-size:12px; }
+#print { width:min(850px,100vw); }
+#print img { display:block; max-width:100%; max-height:55vh; margin:auto; border-radius:12px; }
+#arrival:not(:empty) { background:var(--fill); margin-top:12px; padding:12px; border-radius:16px; font-size:14px; }
+.arrivalLine, .missionScores { display:flex; align-items:center; justify-content:space-between; }
+#arrival small { display:block; text-align:left; margin:4px 0; color:#ffffffbc; }
+#arrival p, #albumStatus { color:#99edda; font-size:13px; }
+.missionScores { font-size:12px; gap:4px; }
+.missionScores span { flex:1; margin-top:6px; }
+.missionScores b { display:block; color:var(--green); }
+
+/* 觀景、拍照與駕駛介面 */
+#cbar button:hover:not(.on) { background:#ffffff26; }
+.playing #hBelt:not(.on) { visibility:hidden; }
+.playing #hSub .zh:empty { display:none; }
+#flightPause, #postcard { display:none; }
+body.pro #flightPause { display:block; position:fixed; left:12px; top:calc(54px + var(--st)); z-index:2; border-radius:13px; width:42px; height:42px; color:white; cursor:pointer; font-weight:bold; }
+body:not([data-stage="approach"],[data-stage="climb"]) #dpad, body[data-stage="cruise"] :is(#chud, #kbHelp, #hSub) {display:none !important;}
+body[data-stage="cruise"] #postcard { display:flex; position:fixed; left:3vw; top:calc(3vh + var(--st)); flex-direction:column; align-items:flex-start; gap:6px; text-shadow:0 2px 8px #112f50ba; }
+
+#postcard { border-radius:20px; padding:12px 15px; }
+#postcard strong { font:700 clamp(20px,2.2vw,30px)/1.2 var(--sf); }
+#postcard small { font-size:13px; color:white; }
+#capture { display:flex; align-items:center; gap:7px; width:100%; justify-content:center; border:none; border-radius:14px; background:var(--accent); padding:10px; color:white; font-size:15px; font-weight:600; }
+#capture:disabled { opacity:1; }
+.golden #capture { color:#3b2704; background:#ffcf3b; border-color:#ffea9a; }
+#capture:disabled { background:#046454; cursor:default; }
+.timer { width:140px; height:6px; border-radius:8px; background:linear-gradient(to right,#132f2ebb 35.7%, #ffcd33 35.7% 64.3%,#132f2ebb 64.3%); }
+#windowBar { position:relative; width:100%; height:100%; }
+#windowBar::before { content:''; position:absolute; left:-2px; top:-3px; width:4px; height:12px; background:white; border-radius:4px; box-shadow:0 1px 3px #333; }
+#capture:disabled + .timer { visibility:hidden; }
+body[data-stage="cruise"] #skipBtn { left:auto; transform:none; right:3vw; top:calc(3vh + var(--st)); bottom:auto; background:var(--glass); font-size:14px; }
+#album:not(:empty) { display:flex; flex-wrap:wrap; justify-content:center; margin-top:12px; gap:6px; }
+#album small { width:100%; margin-bottom:4px; }
+#album a { width:31%; }
+#album img { display:block; width:100%; aspect-ratio:1.6; object-fit:cover; border-radius:8px; }
+@media (orientation:portrait) {
+  #album img { aspect-ratio:.83; }
+}
+@media (min-width:990px) {
+  #hProg { width: min(360px, calc(100vw - 685px)); left:55%; }
+}
+@media (max-width:989px) {
+  #cbar { gap:0; }
+  #hProg { width:min(340px, calc(100vw - 419px)); left:auto; right:12px; transform:none; }
+}
+@media (max-width:679px) {
+  #hProg { width:calc(100vw - 24px); bottom:calc(74px + var(--sb)); }
+  #cbar { width:calc(100vw - 24px); justify-content:space-between; }
+  #cbar button { width:min(40px, (100vw - 36px) / 8); }
+  body.btnmode:not([data-stage="cruise"]) #skipBtn { bottom:calc(139px + var(--sb)); }
+  .playing #hSub .zh {font-size:13px;}
+}
+@media (max-height:520px) {
+  #chud .pills, .playing #hSub:has(.zh:not(:empty)) .en, #kbHelp {display:none !important;}
+  .playing #hSub {font-size:12px;}
+  body.playing:not([data-stage="cruise"]) #skipBtn { bottom:calc(80px + var(--sb)); }
+}
+.playing #toast { top: auto; bottom:calc(110px + var(--sb));  }
+body.pro #toast { bottom:auto; top:calc(120px + var(--st)); }
+.playing #cbar button[data-c=auto] { width:auto; padding:0 10px; display:flex; gap:6px; font-size:13px; font-weight:650; }
+.playing #cbar [data-c=auto]::after { content:"自動飛行"; }
+.playing.auto #cbar [data-c=auto]::after { content:"自動中"; }
+@media(max-width:1199px) {
+  .playing #cbar button[data-c=auto] { width:44px; padding:0; display:grid; gap:0; align-content:center; }
+  .playing #cbar [data-c=auto] svg { width:18px; height:18px; }
+  .playing #cbar [data-c=auto]::after { content:"自動"; font-size:10px; }
+}
+@media(max-width:679px) {
+  .playing #cbar button[data-c=auto] { width:min(40px, (100vw - 36px)/8); }
+  .playing #toast { bottom:calc(126px + var(--sb)); }
+  body.casual.playing #credits { bottom:calc(63px + var(--sb)); font-size:0; right:12px; }
+  body.casual.playing #credits::after { content:'地形 USGS / NOAA · 影像 NASA Blue Marble'; font-size:8px; }
+}
+@media(max-width:599px) {
+  body.btnmode.playing:is([data-stage="climb"], [data-stage="approach"]) #toast { bottom:calc(277px + var(--sb)); }
+  #result .sheet { padding-top:16px; }
+  #result .btn { padding-block:12px; }
+
+  #result .stats b { font-size:clamp(14px,4.4vw,18px); }
+}
+
+#storyGuide, #cinemaHint { display:none; position:fixed; left:50%; transform:translateX(-50%); pointer-events:none; }
+#cinemaHint.show { display:block; bottom:calc(28px + var(--sb)); padding:10px 18px; border-radius:20px; width:max-content; max-width:90vw; font-size:14px; }
+#storyGuide.show { display:flex; align-items:center; gap:12px; width:min(435px,90vw); border-radius:20px; bottom:calc(87px + var(--sb)); padding:10px 14px; }
+#storyGuide b { font-size:13px; color:#b5f1e3; }
+#storyGuide p { font-size:14px; margin:3px 0 0; line-height:1.45; }
+body.playing:has(#result:not(.hidden)) #storyGuide,
+body.cinema.playing :is(#hud,#chud,#hSub,#postcard,#skipBtn,#hProg,#cbar,#kbHelp,#toast,#dpad,#credits,#storyGuide) { display:none !important; }
+body.playing:has(#storyGuide.show) #toast { bottom:calc(185px + var(--sb)); }
+@media(min-width:990px) and (max-width:1199px) {
+  #hProg { width:min(325px,calc(100vw - 750px)); left:56%; }
+}
+@media(min-width:680px) and (max-width:989px) {
+  #hProg { width:min(360px,calc(100vw - 460px)); }
+}
+@media(max-width:679px) {
+  #cbar button, .playing #cbar button[data-c=auto] { width:min(42px,(100vw - 37px)/9); }
+  #storyGuide.show { bottom:calc(123px + var(--sb)); padding:9px 12px; gap:6px; }
+  #storyGuide p { font-size:13px; line-height:1.38; margin:2px 0 0; }
+  #storyGuide i { width:41px; }
+  body.playing:has(#storyGuide.show) #toast { bottom:calc(218px + var(--sb)); }
+  body.btnmode[data-stage=approach] #storyGuide { display:none; }
+  body.btnmode[data-stage=climb] #storyGuide { display:none; }
+}
+@media(max-height:540px) {
+  #storyGuide.show { left:12px; transform:none; width:320px; padding:6px 9px; gap:5px; bottom:calc(76px + var(--sb)); }
+  #storyGuide i { width:38px; }
+  #storyGuide p { font-size:12px; margin-top:1px; line-height:1.35; }
+  #storyGuide b {font-size:12px;}
+  body.btnmode:not([data-stage=cruise]) #storyGuide { display:none !important; }
+}
+@media(max-height:630px) and (max-width:599px) {
+  #storyGuide.show { width:calc(100vw - 26px); bottom:calc(118px + var(--sb)); }
+  body:not([data-stage="cruise"]) #storyGuide.show {display:none;}
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .homeHero, .homePanel, dialog[open], .startBig .shine, .sheet { animation:none; }
+}
+@media (max-height:730px) and (max-width:599px) {
+  .homePanel { max-height:calc(100dvh - 218px - var(--st)); }
+  .homePanel .tileBtn .tIc, .homePanel .planeCard span { display:none; }
+  .homePanel .flightOptions, .planeCards, .twoTiles, .startBig { margin-top:7px; }
+  .homePanel .dIcon { font-size:18px; }
+  .airports strong { font-size:23px; }
+  .boardingPass { margin-bottom:7px; padding-bottom:7px; }
+  .homeHero .homeSub { display:none; }
+}

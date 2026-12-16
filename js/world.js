@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { COASTLINES, MOUNTAINS, AIRPORTS, EXTRA_CITIES, toWorld } from './geo.js?v=20261128015628';
+import { COASTLINES, MOUNTAINS, AIRPORTS, EXTRA_CITIES, toWorld } from './geo.js?v=20261216155507';
 
 export const RUNWAY_Y = 2.0;      // 跑道表面高度
 const LAND_Y = 1.0;
@@ -185,19 +185,44 @@ function runwayTexture(lengthM, widthM, labels) {
   return tex;
 }
 
-function softSprite() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const g = c.getContext('2d');
-  const grd = g.createRadialGradient(64, 64, 4, 64, 64, 64);
-  grd.addColorStop(0, 'rgba(255,255,255,0.95)');
-  grd.addColorStop(0.5, 'rgba(255,255,255,0.55)');
-  grd.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = grd;
-  g.fillRect(0, 0, 128, 128);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
+// 將四組雲的輪廓和明暗放在同一張紋理，所有雲只需一次繪製。
+function cumulus() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024; canvas.height = 512;
+  const g = canvas.getContext('2d');
+  // 先疊出整朵雲的密度，最後才統一打光，避免每團水氣都各自帶一圈亮邊。
+  for (let cloud = 0; cloud < 4; cloud++) {
+    g.save();
+    g.translate((cloud % 2) * 512, Math.floor(cloud / 2) * 256);
+    for (let i = 0; i < 150; i++) {
+      const u = Math.random(), x = 45 + u * 422;
+      const envelope = Math.sin(u * Math.PI) * (.64 + .33 * Math.sin(x * .033 + cloud * 2));
+      const y = 179 - (30 + Math.random() * 80) * envelope + Math.random() * 18;
+      const r = 8 + Math.random() * 27 + 29 * envelope;
+      const gradient = g.createRadialGradient(x, y, 0, x, y, r);
+      gradient.addColorStop(0, '#ffffffa6');
+      gradient.addColorStop(.54, '#ffffff62');
+      gradient.addColorStop(1, '#ffffff00');
+      g.fillStyle = gradient;
+      g.fillRect(x-r, y-r, r*2, r*2);
+    }
+    g.restore();
+  }
+  const img = g.getImageData(0, 0, canvas.width, canvas.height);
+  const grain = fbmTexture(128, [[0,0],[1,0xffffff]], 54);
+  const noise = grain.image.getContext('2d').getImageData(0,0,128,128).data;
+  for (let y=0; y<canvas.height; y++) for (let x=0; x<canvas.width; x++) {
+    const k = (y * canvas.width + x) * 4;
+    const density = img.data[k+3] / 255;
+    if (!density) continue;
+    const n = noise[((y % 128) * 128 + x % 128) * 4] / 255 - .5;
+    const altitude = (185 - y % 256) / 93;
+    img.data[k] = 179 + altitude * 66 + 37 * n + 14 * (1-density);
+    img.data[k+3] = 255 * THREE.MathUtils.smoothstep(density + .48*n, .14, .86);
+  }
+  grain.dispose();
+  g.putImageData(img,0,0);
+  return new THREE.CanvasTexture(canvas);
 }
 
 // 手工地形（真實地形載入失敗時的備援）
@@ -231,11 +256,14 @@ export function buildWorld(scene) {
       void main(){
         vec3 d = normalize(vP);
         float h = clamp(d.y, 0.0, 1.0);
-        vec3 col = mix(bottom, top, pow(h, 0.55));
+        vec3 col = mix(bottom, top, pow(h, 0.37));
         if (d.y < 0.0) col = mix(bottom, bottom * 0.7, clamp(-d.y * 4.0, 0.0, 1.0));
         float s = max(dot(d, sunDir), 0.0);
         col += sunCol * (pow(s, 6.0) * 0.18 + pow(s, 60.0) * 0.45) * sunSize;
-        col += sunCol * smoothstep(0.99955, 0.9998, s) * 4.0;
+        col += sunCol * smoothstep(0.99955, 0.9998, s) * 4.0 * min(1.,sunSize * 2.);
+        float dusk = smoothstep(1.,1.75,sunSize);
+        col += dusk * vec3(1.,.26,.07) * exp(-abs(d.y-.035)*7.) * (.35 + pow(s,12.));
+        col += dusk * vec3(1.,.75,.26) * smoothstep(.9987,.99895,s) * 5.;
         if (stars > 0.0 && d.y > 0.02) {
           vec3 c = floor(d * 380.0);
           float st = step(0.9975, hash(c));
@@ -255,6 +283,7 @@ export function buildWorld(scene) {
   const seaMat = new THREE.ShaderMaterial({
     fog: true,
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
+      reef: { value: new THREE.Vector2(toWorld(127.5, 26.28).x, toWorld(127.5, 26.28).z) },
       time: { value: 0 }, deep: { value: new THREE.Color() }, skyCol: { value: new THREE.Color() },
       sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, sunInt: { value: 1 },
     }]),
@@ -274,7 +303,7 @@ export function buildWorld(scene) {
       #include <common>
       #include <fog_pars_fragment>
       #include <logdepthbuf_pars_fragment>
-      uniform float time, sunInt; uniform vec3 deep, skyCol, sunDir, sunCol;
+      uniform vec2 reef; uniform float time, sunInt; uniform vec3 deep, skyCol, sunDir, sunCol;
       varying vec3 vW;
       void main(){
         #include <logdepthbuf_fragment>
@@ -284,13 +313,22 @@ export function buildWorld(scene) {
                + d3 * cos(dot(d3, p) * 0.093 + t * 2.2) * 0.25 + d4 * cos(dot(d4, p) * 0.21 + t * 3.1) * 0.15;
         vec3 V = normalize(cameraPosition - vW);
         float dist = length(cameraPosition - vW);
-        float k = 0.32 * clamp(1800.0 / dist, 0.04, 1.0);
+        float k = 0.18 * clamp(800.0 / dist, .012, 1.);
+        float waterPatch = sin(p.x * .0013 + sin(p.y * .0025)) * sin(p.y * .0027 + cos(p.x * .0021));
+        float lagoon = (1. - smoothstep(25000.,78000.,distance(p,reef))) * (.31 + .19 * waterPatch);
+        vec3 water = mix(deep,vec3(.006,.50,.53)*min(1.,sunInt),lagoon);
         vec3 N = normalize(vec3(-g.x * k, 1.0, -g.y * k));
         float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0);
-        vec3 col = mix(deep, skyCol, 0.12 + 0.78 * fres);
+        vec3 col = mix(water, skyCol, 0.055 + 0.83 * fres);
         vec3 R = reflect(-V, N);
         float sd = max(dot(R, sunDir), 0.0);
         col += sunCol * (pow(sd, 220.0) * 2.5 + pow(sd, 18.0) * 0.12) * sunInt;
+        // 遠處細長的日照光帶與近處跳動的反光分開取樣。
+        float alignment = max(0.,dot(normalize(R.xz + .00001), normalize(sunDir.xz)));
+        float streak = pow(alignment, 42.) * exp(-abs(V.y-sunDir.y)*4.7);
+        float ripple = .6 + .4 * sin(dot(p,vec2(.039,.115)) + 3.5*g.x + .54*t);
+        col += sunCol * sunInt * streak * (.22 + .72*ripple) * (1.-smoothstep(.1,.56,sunDir.y));
+        col += sunCol * sunInt * pow(sd, 60.) * smoothstep(.67,1.,g.x) * .45;
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -521,32 +559,41 @@ export function buildWorld(scene) {
   scene.add(cityLights);
 
   // 雲（Instanced billboard）
-  const a = toWorld(119, 22), b = toWorld(143, 38);
+  // 讓雲層分布在飛機周圍，不用繪製整段航路上數千公里外的雲。
   const puffList = [];
-  const cloudCount = matchMedia('(pointer: coarse)').matches ? 450 : 900;
+  const cloudCount = matchMedia('(pointer: coarse)').matches ? 64 : 98;
   for (let i = 0; i < cloudCount; i++) {
-    const cx = a.x + Math.random() * (b.x - a.x);
-    const cz = b.z + Math.random() * (a.z - b.z);
-    const cyY = 1500 + Math.random() * 2500;
-    const puffs = 3 + Math.floor(Math.random() * 5);
-    for (let k = 0; k < puffs; k++) {
-      const size = 1200 + Math.random() * 1800;
-      puffList.push([cx + (Math.random() - 0.5) * 2500, cyY + Math.random() * 300, cz + (Math.random() - 0.5) * 2500, size]);
+    const cx = Math.random() * 100000, cz = Math.random() * 100000;
+    const y = 2400 + Math.random() * 3200;
+    const size = 2800 + Math.random() * 6100;
+    for (let k = -1; k <= 1; k++) {
+      puffList.push([cx + k * size * .52, y - Math.abs(k) * Math.random() * 480, cz + k * size * .5, size * (k ? .45 + Math.random() * .45 : 1)]);
     }
   }
+  // 高空才看見的下層雲海。保留近景視線，避免遮住觀景地標。
+  for (let i=0; i<98; i++) puffList.push([Math.random()*100000,950+Math.random()*550,Math.random()*100000,6500+Math.random()*8500]);
   const cloudMat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, fog: true,
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { map: { value: null }, lit: { value: new THREE.Color(1, 1, 1) }, shade: { value: new THREE.Color(0.75, 0.8, 0.88) } }]),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { drift: { value: 0 }, map: { value: null }, lit: { value: new THREE.Color(1, 1, 1) }, shade: { value: new THREE.Color(0.75, 0.8, 0.88) } }]),
     vertexShader: `
       #include <common>
       #include <fog_pars_vertex>
       #include <logdepthbuf_pars_vertex>
-      varying vec2 vUv;
+      varying vec2 vUv; varying float cover; uniform float drift;
       void main() {
         vUv = uv;
-        vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+        float variant = floor(fract(instanceMatrix[3].y * .033) * 4.);
+        vec2 tile = vec2(mod(variant, 2.), floor(variant * .5));
+        vUv = (clamp(uv,.012,.988) + tile) * .5;
+        vec3 offset = instanceMatrix[3].xyz - cameraPosition;
+        offset.xz = mod(offset.xz + vec2(drift,0.) + 50000., 100000.) - 50000.;
+        float d = length(offset.xz);
+        cover = smoothstep(6200.,13000.,d) * (1.-smoothstep(39000.,50000.,d));
+        if (instanceMatrix[3].y < 1600.) cover *= smoothstep(1900.,3200.,cameraPosition.y)*smoothstep(13500.,23000.,d)*.86;
+        if (cover < .001) { gl_Position = vec4(2.,2.,2.,1.); return; }
+        vec4 mvPosition = viewMatrix * vec4(offset + cameraPosition, 1.);
         float sx = length(instanceMatrix[0].xyz);
-        mvPosition.xy += position.xy * vec2(sx, sx * 0.55);
+        mvPosition.xy += position.xy * vec2(sx, sx * (.26 + .24 * fract(instanceMatrix[3].x * .017)));
         gl_Position = projectionMatrix * mvPosition;
         #include <logdepthbuf_vertex>
         #include <fog_vertex>
@@ -556,18 +603,18 @@ export function buildWorld(scene) {
       #include <fog_pars_fragment>
       #include <logdepthbuf_pars_fragment>
       uniform sampler2D map; uniform vec3 lit, shade;
-      varying vec2 vUv;
+      varying vec2 vUv; varying float cover; uniform float drift;
       void main() {
         #include <logdepthbuf_fragment>
         vec4 c = texture2D(map, vUv);
-        vec3 col = mix(shade, lit, smoothstep(0.15, 0.85, vUv.y));   // 雲底較暗、雲頂受光
-        gl_FragColor = vec4(col, c.a * 0.9);
+        vec3 col = mix(shade, lit, smoothstep(.65, 1., c.r));   // 雲底較暗、雲頂受光
+        gl_FragColor = vec4(col, c.a * cover * .85);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #include <fog_fragment>
       }`,
   });
-  cloudMat.uniforms.map.value = softSprite();
+  cloudMat.uniforms.map.value = cumulus();
   const clouds = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), cloudMat, puffList.length);
   const cm = new THREE.Matrix4();
   puffList.forEach(([x, y, z, sz], i) => clouds.setMatrixAt(i, cm.makeScale(sz, sz, sz).setPosition(x, y, z)));
@@ -575,16 +622,19 @@ export function buildWorld(scene) {
   scene.add(clouds);
 
   const PRESETS = {
-    day: { top: 0x0f45a8, bottom: 0x9fc6ee, fog: 0x9cc0e6, sunDir: [-0.5, 1, 0.3], sunCol: 0xfff1d6, sunI: 2.9, sunSize: 0.6,
-      hemiSky: 0xdfefff, hemiGround: 0x445533, hemiI: 1.0, deep: 0x0d3554, lit: 0xffffff, shade: 0xb4c0d2, stars: 0, city: false, exposure: 1.0 },
+    day: { top: 0x0045b3, bottom: 0x87ccf4, fog: 0xb3d5ed, sunDir: [-0.5, 1, 0.3], sunCol: 0xfff1d6, sunI: 2.9, sunSize: 0.6,
+      hemiSky: 0xdfefff, hemiGround: 0x8ba6bf, hemiI: 1.65, deep: 0x00577c, lit: 0xffffff, shade: 0xb4c0d2, stars: 0, city: false, exposure: 1.0 },
     dawn: { top: 0x24386f, bottom: 0xffb27a, fog: 0xeaa985, sunDir: [0.85, 0.1, -0.5], sunCol: 0xffa860, sunI: 2.0, sunSize: 1.3,
       hemiSky: 0xffd2b0, hemiGround: 0x5a4a50, hemiI: 1.3, deep: 0x1a2440, lit: 0xffd3ad, shade: 0x8d6a86, stars: 0, city: true, exposure: 1.05 },
-    night: { top: 0x01030b, bottom: 0x0c1834, fog: 0x0b1530, sunDir: [-0.3, 0.55, -0.6], sunCol: 0x9fb4ff, sunI: 0.35, sunSize: 0.25,
-      hemiSky: 0x5a6a9a, hemiGround: 0x101018, hemiI: 0.45, deep: 0x040a18, lit: 0x39436a, shade: 0x161c33, stars: 1, city: true, exposure: 1.25 },
+    sunset: { top: 0x393275, bottom: 0xffa27c, fog: 0xed9a78, sunDir: [-.98,.092,-.18], sunCol: 0xff9e56, sunI: 2.6, sunSize: 1.75,
+      hemiSky: 0xffd2bc, hemiGround: 0x564966, hemiI: 1.45, deep: 0x27365c, lit: 0xffe3b4, shade: 0xa36376, stars: .06, city: true, exposure: 1.05 },
+    night: { top: 0x01030b, bottom: 0x0c1834, fog: 0x0b1530, sunDir: [-0.3, 0.55, -0.6], sunCol: 0x9fb4ff, sunI: 0.55, sunSize: 0.25,
+      hemiSky: 0x9fbae2, hemiGround: 0x283455, hemiI: 0.8, deep: 0x040a18, lit: 0x39436a, shade: 0x161c33, stars: 1, city: true, exposure: 1.25 },
   };
   const env = {
     sun, sky, sunDir: new THREE.Vector3(-0.5, 1, 0.3).normalize(), exposure: 1, mode: 'day',
-    setTime(mode) {
+    setTime(mode, rainLevel = this.weather === 'rain' ? 1 : 0) {
+      this.rainLevel = rainLevel;
       const P = PRESETS[mode] || PRESETS.day;
       this.mode = mode;
       this.sunDir.set(...P.sunDir).normalize();
@@ -601,30 +651,40 @@ export function buildWorld(scene) {
       cityLights.material.opacity = mode === 'night' ? 0.95 : 0.35;
       this.exposure = P.exposure;
       // 雨天：天空與海面變灰暗、能見度降低、陽光減弱
-      const rain = this.weather === 'rain';
-      scene.fog.near = rain ? 1200 : 8000; scene.fog.far = rain ? 32000 : 160000;
+      const rain = rainLevel;
+      scene.fog.near = 2200 - 1300*rain; scene.fog.far = 76000 - 40000*rain;
       if (rain) {
         const gray = new THREE.Color(mode === 'night' ? 0x0a0e16 : 0x6d7682);
-        skyMat.uniforms.top.value.lerp(gray, 0.75); skyMat.uniforms.bottom.value.lerp(gray, 0.6);
-        skyMat.uniforms.sunSize.value = 0; skyMat.uniforms.stars.value = 0;
-        scene.fog.color.lerp(gray, 0.7); scene.background.copy(skyMat.uniforms.bottom.value);
-        sun.intensity *= 0.35; hemi.intensity *= 0.8;
-        seaMat.uniforms.deep.value.lerp(new THREE.Color(0x15212c), 0.5); seaMat.uniforms.skyCol.value.copy(scene.fog.color);
-        seaMat.uniforms.sunInt.value *= 0.15;
-        cloudMat.uniforms.lit.value.lerp(gray, 0.6); cloudMat.uniforms.shade.value.lerp(new THREE.Color(0x3a414b), 0.7);
-        this.exposure *= 1.05;
+        skyMat.uniforms.top.value.lerp(gray, .75*rain); skyMat.uniforms.bottom.value.lerp(gray, .6*rain);
+        skyMat.uniforms.sunSize.value *= 1-rain; skyMat.uniforms.stars.value *= 1-rain;
+        scene.fog.color.lerp(gray, .7*rain); scene.background.copy(skyMat.uniforms.bottom.value);
+        sun.intensity *= 1-.65*rain; hemi.intensity *= 1-.2*rain;
+        seaMat.uniforms.deep.value.lerp(new THREE.Color(0x15212c), .5*rain); seaMat.uniforms.skyCol.value.copy(scene.fog.color);
+        seaMat.uniforms.sunInt.value *= 1-.85*rain;
+        cloudMat.uniforms.lit.value.lerp(gray, .6*rain); cloudMat.uniforms.shade.value.lerp(new THREE.Color(0x3a414b), .7*rain);
+        this.exposure *= 1+.05*rain;
       }
     },
-    setWeather(w) { this.weather = w; this.setTime(this.mode); },
-    update(t) { seaMat.uniforms.time.value = t; },
+    setWeather(w) { this.weather = w; },
+    update(t, dt) {
+      seaMat.uniforms.time.value = t;
+      cloudMat.uniforms.drift.value = (t * 24) % 100000;
+      const wet = this.weather === 'rain' ? 1 : 0;
+      if (wet !== this.rainLevel && dt > 0) {
+        const step = Math.min(dt / 3, Math.abs(wet-this.rainLevel));
+        this.setTime(this.mode,this.rainLevel + Math.sign(wet-this.rainLevel)*step);
+      }
+    },
     // 真實地形就緒：隱藏手工陸地與山，把建築與城市燈光放到地形高度上
     useTerrain(heightAt) {
       provider = heightAt;
       for (const m of [...legacy.land, ...legacy.mountains]) m.visible = false;
       const inst = legacy.cities, mm = new THREE.Matrix4(), pp = new THREE.Vector3(), qq = new THREE.Quaternion(), ss = new THREE.Vector3();
+      const neighborhoods = [toWorld(139.8107,35.7101),toWorld(121.5645,25.034),toWorld(135.187,34.68)];
       for (let i = 0; i < inst.count; i++) {
         inst.getMatrixAt(i, mm); mm.decompose(pp, qq, ss);
         pp.y = heightAt(pp.x, pp.z) + 0.5;
+        if (pp.y < .6 || neighborhoods.some(p=>Math.hypot(pp.x-p.x,pp.z-p.z)<3200)) ss.setScalar(0);
         inst.setMatrixAt(i, mm.compose(pp, qq, ss));
       }
       inst.instanceMatrix.needsUpdate = true;

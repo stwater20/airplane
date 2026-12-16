@@ -1,20 +1,25 @@
 import * as THREE from 'three';
-import { buildWorld, runways, terrainHeight } from './world.js?v=20261128015628';
-import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261128015628';
-import { Autopilot } from './autopilot.js?v=20261128015628';
-import { HUD } from './hud.js?v=20261128015628';
-import { Casual } from './casual.js?v=20261128015628';
-import { GameAudio } from './audio.js?v=20261128015628';
-import { SpeedFX } from './effects.js?v=20261128015628';
-import { Taoyuan } from './taoyuan.js?v=20261128015628';
-import { DESTS } from './geo.js?v=20261128015628';
-import { Boarding } from './boarding.js?v=20261128015628';
-import { progress, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261128015628';
-import { Terrain } from './terrain.js?v=20261128015628';
-import { Cockpit } from './cockpit.js?v=20261128015628';
-import { EasterEggs } from './eastereggs.js?v=20261128015628';
-import { Scenery } from './scenery.js?v=20261128015628';
-import { Traffic } from './traffic.js?v=20261128015628';
+import { buildWorld, runways, terrainHeight } from './world.js?v=20261216155507';
+import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261216155507';
+import { Autopilot } from './autopilot.js?v=20261216155507';
+import { HUD } from './hud.js?v=20261216155507';
+import { arrivalReport } from './passport.js?v=20261216155507';
+import { storePhoto } from './album.js?v=20261216155507';
+import { MISSIONS, lightAt } from './journeys.js?v=20261216155507';
+import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261216155507';
+import { Casual } from './casual.js?v=20261216155507';
+import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261216155507';
+import { SpeedFX } from './effects.js?v=20261216155507';
+import { Taoyuan } from './taoyuan.js?v=20261216155507';
+import { DESTS } from './geo.js?v=20261216155507';
+import { Boarding } from './boarding.js?v=20261216155507';
+import { progress, todayKey } from './progress.js?v=20261216155507';
+import { Terrain } from './terrain.js?v=20261216155507';
+import { Cockpit } from './cockpit.js?v=20261216155507';
+import { EasterEggs } from './eastereggs.js?v=20261216155507';
+import { landmarks } from './landmarks.js?v=20261216155507';
+import { Scenery } from './scenery.js?v=20261216155507';
+import { Traffic } from './traffic.js?v=20261216155507';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
 // 自動畫質：依實際每秒畫面數調整解析度（手機上避免卡頓）
@@ -67,8 +72,13 @@ function castShadows(root) {
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
 const scenery = new Scenery(scene);
+const sights = landmarks(scene);
 const terrain = new Terrain(scene);
-terrain.load().then(() => { env.useTerrain((x, z) => terrain.heightAt(x, z)); scenery.spawnShips((x, z) => terrain.heightAt(x, z)); }).catch((e) => console.warn('真實地形載入失敗，使用手工地形', e));
+terrain.load().then(() => {
+  env.useTerrain((x, z) => terrain.heightAt(x, z));
+  scenery.spawnShips(terrainHeight);
+}).catch((e) => console.warn('真實地形載入失敗，使用手工地形', e))
+  .finally(() => sights.populate(terrainHeight));
 const traffic = new Traffic(scene);
 const taoyuan = new Taoyuan(scene);
 let boarding = new Boarding(scene);
@@ -86,25 +96,24 @@ const startRunway = runways.find((r) => r.airport === 'TPE' && r.id.startsWith('
 ac.placeOnRunway(startRunway, -1);
 ap.hdg = startRunway.heading;
 
-boarding.start(ac);   // 首頁背景：停機坪上正在登機的飛機
 castShadows(scene);
 let camScale = 1;            // 依機型大小調整追蹤距離
 const sim = { ac, ap, camera, taoyuan, env, terrain, boarding, quality, timeScale: 1, paused: true, camMode: 0, started: false, casual: true, voice: true, tilt: false };
-sim.audio = new GameAudio();
+sim.audio = audio;
 sim.runways = runways;
 window.__sim = sim;
 const casual = new Casual(scene, sim, (m) => toast(m));
 // 彩蛋：地標、巨型扭蛋、UFO
 const eggs = new EasterEggs(scene, sim, (id, msg, opts = {}) => {
   toast(msg);
-  sim.audio.chime(); try { navigator.vibrate?.([40, 60, 40]); } catch { /* 不支援 */ }
+  sim.audio.chime(); try { if (!sim.cinema) navigator.vibrate?.([40, 60, 40]); } catch { /* 不支援 */ }
   if (opts.coins) { progress.addCoins(opts.coins); casual.score += opts.coins; refreshCoins(); }
   if (!sim.autoUsed && !sim.jumped) achieve(id); else if (['tp101', 'skytree', 'capsule', 'ufo'].includes(id)) achieve(id);
 });
 sim.eggs = eggs;
 sim.casualGame = casual;
 const SCALES = [1, 2, 4, 8, 16, 32, 64];
-const CAM_NAMES = ['追蹤視角', '駕駛艙', '自由環繞', '塔台／地面'];
+const CAM_NAMES = ['追蹤視角', '駕駛艙', '自由環繞', '塔台／地面', '機翼視角'];
 
 // ───── 輸入 ─────
 const keys = new Set();
@@ -124,7 +133,13 @@ function keyName(e) {
   return (e.key || '').toLowerCase();
 }
 addEventListener('keydown', (e) => {
-  if (e.target.tagName === 'INPUT') return;
+  if (document.getElementById('pauseSheet').open && keyName(e) === 'p' && !e.repeat) { pause(false); return; }
+  if (!sim.started || document.querySelector('dialog[open]') || e.target.tagName === 'INPUT') return;
+  if (e.target.closest?.('button, a') && ['Enter', 'Space'].includes(e.code)) return;
+  if (shownResult) {
+    if (e.code === 'Enter' && !e.repeat) restart();
+    return;
+  }
   const k = keyName(e);
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'pageup', 'pagedown'].includes(k)) e.preventDefault();
   if (e.repeat) { keys.add(k); return; }
@@ -137,12 +152,11 @@ addEventListener('keydown', (e) => {
     toast(sim.rainbow ? '🌈 秘技成功：彩虹煙霧！' : '彩虹煙霧關閉');
     if (sim.rainbow) achieve('rainbow');
   }
-  if (!sim.started && (k === 'enter' || k === ' ')) { startGame(true); return; }
-  if ((ac.crashed || ac.landed) && k === 'enter') { restart(); return; }
   if (sim.casual) {
+    if (sim.cinema && !['p','escape','i'].includes(k)) return;
     // 電腦快捷鍵：等同點下方工具列按鈕（UI 狀態會一起同步）
     const press = (c) => document.querySelector(`[data-c="${c}"]`)?.click();
-    const map = { c: 'cam', p: 'pause', escape: 'pause', v: 'voice', m: 'music', o: 'auto', j: 'jump', f: 'photo' };
+    const map = { c: 'cam', p: 'pause', escape: 'pause', v: 'voice', m: 'music', o: 'auto', j: 'jump', f: 'photo', i:'cinema' };
     if (map[k]) press(map[k]);
     if ((k === ' ' || k === 'enter') && getComputedStyle(document.getElementById('skipBtn')).display !== 'none') press('skip');
     if (k === 'h' || k === '/') document.getElementById('kbHelp')?.classList.toggle('show');
@@ -157,23 +171,24 @@ addEventListener('keydown', (e) => {
     case 'b': ac.brakes = !ac.brakes; break;
     case 'h': ac.spoilers = !ac.spoilers; toast(`減速板 ${ac.spoilers ? '展開' : '收回'}`); break;
     case 'c': cycleCam(); break;
-    case 'p': sim.paused = !sim.paused; break;
+    case 'p': pause(true); break;
     case 't': setScale(1); break;
     case 'y': setScale(-1); break;
     case 'm': hud.mapZoom = (hud.mapZoom + 1) % 4; break;
     case 'k': ap.toggleAP(ac); break;
     case 'u': ap.athr = !ap.athr; toast(`自動油門 ${ap.athr ? '接通' : '斷開'}`); break;
     case 'n': ap.lat = ap.lat === 'NAV' ? 'HDG' : 'NAV'; if (ap.lat === 'HDG') ap.hdg = Math.round(ac.attitude().heading); toast(`側向模式 ${ap.lat}`); break;
-    case 'l': ap.appArmed = !ap.appArmed; toast(ap.appArmed ? 'APPR 待命（將截獲 34L ILS）' : 'APPR 取消'); break;
-    case 'escape': if (sim.started) sim.paused = !sim.paused; break;
+    case 'l': ap.appArmed = !ap.appArmed; toast(ap.appArmed ? `APPR 待命（將截獲 ${DESTS[ap.dest].rwyId} ILS）` : 'APPR 取消'); break;
+    case 'escape': pause(true); break;
   }
 });
 addEventListener('keyup', (e) => keys.delete(keyName(e)));
 
 function cycleCam() {
-  const order = sim.casual ? [0, 1, 3] : [0, 1, 2, 3];
+  const order = sim.casual ? [0, 4, 1, 3] : [0, 1, 2, 3, 4];
   sim.camMode = order[(order.indexOf(sim.camMode) + 1) % order.length];
-  toast(CAM_NAMES[sim.camMode]);
+  sim.resetCam = true;
+  toast(sim.camMode === 0 && casual.tour ? '地標跟拍' : CAM_NAMES[sim.camMode]);
 }
 addEventListener('blur', () => keys.clear());
 
@@ -192,7 +207,8 @@ const view = renderer.domElement;
 const drag = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 };
 view.style.touchAction = 'none';
 view.addEventListener('pointerdown', (e) => {
-  if (sim.casual && sim.ctrl === 'buttons') return;   // 按鈕模式不使用拖曳
+  if (sim.cinema) { setCinema(false); return; }
+  if (sim.casual && (sim.ctrl === 'buttons' || !['climb', 'approach'].includes(casual.stage))) return;
   if (sim.casual) {
     Object.assign(drag, { active: true, id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY });
     try { view.setPointerCapture(e.pointerId); } catch { /* 合成事件或舊瀏覽器 */ }
@@ -288,32 +304,43 @@ document.addEventListener('visibilitychange', () => {
     if (sim.started && !sim.paused) { sim.paused = true; sim.autoPaused = true; }
     window.speechSynthesis?.pause(); sim.audio.suspend();
   } else {
-    window.speechSynthesis?.resume(); sim.audio.resume();
+    if (!sim.paused || sim.autoPaused) { window.speechSynthesis?.resume(); sim.audio.resume(); }
     if (sim.autoPaused) { sim.paused = false; sim.autoPaused = false; }
   }
 });
 
+const pauseSheet = document.getElementById('pauseSheet');
+function pause(on) {
+  if (shownResult) return;
+  sim.paused = on;
+  keys.clear(); tapped.clear(); drag.active = false;
+  if (on) {
+    const status = sim.cinema ? '療癒飛行' : sim.casual ? (sim.autoFly ? '自動飛行' : '輕鬆飛行') : '專業模式';
+    document.getElementById('pauseInfo').textContent = `桃園 → ${DESTS[ap.dest].zh} · ${status}。結束本次飛行將放棄未結算的分數。`;
+    document.getElementById('taskReport').innerHTML = sim.casual ? Object.entries(MISSIONS).map(([id,m]) => {
+      const done = casual.completed.has(id);
+      const detail = id === 'explore' ? sim.photoStops.size+'/'+casual.stops.length : id === 'low' ? Math.min(2,casual.lowHits)+'/2' : '';
+      return `<p><b>${done?'✓':'○'} ${m.title} ${done?'完成':detail}</b>　${m.hint}</p>`;
+    }).join('') : '';
+    pauseSheet.showModal();
+    window.speechSynthesis?.pause(); sim.audio.suspend();
+  } else {
+    pauseSheet.close();
+    window.speechSynthesis?.resume(); sim.audio.resume();
+  }
+}
+pauseSheet.oncancel = (e) => { e.preventDefault(); pause(false); };
+
 sim.fade = (cb) => {
   const f = document.getElementById('fade');
   f.classList.add('on');
-  setTimeout(() => { cb(); setTimeout(() => f.classList.remove('on'), 150); }, 480);
+  setTimeout(() => { fx.reset(); cb(); setTimeout(() => f.classList.remove('on'), 150); }, 480);
 };
-function achieve(id) {
-  const a = progress.unlock(id);
-  if (a) { setTimeout(() => toast(`🏆 成就解鎖：${a.name}`), 400); sim.audio.chime(); }
-}
-
-let toastTimer;
-function toast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
-}
-
 // 拍照：把當下畫面加上浮水印，可分享或下載
-function takePhoto() {
+function takePhoto(postcard = false) {
+  const shot = casual.tour;
+  if (postcard && (!shot || casual.stage !== 'cruise' || sim.photoStops.has(shot.name))) return;
+  if (postcard && sim.camMode !== 0) { sim.camMode = 0; sim.resetCam = true; return; }
   renderer.render(scene, camera);
   const src = renderer.domElement;
   const w = src.width, h = src.height;
@@ -323,17 +350,36 @@ function takePhoto() {
   const k = w / 1000;
   g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(0, h - 64 * k, w, 64 * k);
   g.fillStyle = '#fff'; g.font = `600 ${22 * k}px -apple-system, "PingFang TC", sans-serif`; g.textBaseline = 'middle';
-  g.fillText('✈️ 資安航空 SecTools Airlines・桃園 → 東京成田', 20 * k, h - 32 * k);
+  g.fillText(`SecTools Airlines   /   TPE → ${ap.dest}   ${shot?.name || DESTS[ap.dest].zh}`, 20 * k, h - 32 * k);
   g.textAlign = 'right'; g.font = `${18 * k}px -apple-system, sans-serif`; g.fillStyle = '#9fd3ff';
   g.fillText('airplane.sectools.tw', w - 20 * k, h - 32 * k);
-  document.getElementById('flash').classList.remove('on'); void document.getElementById('flash').offsetWidth;
-  document.getElementById('flash').classList.add('on');
-  sim.audio.shutter();
+  if (!sim.cinema) {
+    const flash = document.getElementById('flash');
+    flash.classList.remove('on'); void flash.offsetWidth;
+    flash.classList.add('on');
+    sim.audio.shutter();
+  }
   achieve('photo');
+  if (postcard) {
+    const points = Math.abs(shot.elapsed - SHOT_SECONDS / 2) <= 2 ? 300 : 100;
+    casual.score += points;
+    const url = c.toDataURL('image/jpeg', .88);
+    sim.photoStops.set(shot.name, url);
+    const photos = sim.photoStops;
+    storePhoto(shot.name,url,ap.dest,todayKey()).catch(() => {
+      if (sim.photoStops === photos) document.getElementById('albumStatus').textContent = '無法寫入圖鑑，請在離開前下載照片。';
+    });
+    if (photos.size === casual.stops.length) casual.complete('explore');
+    document.getElementById('capture').disabled = true;
+    document.getElementById('shootLabel').textContent = '已收進相簿';
+    casual.flashText = `${points === 300 ? 'PERFECT' : '取景成功'} +${points}`;
+    casual.flashCol = '#ffde63'; casual.flash = 1;
+    return;
+  }
   c.toBlob(async (blob) => {
     const file = new File([blob], `sectools-airlines-${Date.now()}.jpg`, { type: 'image/jpeg' });
     try {
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: '資安航空', text: '我在資安航空飛向東京 ✈️ https://airplane.sectools.tw/' }); return; }
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: '資安航空', text: `我在資安航空飛向${DESTS[ap.dest].zh} ✈️ https://airplane.sectools.tw/` }); return; }
     } catch { /* 取消分享時改為下載 */ }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -347,76 +393,189 @@ function applyLivery() {
 }
 applyLivery();
 
-const TODS = ['day', 'dawn', 'night'];
+const TODS = ['day', 'dawn', 'sunset', 'night'];
 function pickTime() {
-  const t = progress.data.tod || 'day';
-  const w = progress.data.weather || 'clear';
-  env.weather = w === 'random' ? (Math.random() < 0.35 ? 'rain' : 'clear') : w;
-  env.setTime(t === 'random' ? TODS[Math.floor(Math.random() * 3)] : t);
+  const { tod, weather } = sim.plan;
+  env.weather = weather === 'random' ? (Math.random() < 0.35 ? 'rain' : 'clear') : weather === 'dynamic' ? 'clear' : weather;
+  env.setTime(tod === 'random' ? TODS[Math.floor(Math.random() * 4)] : tod === 'story' ? lightAt(sim,'depart') : tod);
 }
-pickTime();
 
-function startGame(easy, daily = false) {
+// 切換機型時保留既有機體與登機場景，反覆預覽不會重建模型。
+const fleet = new Map([['narrow', { mesh: ac.mesh, boarding }]]);
+ac.type = 'narrow';
+function setPlane(type) {
+  const spec = PLANE_TYPES[type];
+  if (ac.type !== type) {
+    scene.remove(ac.mesh, boarding.group);
+    if (!fleet.has(type)) {
+      const mesh = buildAircraftModel(progress.livery().color, type);
+      const stand = new Boarding(scene, spec.scale, spec.pax);
+      castShadows(mesh);
+      castShadows(stand.group);
+      fleet.set(type, { mesh, boarding:stand });
+    }
+    const model = fleet.get(type);
+    ac.mesh = model.mesh;
+    ac.type = type;
+    boarding = sim.boarding = model.boarding;
+    scene.add(ac.mesh, boarding.group);
+  }
+  camScale = .75 + spec.scale * .25;
+  ap.bankMax = spec.bank;
+  casual.comfortK = spec.comfort;
+  applyLivery();
+}
+
+let previewing = false;
+export function previewStand(type, tod, weather) {
+  if (sim.started) return;
+  const changed = ac.type !== type;
+  setPlane(type);
+  if (!previewing || changed) boarding.start(ac);
+  env.weather = weather === 'rain' ? 'rain' : 'clear';
+  env.setTime(TODS.includes(tod) ? tod : 'day');
+  if (!previewing) {
+    previewing = true;
+    sim.paused = false;
+    frame();
+  }
+}
+
+export function startGame(plan) {
+  const easy = plan.mode !== 'pro';
+  sim.plan = plan;
+  sim.daily = !!plan.seed;
+  sim.ctrl = progress.data.ctrl || 'drag';
+  document.body.classList.toggle('btnmode', sim.ctrl === 'buttons');
+  ap.setRoute(plan.dest);
+  ac.dest = plan.dest;
+  setPlane(plan.plane);
+  const spec = PLANE_TYPES[ac.type];
   sim.casual = easy;
   document.body.classList.toggle('casual', easy);
   document.body.classList.toggle('pro', !easy);
+  camera.clearViewOffset();
   sim.started = true;
-  sim.paused = false;
-  ac.rollRateMax = easy ? (PLANE_TYPES[ac.type] || PLANE_TYPES.narrow).roll : 0.26;
-  setDest(progress.data.dest || 'NRT');
+  ac.rollRateMax = easy ? spec.roll : 0.26;
 
   document.body.classList.add('playing');
   // 電腦版：開場自動秀一次鍵盤說明
-  if (easy && matchMedia('(pointer: fine)').matches) {
+  if (plan.mode === 'casual' && matchMedia('(pointer: fine)').matches) {
     const kb = document.getElementById('kbHelp'); kb.classList.add('show');
     clearTimeout(sim.kbT); sim.kbT = setTimeout(() => kb.classList.remove('show'), 9000);
   }
-  document.getElementById('menu').classList.add('hidden');
-  // 不播登機時，直接把飛機放到跑道
-  if (!easy || casual.short || progress.data.flights > 0) { boarding.stop(); ac.placeOnRunway(startRunway, -1); }
-  if (easy && window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance(''));   // iOS 需在點擊時解鎖語音
-  sim.audio.init();
-  sim.daily = daily;
-  sim.autoUsed = sim.autoFly = false; sim.jumped = false;
-  eggs.resetFlight();
-  document.querySelector('[data-c="auto"]')?.classList.remove('on');
-  casual.daily = daily ? todaySeed() : 0;
-  if (daily) { env.weather = todaySeed() % 4 === 0 ? 'rain' : 'clear'; env.setTime(['day', 'dawn', 'night'][todaySeed() % 3]); } else pickTime();
-  applyLivery();
-  casual.short = progress.data.flights > 0;
-  if (easy) { casual.reset(); casual.setStage(casual.stage, daily ? '📅 今日挑戰開始！' : casual.stage === 'boarding' ? '乘客登機中…（可按「跳過」）' : '空服員安全示範（可按「跳過」）'); } else toast('油門 R 推到 100%，速度 150 kt 時按 S/↓ 拉起');
+  beginFlight(false);
 }
-document.getElementById('startBtn').addEventListener('click', () => startGame(true));
-document.getElementById('proBtn').addEventListener('click', () => startGame(false));
-document.getElementById('dailyBtn').addEventListener('click', () => startGame(true, true));
+
+function setAuto(on) {
+  sim.autoFly = on;
+  if (on) {
+    sim.autoUsed = true;
+    kbAxis.x = kbAxis.y = 0;
+    if (sim.tilt) toggleTilt(document.querySelector('[data-c="tilt"]'));
+  }
+  const btn = document.querySelector('[data-c="auto"]');
+  btn.classList.toggle('on', on);
+  btn.setAttribute('aria-pressed', String(on));
+  document.body.classList.toggle('auto', on);
+}
+
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let hintTimer;
+function setCinema(on) {
+  sim.cinema = sim.audio.cinema = on;
+  sim.cutTime = 0;
+  sim.cutStage = '';
+  sim.camMode = 0;
+  sim.resetCam = true;
+  drag.active = false;
+  keys.clear(); tapped.clear();
+  document.body.classList.toggle('cinema', on);
+  const hint = document.getElementById('cinemaHint');
+  clearTimeout(hintTimer);
+  hint.classList.toggle('show',on);
+  if (on) {
+    setAuto(true);
+    document.getElementById('jumpSheet').classList.add('hidden');
+    window.speechSynthesis?.cancel();
+    hintTimer = setTimeout(() => hint.classList.remove('show'), 3300);
+  }
+}
+const enterFilm = document.getElementById('filmConfirm');
+document.getElementById('filmStart').onclick = () => {
+  enterFilm.close();
+  setCinema(true);
+};
+enterFilm.onclose = () => {
+  sim.paused = false;
+  window.speechSynthesis?.resume();
+  sim.audio.resume();
+};
+function toggleCinema() {
+  if (sim.cinema) { setCinema(false); return; }
+  if (sim.autoUsed || sim.jumped) { setCinema(true); return; }
+  sim.paused = true;
+  keys.clear(); tapped.clear();
+  window.speechSynthesis?.pause(); sim.audio.suspend();
+  enterFilm.showModal();
+}
+function beginFlight(replay) {
+  sim.autoUsed = sim.jumped = false;
+  sim.paused = false;
+  sim.camMode = 0;
+  sim.timeScale = 1;
+  sim.resetCam = true;
+  sim.briefT = sim.boardCamT = 0;
+  sim.photoStops = new Map();
+  document.getElementById('albumStatus').textContent = '';
+  document.getElementById('result').querySelector('.sheet').scrollTop = 0;
+  document.getElementById('album').replaceChildren();
+  document.getElementById('jumpSheet').classList.add('hidden');
+  keys.clear(); tapped.clear();
+  drag.active = false;
+  kbAxis.x = kbAxis.y = ap.assist.x = ap.assist.y = 0;
+  acc = 0;
+  setAuto(sim.plan.mode === 'auto');
+  setCinema(sim.plan.mode === 'cinema');
+  pickTime(); applyLivery(); eggs.resetFlight();
+  boarding.stop();
+  ac.placeOnRunway(startRunway, -1);
+  ac.t = 0; ac.ias = 0; ac.tas = 0; ac.mach = 0;
+  Object.assign(ap, { ap: false, athr: false, lat: 'HDG', vert: 'ALT', appArmed: false, wp: 1, hdg: startRunway.heading, assistGain: 0, prevIas: null });
+  if (!sim.casual) { toast('油門 R 推到 100%，速度 150 kt 時按 S/↓ 拉起'); return; }
+  casual.daily = sim.plan.seed || 0;
+  casual.reset();
+  if (sim.autoFly || sim.daily || replay || progress.data.intro === 'runway') casual.startTakeoff();
+  else { boarding.start(ac); casual.setStage('boarding'); }
+}
 document.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => {
   document.getElementById('jumpSheet').classList.add('hidden');
   sim.jumped = true;
-  sim.fade(() => casual.jumpTo(b.dataset.jump));
-  sim.paused = false; document.querySelector('[data-c="pause"]').classList.remove('paused');
+  casual.fadeTo(() => casual.jumpTo(b.dataset.jump));
 }));
-{
-  const d = progress.data.daily;
-  if (d && d.date === todayKey() && d.best) document.getElementById('dailyInfo').textContent = `今天最佳 ${d.best.toLocaleString()} 分・每天固定的圓環路線`;
-}
 // 工具列滑鼠提示加上快捷鍵
 { const K = { pause: 'P', cam: 'C', voice: 'V', music: 'M', auto: 'O', jump: 'J', photo: 'F' };
   document.querySelectorAll('#cbar [data-c]').forEach((b) => { if (K[b.dataset.c]) b.title = `${b.getAttribute('aria-label')}（${K[b.dataset.c]}）`; }); }
 document.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', () => {
   const c = b.dataset.c;
+  if (c === 'cinema') toggleCinema();
   if (c === 'cam') cycleCam();
   if (c === 'skip') { if (casual.stage === 'cruise') casual.fadeTo(() => casual.toApproach()); else casual.skipBriefing(); }
   if (c === 'music') { sim.audio.musicOn = !sim.audio.musicOn; b.classList.toggle('off', !sim.audio.musicOn); }
-  if (c === 'tilt') toggleTilt(b);
-  if (c === 'photo') takePhoto();
+  if (c === 'tilt') { if (sim.autoFly) setAuto(false); toggleTilt(b); }
+  if (c === 'capture') takePhoto(true);
+  if (c === 'photo') takePhoto(!!casual.tour && !sim.photoStops.has(casual.tour.name));
   if (c === 'auto') {
-    sim.autoFly = !sim.autoFly; b.classList.toggle('on', sim.autoFly);
-    if (sim.autoFly) sim.autoUsed = true;
-    toast(sim.autoFly ? '🤖 自動飛行開啟：電腦幫你穿圓環（碰觸操控即解除）' : '自動飛行關閉');
+    setAuto(!sim.autoFly);
+    toast(sim.autoFly ? '自動穿環已開啟，本局不列入紀錄' : '自動飛行關閉');
   }
   if (c === 'jump') document.getElementById('jumpSheet').classList.toggle('hidden');
-  if (c === 'pause') { sim.paused = !sim.paused; b.classList.toggle('paused', sim.paused); }
-  if (c === 'menu') location.reload();
+  if (c === 'pause' || c === 'resume') pause(c === 'pause');
+  if (c === 'menu') {
+    window.speechSynthesis?.cancel();
+    window.speechSynthesis?.resume();
+    location.reload();
+  }
   if (c === 'voice') {
     sim.voice = !sim.voice; b.classList.toggle('off', !sim.voice);
     if (!sim.voice && window.speechSynthesis) speechSynthesis.cancel();
@@ -425,15 +584,8 @@ document.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click',
 }));
 
 function restart() {
-  ac.placeOnRunway(startRunway, -1);
-  Object.assign(ap, { ap: false, athr: false, lat: 'HDG', vert: 'ALT', appArmed: false, wp: 1, hdg: startRunway.heading, assistGain: 0 });
-  setDest(ap.dest);
-  sim.timeScale = 1;
-  sim.resetCam = true;
   fx.reset();
-  sim.autoUsed = sim.autoFly; sim.jumped = false;
-  eggs.resetFlight();
-  if (sim.casual) { if (!sim.daily) pickTime(); applyLivery(); casual.short = true; casual.reset(); casual.setStage(casual.stage); sim.briefT = 0; }
+  beginFlight(true);
   document.getElementById('result').classList.add('hidden');
   shownResult = false;
 }
@@ -444,146 +596,18 @@ let lastShare = '';
 document.getElementById('shareBtn').addEventListener('click', async () => {
   const url = 'https://airplane.sectools.tw/';
   try {
-    if (navigator.share) await navigator.share({ title: '飛向東京｜資安航空', text: lastShare, url });
+    if (navigator.share) await navigator.share({ title: '飛向日本｜資安航空', text: lastShare, url });
     else { await navigator.clipboard.writeText(`${lastShare} ${url}`); toast('已複製分享文字'); }
   } catch { /* 使用者取消分享 */ }
 });
 
-// ───── 機庫：塗裝與資安航空扭蛋 ─────
-const RARITY_COL = { N: '#8e8e93', R: '#0a84ff', SR: '#bf5af2', SSR: '#ffd60a' };
-function refreshCoins() {
-  document.querySelectorAll('.coinBal').forEach((e) => { e.textContent = progress.data.coins.toLocaleString(); });
-  document.querySelectorAll('.bestVal').forEach((e) => { e.textContent = progress.data.best.toLocaleString(); });
-  const grid = document.getElementById('livGrid');
-  grid.innerHTML = LIVERIES.map((l) => {
-    const own = progress.data.owned.includes(l.id), sel = progress.data.livery === l.id;
-    return `<button class="liv ${own ? '' : 'locked'} ${sel ? 'sel' : ''}" data-liv="${l.id}" ${own ? '' : 'disabled'}>
-      <i style="background:#${l.color.toString(16).padStart(6, '0')}"></i><span>${own ? l.name : '？？？'}</span><em style="color:${RARITY_COL[l.rarity]}">${l.rarity}</em></button>`;
-  }).join('');
-  document.getElementById('ownCount').textContent = `${progress.data.owned.length}/${LIVERIES.length}`;
-  document.getElementById('achCount').textContent = `${progress.data.ach.length}/${ACHIEVEMENTS.length}`;
-  document.getElementById('achList').innerHTML = ACHIEVEMENTS.map((a) => {
-    const got = progress.data.ach.includes(a.id);
-    return `<div class="${got ? '' : 'lock'}"><b>${got ? (a.secret ? '🥚' : '🏆') : (a.secret ? '❓' : '🔒')}</b><span>${got || !a.secret ? a.name : '隱藏成就'}<small>${got || !a.secret ? a.desc : '自己去找找看吧'}</small></span></div>`;
-  }).join('');
-  const spin = document.getElementById('spinBtn');
-  spin.disabled = progress.data.coins < GACHA_COST;
-  spin.textContent = progress.data.coins < GACHA_COST ? `金幣不足（需要 ${GACHA_COST}）` : `轉一次扭蛋（🪙 ${GACHA_COST}）`;
-}
-document.getElementById('livGrid').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-liv]');
-  if (!b) return;
-  progress.select(b.dataset.liv); applyLivery(); refreshCoins();
-});
-document.getElementById('spinBtn').addEventListener('click', () => {
-  sim.audio.init();
-  const r = progress.spin();
-  if (!r) return;
-  const out = document.getElementById('spinOut');
-  out.className = 'capsule shake';
-  out.innerHTML = '<div class="ball"></div>';
-  setTimeout(() => {
-    out.className = 'capsule open';
-    out.innerHTML = `<div class="prize" style="--c:#${r.got.color.toString(16).padStart(6, '0')}"><i></i><b>${r.got.name}</b>
-      <em style="color:${RARITY_COL[r.got.rarity]}">${r.got.rarity}</em><small>${r.dup ? '已擁有，退還 🪙100' : '新塗裝已套用！'}</small></div>`;
-    sim.audio.chime();
-    if (progress.data.owned.length >= 4) achieve('collector');
-    if (r.got.id === 'gold') achieve('ssr');
-    applyLivery(); refreshCoins();
-  }, 1100);
-});
-document.querySelectorAll('[data-open="hangar"]').forEach((b) => b.addEventListener('click', () => {
-  refreshCoins(); document.getElementById('spinOut').innerHTML = ''; document.getElementById('hangar').classList.remove('hidden');
-}));
-document.getElementById('hangarClose').addEventListener('click', () => document.getElementById('hangar').classList.add('hidden'));
-// 目的地選擇
-function setDest(code) {
-  if (!DESTS[code]) code = 'NRT';
-  progress.data.dest = code; progress.save();
-  ap.setRoute(code);
-  ac.dest = code;
-  document.querySelectorAll('[data-dest]').forEach((x) => x.classList.toggle('on', x.dataset.dest === code));
-  const D = DESTS[code];
-  const sub = document.getElementById('destInfo');
-  if (sub) sub.textContent = `桃園 TPE → ${D.zh} ${D.code}・直線約 ${D.km.toLocaleString()} 公里・實際航班${D.timeZh}`;
-}
-document.querySelectorAll('[data-dest]').forEach((b) => b.addEventListener('click', () => setDest(b.dataset.dest)));
-setDest(progress.data.dest || 'NRT');
-
-// 機型選擇：換模型、手感，並依機型大小重建登機場景
-function setPlane(type) {
-  const T = PLANE_TYPES[type] ? type : 'narrow';
-  const P = PLANE_TYPES[T];
-  progress.data.plane = T; progress.save();
-  if (ac.type !== T) {
-    scene.remove(ac.mesh);
-    ac.mesh = buildAircraftModel(progress.livery().color, T);
-    scene.add(ac.mesh);
-    ac.type = T;
-    applyLivery();
-    scene.remove(boarding.group);
-    boarding = new Boarding(scene, P.scale, P.pax);
-    sim.boarding = boarding;
-    castShadows(ac.mesh); castShadows(boarding.group);
-    if (!sim.started) boarding.start(ac);
-  }
-  ap.bankMax = P.bank;
-  casual.comfortK = P.comfort;
-  camScale = 0.75 + P.scale * 0.25;
-  document.querySelectorAll('[data-plane]').forEach((x) => x.classList.toggle('on', x.dataset.plane === T));
-}
-document.querySelectorAll('[data-plane]').forEach((b) => b.addEventListener('click', () => setPlane(b.dataset.plane)));
-// 彩蛋：連點品牌標誌 7 下解鎖紙飛機
-const showSecrets = () => { if ((progress.data.secret || []).includes('paper')) document.querySelector('[data-plane="paper"]')?.classList.remove('hidden'); };
-showSecrets();
-{
-  let taps = 0, last = 0;
-  document.querySelector('.brandPill')?.addEventListener('click', () => {
-    const now = performance.now(); taps = now - last < 600 ? taps + 1 : 1; last = now;
-    if (taps >= 7) {
-      taps = 0;
-      progress.data.secret = [...new Set([...(progress.data.secret || []), 'paper'])]; progress.save();
-      showSecrets(); setPlane('paper'); achieve('paper');
-      toast('📄 隱藏機型解鎖：紙飛機！');
-    }
-  });
-}
-ac.type = 'narrow';
-setPlane(progress.data.plane || 'narrow');
-
-// 操控方式：拖曳／按鈕
-function setCtrl(mode) {
-  sim.ctrl = mode;
-  progress.data.ctrl = mode; progress.save();
-  document.body.classList.toggle('btnmode', mode === 'buttons');
-  document.querySelectorAll('[data-ctrl]').forEach((x) => x.classList.toggle('on', x.dataset.ctrl === mode));
-}
-setCtrl(progress.data.ctrl || 'drag');
-document.querySelectorAll('[data-ctrl]').forEach((b) => b.addEventListener('click', () => setCtrl(b.dataset.ctrl)));
-
-// 天氣選擇
-document.querySelectorAll('[data-weather]').forEach((b) => {
-  b.classList.toggle('on', (progress.data.weather || 'clear') === b.dataset.weather);
-  b.addEventListener('click', () => {
-    progress.data.weather = b.dataset.weather; progress.save();
-    document.querySelectorAll('[data-weather]').forEach((x) => x.classList.toggle('on', x === b));
-    pickTime();
-  });
-});
-
-// 時段選擇
-document.querySelectorAll('[data-tod]').forEach((b) => {
-  b.classList.toggle('on', (progress.data.tod || 'day') === b.dataset.tod);
-  b.addEventListener('click', () => {
-    progress.data.tod = b.dataset.tod; progress.save();
-    document.querySelectorAll('[data-tod]').forEach((x) => x.classList.toggle('on', x === b));
-    pickTime();
-  });
-});
-refreshCoins();
 function showResult() {
   if (shownResult) return;
   shownResult = true;
+  if (sim.cinema) setCinema(false);
+  const completed = [...casual.completed];
+  arrivalReport(sim, completed);
+  document.getElementById('toast').classList.remove('show');
   sim.timeScale = 1;
   const el = document.getElementById('result');
   const title = el.querySelector('h2'), body = el.querySelector('p');
@@ -593,7 +617,8 @@ function showResult() {
     const vs = Math.round(ac.landed.vs);
     const [bonus, grade] = casual.landingBonus(vs);
     const comfortBonus = Math.round(casual.comfort * 5);
-    const total = casual.score + bonus + comfortBonus;
+    const missionBonus = completed.reduce((sum,id) => sum + MISSIONS[id].points,0);
+    const total = casual.score + bonus + comfortBonus + missionBonus;
     const stars = casual.stars(vs);
     const coins = casual.coinsGot + Math.floor(total / 200);
     const assisted = sim.autoUsed || sim.jumped;          // 自動飛行或跳關：不列入紀錄
@@ -601,51 +626,62 @@ function showResult() {
     const dailyBest = sim.daily && !assisted ? progress.dailyBest(total) : false;
     if (vs > -300) sim.audio.applause(vs > -150 ? 5 : 3);
     if (!assisted) {
-    achieve('first');
-    if (vs > -150) achieve('butter');
-    if (casual.bestCombo >= 10) achieve('combo10');
-    if (casual.total && casual.hits === casual.total) achieve('allrings');
-    if (casual.perfects >= 5) achieve('perfect5');
-    if (env.mode === 'night') achieve('night');
-    if (env.mode === 'dawn') achieve('dawn');
-    if (env.weather === 'rain') achieve('rain');
-    if (sim.daily) achieve('daily');
-    if (progress.data.flights >= 10) achieve('veteran');
-    if (casual.comfort >= 95) achieve('comfort');
-    if (ap.dest === 'KIX') achieve('kix');
-    if (ap.dest === 'OKA') achieve('oka');
-    const flown = new Set([...(progress.data.routes || []), ap.dest]);
-    progress.data.routes = [...flown]; progress.save();
-    if (flown.size >= 3) achieve('allroutes');
+      achieve('first');
+      if (vs > -150) achieve('butter');
+      if (casual.bestCombo >= 10) achieve('combo10');
+      if (casual.total && casual.hits === casual.total) achieve('allrings');
+      if (casual.perfects >= 5) achieve('perfect5');
+      if (env.mode === 'night') achieve('night');
+      if (env.mode === 'dawn') achieve('dawn');
+      if (env.weather === 'rain') achieve('rain');
+      if (sim.daily) achieve('daily');
+      if (progress.data.flights >= 10) achieve('veteran');
+      if (casual.comfort >= 95) achieve('comfort');
+      if (ap.dest === 'KIX') achieve('kix');
+      if (ap.dest === 'OKA') achieve('oka');
+      const flown = new Set([...(progress.data.routes || []), ap.dest]);
+      progress.data.routes = [...flown]; progress.save();
+      if (flown.size >= 3) achieve('allroutes');
     }
-    title.innerHTML = `歡迎來到${DESTS[ap.dest].zh}！${assisted ? `<span class="autoTag">${sim.autoUsed ? '🤖 自動飛行' : '⏭ 跳關'}・不列入紀錄</span>` : ''}`;
+    title.innerHTML = `歡迎來到${DESTS[ap.dest].zh}！${assisted ? `<span class="autoTag">${sim.autoUsed ? '自動飛行' : '跳關'}・不列入紀錄</span>` : ''}`;
     body.innerHTML = `${grade}・乘客滿意 +${comfortBonus}<b>${total.toLocaleString()}</b>`;
     document.getElementById('rStars').innerHTML = `
       <div class="stars">${[1, 2, 3].map((i) => `<span class="${i <= stars ? 'on' : ''}" style="animation-delay:${i * 0.18}s">★</span>`).join('')}</div>`;
     document.getElementById('rExtra').innerHTML = `
-      ${sim.daily ? `<div class="badge">📅 今日挑戰${dailyBest ? ' 新紀錄！' : `・今天最佳 ${progress.data.daily.best.toLocaleString()}`}</div>` : best ? '<div class="badge">🏆 新紀錄！</div>' : `<div class="muted">最佳紀錄 ${progress.data.best.toLocaleString()}</div>`}
+      ${sim.daily ? `<div class="badge">今日挑戰${dailyBest ? ' 新紀錄！' : `・今天最佳 ${(progress.data.daily?.date === todayKey() ? progress.data.daily.best : 0).toLocaleString()}`}</div>` : best ? '<div class="badge">新紀錄！</div>' : `<div class="muted">最佳紀錄 ${progress.data.best.toLocaleString()}</div>`}
       <div class="stats">
         <div><b>${casual.hits}/${casual.total}</b><span>圓環</span></div>
         <div><b>${casual.perfects}</b><span>PERFECT</span></div>
         <div><b>×${casual.bestCombo || 0}</b><span>最高連擊</span></div>
-        <div><b>${Math.round(casual.comfort)}%</b><span>😊 乘客滿意</span></div>
-        <div><b>+${coins}</b><span>🪙 金幣</span></div>
+        <div><b>${Math.round(casual.comfort)}%</b><span>滿意度</span></div>
+        <div><b>+${coins}</b><span>金幣</span></div>
       </div>`;
-    lastShare = `${sim.daily ? `📅 今日挑戰（${todayKey()}）` : ''}我開資安航空從桃園飛到${DESTS[ap.dest].zh}，拿到 ${'★'.repeat(stars)} ${total.toLocaleString()} 分！你也來試試 👉`;
+    lastShare = `${sim.daily ? `今日挑戰（${todayKey()}）` : ''}我開資安航空從桃園飛到${DESTS[ap.dest].zh}，拿到 ${'★'.repeat(stars)} ${total.toLocaleString()} 分！你也來試試 👉`;
     document.getElementById('shareBtn').classList.remove('hidden');
     refreshCoins();
   } else if (ac.crashed) {
-    title.textContent = '💥 墜機';
+    title.textContent = '飛行中止';
     body.textContent = ac.crashReason;
   } else {
     const t = ac.landed;
     const vs = Math.round(t.vs);
     const grade = vs > -120 ? '奶油般完美！' : vs > -240 ? '漂亮的落地' : vs > -400 ? '略重但安全' : '重落地，乘客受驚';
     const mins = Math.round(t.time / 60);
-    title.textContent = '🛬 歡迎來到成田！';
+    title.textContent = `歡迎來到${DESTS[ap.dest].zh}！`;
     body.innerHTML = `${grade}<br>接地垂直速度 ${vs} fpm ・ 接地速度 ${Math.round(t.ias)} kt<br>跑道 ${t.rw.id} ・ 飛行時間 ${Math.floor(mins / 60)} 小時 ${mins % 60} 分`;
   }
   if (!sim.casual || ac.crashed) document.getElementById('shareBtn').classList.add('hidden');
+  if (sim.photoStops.size) {
+    const album = document.getElementById('album');
+    const caption = document.createElement('small');
+    caption.textContent = `旅途相片 ${sim.photoStops.size}/${casual.stops.length} · 點選照片下載`;
+    album.append(caption);
+    for (const [name, url] of sim.photoStops) {
+      const link = document.createElement('a'), img = new Image();
+      link.href = img.src = url; link.download = `SecTools-${name}.jpg`;
+      img.alt = name; link.append(img); album.append(link);
+    }
+  }
   el.classList.remove('hidden');
 }
 
@@ -663,6 +699,13 @@ const kbAxis = { x: 0, y: 0 };
 function readControls(dt) {
   const k = (...ks) => ks.some((x) => keys.has(x) || tapped.has(x));
   if (sim.casual) {
+    if (sim.cinema || casual.stage !== 'climb' && casual.stage !== 'approach') {
+      // 看風景、滑行及起降時沒有穿環操控，觸碰螢幕不應解除下一段的自動穿環。
+      drag.active = false;
+      kbAxis.x = kbAxis.y = ap.assist.x = ap.assist.y = 0;
+      tapped.clear();
+      return;
+    }
     // 鍵盤：按住時逐漸加大舵量（約 0.35 秒到滿），放開時較快回中，轉向更細膩不會一下甩太多
     const kx = (k('d', 'arrowright') ? 1 : 0) - (k('a', 'arrowleft') ? 1 : 0);
     const ky = (k('w', 'arrowup') ? 1 : 0) - (k('s', 'arrowdown') ? 1 : 0);
@@ -683,16 +726,16 @@ function readControls(dt) {
       y += dead(-(drag.y - drag.oy) / R) * (portrait ? 0.8 : 1);   // 往上拖＝爬升
     }
     if (sim.tilt) { x += tilt.x; y += tilt.y; }
-    // 玩家碰觸操控就解除自動飛行
-    if (sim.autoFly && (drag.active || Math.abs(x) > 0.2 || Math.abs(y) > 0.2)) {
-      sim.autoFly = false; document.querySelector('[data-c="auto"]').classList.remove('on'); toast('已解除自動飛行');
+    // 點按畫面不會誤斷開，方向鍵、傾斜或確實拖曳時才交還操控。
+    if (sim.autoFly && (kx || ky || Math.abs(x) > .12 || Math.abs(y) > .12)) {
+      setAuto(false);
+      sim.camMode = 0; sim.resetCam = true;
+      toast('已接手穿環操控');
     }
-    // 自動飛行：平穩地對準圓環（兼顧乘客滿意度）
-    if (sim.autoFly && casual.ring && casual.turbT <= 0) {
-      const r = casual.ring, rel = r.c.clone().sub(ac.pos);
-      const lat = rel.x * -r.n.z + rel.z * r.n.x, latV = ac.vel.x * -r.n.z + ac.vel.z * r.n.x;
-      x = Math.max(-0.85, Math.min(0.85, lat / 60 - latV / 7));
-      y = Math.max(-0.8, Math.min(0.8, rel.y / 28 - ac.vel.y / 14));
+    if (sim.autoFly) {
+      ap.assist.x = ap.assist.y = 0;
+      tapped.clear();
+      return;
     }
     // 瞄準輔助：操控時把飛機拉向圓環；直式手機高度輔助更強，玩家專心左右轉就好
     const steering = drag.active || sim.tilt || x || y;
@@ -732,17 +775,34 @@ function readControls(dt) {
 function updateCamera(dt) {
   const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(ac.quat);
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(ac.quat);
-  const mode = sim.camMode;
+  const mode = sim.casual && casual.stage === 'boarding' ? 0 : sim.camMode;
   ac.mesh.visible = mode !== 1;
+  const touring = mode === 0 && casual.tour;
   if (!sim.started) {
-    // 首頁：鏡頭緩慢繞著停機位上的飛機，看得到乘客登機
-    sim.menuT = (sim.menuT || 0) + dt;
-    const a = 0.75 + Math.sin(sim.menuT * 0.06) * 0.45;          // 左前方：看得到登機梯與巴士之間的乘客
-    const rr = new THREE.Vector3(boarding.rw.dirX, 0, boarding.rw.dirZ), side = new THREE.Vector3(-rr.z, 0, rr.x);
-    const c = ac.pos.clone().addScaledVector(side, -6);
-    camera.position.copy(c).addScaledVector(side, -Math.cos(a) * 46).addScaledVector(rr, Math.sin(a) * 46).setY(ac.pos.y + 9 + Math.sin(sim.menuT * 0.09) * 3);
+    sim.menuT = (sim.menuT || 0) + (still.matches ? 0 : dt);
+    const a = .75 + Math.sin(sim.menuT * .06) * .45;
+    const runway = new THREE.Vector3(boarding.rw.dirX, 0, boarding.rw.dirZ);
+    const side = new THREE.Vector3(-runway.z, 0, runway.x);
+    const center = ac.pos.clone().addScaledVector(side, -6);
+    // 留出玻璃選單的空間，直式把飛機移到標題與面板之間。
+    const compact = innerWidth < 900 && (innerWidth < 600 || innerHeight > 530);
+    const radius = (compact ? Math.max(50,36/camera.aspect) : 46) * PLANE_TYPES[ac.type].scale;
+    camera.fov = compact ? 80 : 65;
+    const shiftX = compact ? 0 : innerWidth < 900 ? .208 : .092;
+    const shiftY = compact ? .5 - Math.max(.24, 164/innerHeight) : -.073;
+    camera.setViewOffset(innerWidth, innerHeight, innerWidth*shiftX, innerHeight*shiftY, innerWidth, innerHeight);
+    camera.position.copy(center).addScaledVector(side, -Math.cos(a) * radius)
+      .addScaledVector(runway, Math.sin(a) * radius).setY(ac.pos.y + 9 + Math.sin(sim.menuT * .09) * 3);
     camera.up.set(0, 1, 0);
-    camera.lookAt(c.x, ac.pos.y - 1, c.z);
+    camera.lookAt(center.x, ac.pos.y - 1, center.z);
+    camInit = false;
+  } else if (sim.cinema && !['boarding','briefing'].includes(casual.stage)) {
+    if (casual.stage !== sim.cutStage) { sim.cutTime = 0; sim.cutStage = casual.stage; }
+    sim.cutTime += dt;
+    filmCamera(camera, ac, casual, sim.cutTime, still.matches);
+    camInit = false;
+  } else if (touring) {
+    scenicCamera(camera, ac, casual.tour.target);
     camInit = false;
   } else if (sim.casual && casual.stage === 'boarding') {
     // 登機：從停機坪側面看著乘客走上登機梯
@@ -790,6 +850,13 @@ function updateCamera(dt) {
     // 鏡頭只輕微跟著坡度傾斜，保留飛機本身的傾斜感
     if (sim.casual) { camRoll += (-ac.attitude().bank * 0.08 - camRoll) * Math.min(1, dt * 2); camera.rotateZ(camRoll); }
     // 直式手機：視線抬高，飛機在畫面下方、前方空間較多
+  } else if (mode === 4) {
+    const ms = ac.mesh.scale.x;
+    const local = (x, y, z) => new THREE.Vector3(x, y, z).multiplyScalar(ms).applyQuaternion(ac.quat).add(ac.pos);
+    camera.position.copy(local(-2.45, 1.4, -6));
+    camera.up.copy(up);
+    camera.lookAt(local(-13, -.6, 3));
+    camInit = false;
   } else if (mode === 1) {
     const ms = ac.mesh.scale.x;
     camera.position.copy(ac.pos.clone().add(new THREE.Vector3(0, 1.6 * ms + GEAR_H * (ms - 1), -17.5 * ms).applyQuaternion(ac.quat)));
@@ -820,9 +887,12 @@ function updateCamera(dt) {
   // 速度越快視野越寬，增加衝刺感
   const spd = ac.vel.length();
   const wantFov = baseFov + Math.min(1, Math.max(0, (spd - 50) / 180)) * 7 + (sim.casual && casual.boostT > 0 ? 9 : 0);
-  if (mode !== 3) camera.fov += (wantFov - camera.fov) * Math.min(1, dt * 2);
+  if (sim.started && !sim.cinema) {
+    if (touring) camera.fov = SCENIC_FOV;
+    else if (mode !== 3) camera.fov += (wantFov - camera.fov) * Math.min(1, dt * 2);
+  }
   // 起飛滾行與低空高速時輕微晃動
-  if (mode !== 3 && sim.started && !sim.paused && sim.timeScale <= 4) {
+  if (!still.matches && !sim.cinema && mode !== 3 && sim.started && !sim.paused && sim.timeScale <= 4) {
     const agl = ac.pos.y - GEAR_H - 2;
     const k = (ac.onGround ? Math.min(1, spd / 70) * 0.12 : agl < 300 ? Math.min(1, spd / 150) * 0.05 : 0) + (sim.casual && casual.turbT > 0 ? 0.45 : 0);
     if (k > 0) camera.position.add(new THREE.Vector3((Math.random() - 0.5) * k, (Math.random() - 0.5) * k, (Math.random() - 0.5) * k));
@@ -851,16 +921,24 @@ function updateCamera(dt) {
   }
 }
 
-function frame() {
+let lastPreview = 0;
+function frame(now = 0) {
   requestAnimationFrame(frame);
+  if (!sim.started) {
+    if (now - lastPreview < 1000/24 || document.querySelector('dialog[open]')) return;
+    lastPreview = now;
+  }
   const dt = Math.min(clock.getDelta(), 0.1);
-  adaptQuality(dt);
+  if (sim.started) adaptQuality(dt);
   if (sim.started && !sim.paused && !ac.crashed && !ac.landed) {
     readControls(dt);
     acc += dt * sim.timeScale;
     let n = 0;
     while (acc >= FIXED && n < 400) {
-      if (sim.casual) casual.step(FIXED);
+      if (sim.casual) {
+        casual.step(FIXED);
+        if (casual.stage === 'transit') { acc = 0; break; }
+      }
       ap.update(ac, FIXED);
       const br = ac.brakes;
       if (ac.brakesHeld) ac.brakes = true;
@@ -871,33 +949,48 @@ function frame() {
     }
     // 慢的裝置追不上快轉時，丟掉積欠的時間，避免之後（例如轉到進場）一口氣補算造成瞬間衝向地面
     if (n >= 400 || acc > FIXED * 400) acc = 0;
-    if (sim.timeScale > 4) {
+    if (sim.timeScale > 4 && !casual.tour) {
       const agl = ac.pos.y - GEAR_H - terrainHeight(ac.pos.x, ac.pos.z);
       if (agl < 3000 * 0.3048 && casual.stage !== 'takeoff') { sim.timeScale = 4; if (!sim.casual) toast('低高度：時間加速降為 x4'); }
+    }
+    if (!sim.casual && sim.plan.weather === 'dynamic') {
+      // 專業模式沒有圓環，以離場距離觸發同一段陣雨。
+      const origin = ap.route[0];
+      const distance = Math.hypot(ac.pos.x - origin.x, ac.pos.z - origin.z);
+      env.setWeather(distance > 7000 && distance < 24500 && ac.pos.y < 4000 ? 'rain' : 'clear');
     }
     if (ap.msg) { if (!sim.casual) toast(ap.msg); ap.msg = ''; }
   }
   if (ac.crashed || ac.landed) showResult();
   if (!sim.paused) taoyuan.update(Math.min(0.1, dt * (sim.started ? Math.min(sim.timeScale, 4) : 1)), !sim.started || (sim.casual && ['briefing', 'takeoff'].includes(casual.stage)) || (!sim.casual && ac.onGround && !ac.touchdown));
   if (!sim.paused) traffic.update(Math.min(1, dt * (sim.started ? sim.timeScale : 1)));
-  env.update(clock.elapsedTime);
+  env.update(clock.elapsedTime, sim.paused ? 0 : dt);
   if (sim.started && !sim.paused) eggs.update(dt * Math.min(sim.timeScale, 4), ac, env, casual.stage);
-  if (!sim.started) boarding.update(dt, env.mode !== 'day');
   scenery.update(sim.paused ? 0 : dt * Math.min(sim.started ? sim.timeScale : 1, 8), env);
+  if (!sim.started && !still.matches) boarding.update(dt, env.mode !== 'day');
   if (ac.touchdown && !sim.tdSmoke) { scenery.touchdown(ac); sim.tdSmoke = true; }
   if (!ac.touchdown) sim.tdSmoke = false;
-  terrain.update(camera.position, clock.elapsedTime);
   renderer.toneMappingExposure = env.exposure;
   ac.syncMesh();
-  updateCamera(dt);
+  updateCamera(sim.paused ? 0 : dt);
   cockpit.update(dt, ac, ap, camera, sim.started && sim.camMode === 1);
-  fx.updateRain(ac, camera, dt, sim.started && !sim.paused ? sim.timeScale : 0, env.weather === 'rain');
+  fx.updateRain(ac, camera, dt, sim.started && !sim.paused ? sim.timeScale : 0, env.rainLevel > .25);
   fx.updateTips(ac, camera, sim.started && !sim.paused ? dt * sim.timeScale : 0, sim.timeScale, env.weather === 'rain');
-  fx.dim = (env.mode === 'night' ? 0.35 : 1) * (sim.casual && casual.boostT > 0 ? 2.2 : 1);
+  terrain.update(camera.position, clock.elapsedTime);
+  terrain.night.value = env.mode === 'night' ? 1 : env.mode === 'sunset' ? .32 : 0;
+  sights.update(camera, env.mode, sim.paused || still.matches ? 0 : dt);
+  fx.dim = sim.cinema || casual.tour ? 0 : (env.mode === 'night' ? 0.35 : 1) * (sim.casual && casual.boostT > 0 ? 2.2 : 1);
   fx.update(ac, camera, dt, sim.started && !sim.paused ? dt * sim.timeScale : 0, sim.timeScale);
+  if (sim.casual) {
+    if (casual.ring) casual.ring.mesh.visible = !sim.cinema;
+    for (const coin of casual.coins) coin.visible = !sim.cinema;
+    for (const capsule of eggs.capsules) if (!capsule.popped) capsule.mesh.visible = !sim.cinema;
+  }
   renderer.render(scene, camera);
-  sim.audio.update(ac.throttle, ac.vel.length(), sim.started && !sim.paused && !ac.crashed && !ac.landed);
-  if (sim.casual) casual.drawHUD(hud, camera, drag, dt);
+  if (!sim.started) return;
+  if (sim.cinema && !sim.paused && casual.tour?.elapsed >= SHOT_SECONDS / 2 && !sim.photoStops.has(casual.tour.name)) takePhoto(true);
+  sim.audio.update(ac.throttle, ac.vel.length(), sim.started && !sim.paused && !ac.crashed && !ac.landed, env.weather === 'rain');
+  if (sim.casual) casual.drawHUD(hud, camera, drag, sim.paused ? 0 : dt);
   else { hud.draw(ac, ap, sim); updatePanel(); }
 }
 
@@ -906,5 +999,3 @@ addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
-
-frame();

@@ -168,6 +168,9 @@ def main():
         if not p: continue
         hts, w, h = decode_png(p)
         g = grid(hts, w, h, 64)
+        # 明石海峽西側的海面有一列異常高程（-500 至 748 公尺），上下兩列均為海平面。
+        if k == (1791, 813) and not any(g[45*65:46*65] + g[47*65:48*65]):
+            g[46*65:47*65] = [0] * 65
         if has_land(g):
             dem11[k] = g; land11.append(k); raw11[k] = (hts, w, h)
     print('  有陸地', len(land11))

@@ -1,8 +1,8 @@
 // 乘客登機：桃園機場遠端停機位
 // 接駁巴士 → 登機梯車 → 左前門；地面有導引線、機位編號、安全錐，引導員揮棒，右側有行李輸送帶車、行李拖車與空廚車
 import * as THREE from 'three';
-import { runways, RUNWAY_Y } from './world.js?v=20261128015628';
-import { GEAR_H } from './aircraft.js?v=20261128015628';
+import { runways, RUNWAY_Y } from './world.js?v=20261216155507';
+import { GEAR_H } from './aircraft.js?v=20261216155507';
 
 const WALKERS = 30;
 const APRON = 1.62;                         // 停機坪地面高度
@@ -82,7 +82,7 @@ export class Boarding {
 
     // ── 接駁巴士（側面有「資安航空」字樣）──
     const busTex = canvasTex(1024, 256, (g, w, h) => {
-      const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2f7be0'); gr.addColorStop(1, '#174f9e');
+      const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#078977'); gr.addColorStop(1, '#004c48');
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
       g.fillStyle = '#1b2b3d'; g.fillRect(30, 40, w - 60, 90);                               // 車窗帶
       g.fillStyle = 'rgba(255,255,255,0.18)'; for (let x = 60; x < w - 60; x += 120) g.fillRect(x, 44, 50, 20);
@@ -91,7 +91,7 @@ export class Boarding {
       g.fillStyle = '#fff'; g.font = 'bold 44px -apple-system, "PingFang TC", sans-serif'; g.fillText('資安航空 SecTools Airlines', 60, 190);
     });
     const busMat = new THREE.MeshLambertMaterial({ map: busTex });
-    const busEnd = lam(0x2563c0);
+    const busEnd = lam(0x00675e);
     const bx = botX - 18, bz = doorZ + 6.5;
     const bus = add(new THREE.BoxGeometry(2.6, 3.0, 12.5), [busMat, busMat, lam(0xdfe3e8), dark, busEnd, busEnd], bx, 1.85, bz);
     void bus;

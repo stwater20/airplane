@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261128015628';
+import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261216155507';
 
 // 單位：SI。機身座標：-Z 前、+Y 上、+X 右
 const G = 9.81;
@@ -52,6 +52,19 @@ function fuselageTexture() {
   // 艙門
   g.strokeStyle = '#9aa3ad'; g.lineWidth = 3;
   for (const z of [-13.6, 11.8]) for (const u of [uR, uL]) { const v = vOf(z) * H; g.strokeRect(W * u - 11, v - 22, 22, 44); }
+  // 機身兩側的航空公司字樣，依各側 UV 的方向排字。
+  for (const side of [1, -1]) {
+    g.save();
+    g.translate((side > 0 ? .353 : .647) * W, vOf(-7.1) * H);
+    g.rotate(side * Math.PI / 2);
+    g.scale(-1.4,1.58);
+    g.fillStyle = '#154642';
+    g.font = 'bold 18px Helvetica, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('SecTools Airlines',0,0);
+    g.restore();
+  }
   // 機腹灰色
   const grd = g.createLinearGradient(0, 0, W * 0.2, 0);
   grd.addColorStop(0, 'rgba(150,158,168,0.55)'); grd.addColorStop(1, 'rgba(150,158,168,0)');

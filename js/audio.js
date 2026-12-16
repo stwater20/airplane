@@ -35,6 +35,23 @@ export class GameAudio {
     noise.connect(this.engFilter); this.engFilter.connect(this.engine); this.engine.connect(this.master);
     noise.start();
 
+    // 飛行中的風切聲、窗外雨聲分別用不同頻帶的噪音合成。
+    const ambient = ctx.createBuffer(1, len, ctx.sampleRate);
+    const samples = ambient.getChannelData(0);
+    for (let i=0; i<len; i++) samples[i] = Math.random()*2-1;
+    const band = (type, hz) => {
+      const src = ctx.createBufferSource();
+      src.buffer = ambient; src.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = type; filter.frequency.value = hz;
+      const gain = ctx.createGain(); gain.gain.value = 0;
+      src.connect(filter); filter.connect(gain); gain.connect(this.master);
+      src.start();
+      return gain.gain;
+    };
+    this.wind = band('bandpass', 440);
+    this.rain = band('highpass', 2700);
+
     this.beat = 0;
     this.nextTime = ctx.currentTime + 0.1;
     setInterval(() => this.schedule(), 100);
@@ -47,7 +64,7 @@ export class GameAudio {
 
   schedule() {
     const ctx = this.ctx;
-    const spb = 60 / 84 / 2;   // 八分音符
+    const spb = 60 / (this.cinema ? 64 : 84) / 2;   // 八分音符
     while (this.nextTime < ctx.currentTime + 0.4) {
       const t = this.nextTime;
       const bar = Math.floor(this.beat / 8) % 4;
@@ -60,7 +77,14 @@ export class GameAudio {
         }
         // 琶音：隨機略過幾個音，讓旋律自然一點
         const step = this.beat % 8;
-        if (step % 2 === 0 || Math.random() < 0.35) {
+        if (this.cinema) {
+          const melody = [[76,74,72],[72,69,67],[69,72,76],[74,71,67]][bar];
+          const i = [0,3,6].indexOf(step);
+          if (i >= 0) {
+            this.note(melody[i],t,2.8,.065,'sine',.04);
+            this.note(melody[i]+12,t,.96,.012,'triangle',.02);
+          }
+        } else if (step % 2 === 0 || Math.random() < 0.35) {
           const pick = chord[[1, 2, 3, 4, 3, 2, 4, 3][step]] + 12;
           this.note(pick, t, spb * 1.6, 0.06, 'sine', 0.02);
         }
@@ -83,12 +107,14 @@ export class GameAudio {
   }
 
   // 每幀更新：引擎聲隨油門，語音播放時音樂自動降低音量
-  update(throttle, speed, active) {
+  update(throttle, speed, active, wet) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
     const speaking = window.speechSynthesis?.speaking;
     this.music.gain.setTargetAtTime(this.musicOn ? (speaking ? 0.08 : 0.22) : 0, t, 0.3);
-    this.engine.gain.setTargetAtTime(active ? 0.05 + throttle * 0.1 : 0, t, 0.3);
+    this.engine.gain.setTargetAtTime(active ? (0.05 + throttle * 0.1) * (this.cinema ? .36 : 1) : 0, t, .4);
+    this.wind.setTargetAtTime(active ? Math.min(.055, speed * .0003) * (1+.15*Math.sin(t*.4)) : 0, t, .6);
+    this.rain.setTargetAtTime(active && wet ? .015 : 0, t, .8);
     this.engFilter.frequency.setTargetAtTime(180 + throttle * 500 + speed * 0.6, t, 0.3);
   }
 
@@ -119,7 +145,7 @@ export class GameAudio {
 
   // 加速：向上滑音
   boost() {
-    if (!this.ctx) return;
+    if (!this.ctx || this.cinema) return;
     const ctx = this.ctx, t = ctx.currentTime;
     const o = ctx.createOscillator(); o.type = 'sawtooth';
     o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(880, t + 0.5);
@@ -141,7 +167,7 @@ export class GameAudio {
 
   // 乘客鼓掌：許多短促的濾波噪音拍手聲
   applause(sec = 4) {
-    if (!this.ctx) return;
+    if (!this.ctx || this.cinema) return;
     const ctx = this.ctx, t0 = ctx.currentTime;
     if (!this.clapBuf) {
       const len = Math.floor(ctx.sampleRate * 0.04);

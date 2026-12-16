@@ -1,10 +1,20 @@
 #!/bin/sh
-# 為所有模組 import 加上版本戳記，避免瀏覽器／GitHub Pages 快取到舊檔案
+# 為靜態入口及模組（包含動態 import）加上同一個版本，避免載入多份模組狀態。
 # 用法：sh scripts/bump-version.sh
-cd "$(dirname "$0")/.." || exit 1
-V=$(date +%Y%m%d%H%M%S)
-for f in js/*.js; do
-  sed -i '' -E "s#(from '\./[a-z]+\.js)(\?v=[0-9]+)?'#\1?v=$V'#g" "$f"
-done
-sed -i '' -E "s#src=\"js/main\.js(\?v=[0-9]+)?\"#src=\"js/main.js?v=$V\"#" index.html
-echo "version $V"
+set -eu
+cd "$(dirname "$0")/.."
+python3 -I - <<'PY'
+from datetime import datetime
+from pathlib import Path
+import re
+
+version = datetime.now().strftime('%Y%m%d%H%M%S')
+for path in [Path('index.html'), *Path('js').glob('*.js')]:
+    target = r'js/lobby\.js|assets/flight\.css' if path.suffix == '.html' else r'\./[\w-]+\.js'
+    src = path.read_text(encoding='utf-8')
+    output = re.sub(r"""(['"])(""" + target + r""")(?:\?v=\d+)?\1""",
+                    lambda m: m[1] + m[2] + '?v=' + version + m[1], src)
+    if output != src:
+        path.write_text(output, encoding='utf-8')
+print('version', version)
+PY

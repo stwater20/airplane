@@ -1,11 +1,11 @@
 /* 推廣頁共用樣式（Apple 風格，支援深色模式） */
 :root {
   --bg: #f5f5f7; --card: #ffffff; --text: #1d1d1f; --text2: #6e6e73; --line: rgba(0,0,0,0.08);
-  --blue: #0071e3; --blue2: #0a84ff; --orange: #ff9f0a; --radius: 20px;
+  --blue: #006d61; --blue2: #00796d; --orange: #af5724; --radius: 20px;
   --sf: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Helvetica Neue", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #000; --card: #1c1c1e; --text: #f5f5f7; --text2: #a1a1a6; --line: rgba(255,255,255,0.12); --blue: #2997ff; }
+  :root { --bg: #000; --card: #1c1c1e; --text: #f5f5f7; --text2: #a1a1a6; --line: rgba(255,255,255,0.12); --blue: #85dfcc; --orange:#ffba71; }
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -41,3 +41,12 @@ details summary { cursor: pointer; font-weight: 600; font-size: 17px; }
 kbd { font: 600 13px var(--sf); background: var(--bg); border: 0.5px solid var(--line); border-radius: 6px; padding: 1px 6px; }
 footer { text-align: center; color: var(--text2); font-size: 13px; padding: 28px 16px 40px; border-top: 0.5px solid var(--line); }
 footer p { font-size: 13px; margin: 6px 0; }
+
+@media (max-width: 520px) {
+  section.card { padding: 20px 16px; }
+  .hero { padding: 36px 20px 22px; }
+  .nav .in { gap: 14px; padding-inline: 12px; font-size: 13px; }
+  th { white-space: normal; min-width: 5em; }
+  .grid { grid-template-columns: 1fr; }
+  td, p { overflow-wrap: anywhere; }
+}

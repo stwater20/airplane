@@ -191,3 +191,17 @@ export const ROUTE = [
   { name: 'NRT', lon: 140.3864, lat: 35.7647 },
 ];
 ROUTES.NRT = ROUTE;
+
+// 輕鬆模式的觀景中心與飛越高度（公尺）
+const taipei = { name: '台北 101', lon: 121.5645, lat: 25.034, height: 350, altitude: 650, range: 1250 };
+export const TOURS = {
+  NRT: [taipei,
+    { name: '富士山', lon: 138.73, lat: 35.36, height: 2900, altitude: 4900, range: 11500, speed: 210, rate: 5 },
+    { name: '東京晴空塔', lon: 139.8107, lat: 35.7101, height: 400, altitude: 710, range: 1330 }],
+  KIX: [taipei,
+    { name: '屋久島', lon: 130.53, lat: 30.34, height: 1100, altitude: 3800, range: 18800, speed: 190, rate: 5 },
+    { name: '明石海峽大橋', lon: 135.022, lat: 34.617, height: 120, altitude: 830, range: 3190, span: 2380, heading: 33, rate: 2 }],
+  OKA: [taipei,
+    { name: '慶良間群島', lon: 127.35, lat: 26.20, height: 50, altitude: 2950, range: 4200, rate: 4 },
+    { name: '沖繩西海岸', lon: 127.719, lat: 26.32, height: 0, altitude: 800, range: 3600, heading: 0, rate: 2 }],
+};

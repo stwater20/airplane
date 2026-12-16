@@ -1,13 +1,36 @@
 // 真實地形：USGS/NOAA 高程（公有領域）＋ NASA Blue Marble 地表顏色，近距離疊加程序細節
 // 圖磚由 scripts/build_tiles.py 產生，放在 tiles/
 import * as THREE from 'three';
-import { toWorld, toLonLat, AIRPORTS } from './geo.js?v=20261128015628';
+import { toWorld, toLonLat, AIRPORTS } from './geo.js?v=20261216155507';
 
 const BASE = 'tiles/';
-const SEG = 32;                 // 每個圖磚網格分段數
-const REFINE_DIST = 90000;      // 鏡頭距離小於此值時改用高解析度（z11）
+const REFINE_DIST = 69000;      // 鏡頭距離小於此值時改用高解析度（z11）
 const DROP_DIST = 160000;
 const EXAG = 1.1;               // 高度略微誇大，讓山脈從高空更有立體感
+// 順時針列出邊界頂點，供各精度的圖磚共用。
+function perimeter(size) {
+  const edge = [];
+  for (let i = 0; i < size; i++) edge.push(i);
+  for (let i = 0; i < size; i++) edge.push(i * (size + 1) + size);
+  for (let i = 0; i < size; i++) edge.push((size + 1) ** 2 - 1 - i);
+  for (let i = 0; i < size; i++) edge.push((size - i) * (size + 1));
+  return edge;
+}
+const edges = {32:perimeter(32), 64:perimeter(64)};
+const harbor = toWorld(135.187,34.68);
+const kerama = toWorld(127.35,26.20);
+
+// 近岸用相鄰的高程樣本估計沙洲與礁盤範圍。只改著色，保留原始地表高度。
+function reefCover(dem, n, x, y) {
+  let weight = 0, land = 0;
+  for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) {
+    if (x+i < 0 || x+i >= n || y+j < 0 || y+j >= n) continue;
+    const w = 1 / (1 + i*i + j*j);
+    if (dem[(y+j)*n+x+i] > 0) land += w;
+    weight += w;
+  }
+  return Math.sqrt(land / weight);
+}
 
 const x2lon = (x, z) => x / 2 ** z * 360 - 180;
 const y2lat = (y, z) => (Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 2 ** z))) * 180) / Math.PI;
@@ -54,7 +77,7 @@ function detailTexture() {
     const field = (Math.floor(x / 16) + Math.floor(y / 12)) % 2 ? 0.04 : -0.04;
     const v = Math.min(255, Math.max(0, (0.55 + (n - 0.5) * 0.7 + field) * 255));
     const k = (y * size + x) * 4;
-    img.data[k] = v * 0.97; img.data[k + 1] = v; img.data[k + 2] = v * 0.92; img.data[k + 3] = 255;
+    img.data[k] = v * 0.97; img.data[k + 1] = v; img.data[k + 2] = Math.round(255 * n); img.data[k + 3] = 255;
   }
   g.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(c);
@@ -67,9 +90,13 @@ export class Terrain {
   constructor(scene) {
     this.scene = scene;
     this.ready = false;
+    this.night = { value:0 };
     this.nodes9 = new Map();      // key -> { mesh, children, state }
     this.dem11 = new Map();       // key -> Int16Array (65x65)
-    this.tex8 = new Map();
+    this.imageRequests = 0;
+    this.baseMap = new THREE.DataTexture(new Uint8Array([112,144,99,255]),1,1);
+    this.baseMap.colorSpace = THREE.SRGBColorSpace;
+    this.baseMap.needsUpdate = true;
     this.loader = new THREE.TextureLoader();
     this.detail = detailTexture();
     this.material = new Map();    // 每張 z8 影像一個材質
@@ -95,7 +122,7 @@ export class Terrain {
       if (!mesh) continue;
       this.scene.add(mesh);
       const c = toWorld(x2lon(x + 0.5, 9), y2lat(y + 0.5, 9));
-      this.nodes9.set(k, { x, y, mesh, cx: c.x, cz: c.z, children: null, state: 'coarse', farSince: 0 });
+      this.nodes9.set(k, { x, y, mesh, cx: c.x, cz: c.z, children: null, state: 'coarse', farSince: 0, retryAt: 0 });
     }
     this.ready = true;
     return this;
@@ -106,22 +133,60 @@ export class Terrain {
     const key = `${sx},${sy}`;
     if (!this.img8.has(key)) return null;
     if (!this.material.has(key)) {
-      const tex = this.loader.load(`${BASE}img/8/${sx}_${sy}.jpg`);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = 4;
-      const m = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: 0.5, color: new THREE.Color(1.35, 1.35, 1.35) });
+      const m = new THREE.MeshLambertMaterial({ map: this.baseMap, vertexColors: true, alphaTest: 0.5, color: new THREE.Color(1.35, 1.35, 1.35) });
+      m.userData.imageUrl = `${BASE}img/8/${sx}_${sy}.jpg`;
+      m.userData.retryAt = 0;
       const detail = this.detail;
       m.onBeforeCompile = (sh) => {
         sh.uniforms.detailMap = { value: detail };
+        const point = (lon, lat) => { const p = toWorld(lon, lat); return { value: new THREE.Vector2(p.x, p.z) }; };
+        sh.uniforms.taipei = point(121.5645, 25.034);
+        sh.uniforms.tokyo = point(139.8107, 35.7101);
+        sh.uniforms.nightLights = this.night;
+        sh.uniforms.river = point(139.799,35.712);
+        sh.uniforms.quay = point(135.187,34.68);
+        sh.uniforms.kerama = point(127.35, 26.20);
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nattribute float aFill;\nvarying float vFill;')
           .replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvFill = aFill;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nvarying float vFill;\nuniform sampler2D detailMap;')
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nvarying float vFill;\nuniform sampler2D detailMap; uniform vec2 taipei, tokyo, kerama, river, quay; uniform float nightLights;')
           .replace('#include <map_fragment>', `#include <map_fragment>
+            // 手工橋面、河岸和神戶碼頭下方讓出水面，不讓低解析度地形蓋過實景模型。
+            vec2 bank = vWP.xz - river, port = vWP.xz - quay;
+            if (abs(bank.y)<2300. && abs(bank.x - 170.*sin(bank.y/500.)) < 151.) discard;
+            if (abs(port.x)<1825. && port.y > -220. && port.y < 1800.) discard;
             // 填海造陸處（衛星影像是海）改成草地色
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.40, 0.22), vFill);
             float dk = clamp(1.0 - length(cameraPosition - vWP) / 18000.0, 0.0, 1.0) * 0.75;
             vec3 det = texture2D(detailMap, vWP.xz / 1400.0).rgb * texture2D(detailMap, vWP.xz / 260.0).rgb * 3.2;
-            diffuseColor.rgb *= mix(vec3(1.0), det, dk);`);
+            // 山脊積雪、植被、海岸與市區街廓。近處用不同頻率的細節紋理打散等高線。
+            float grain = texture2D(detailMap, vWP.xz / 4130.).b;
+            float snow = smoothstep(2680., 3160., vWP.y + (grain - .5) * 1900.);
+            vec3 forest = mix(vec3(.026,.115,.083),vec3(.16,.31,.10), grain);
+            diffuseColor.rgb = mix(diffuseColor.rgb, forest, .37);
+            diffuseColor.rgb *= mix(vec3(1.), det, dk);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.92,.97,1.), snow);
+            vec2 block = vWP.xz - taipei, tok = vWP.xz - tokyo;
+            if (dot(tok,tok) < dot(block,block)) block = tok;
+            float urban = 1. - smoothstep(2000.,3700.,length(block));
+            vec2 grid = abs(fract((block + 38.) / 259.) - .5);
+            float road = smoothstep(.43,.47,max(grid.x,grid.y));
+            diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.28,.31,.34)*det,vec3(.097,.12,.16),road),urban);
+            float cityGlow = (1.-smoothstep(3200.,18500.,length(block))) * nightLights;
+            vec2 lamps = fract((block+32.)/78.);
+            float street = (1.-smoothstep(.01,.06,min(lamps.x,lamps.y))) * step(.36,grain);
+            totalEmissiveRadiance += vec3(.64,.32,.115)*cityGlow*(street*.44+road*.16);
+            float island = 1. - smoothstep(35000.,80000.,distance(vWP.xz,kerama));
+            float coastNoise = texture2D(detailMap,vWP.xz/970.).b;
+            float mask = vColor.a + (grain-.5)*.42 + (coastNoise-.5)*.23;
+            float foam = texture2D(detailMap,vWP.xz/485.).b;
+            float shallows = mask + .12*(foam-.5);
+            vec3 coral = mix(vec3(.008,.16,.22), vec3(.034,.55,.52), smoothstep(.21,.43,shallows));
+            coral = mix(coral,vec3(.44,.92,.81),smoothstep(.34,.61,shallows));
+            coral *= .61 + .67*foam + .28*coastNoise;
+            vec3 beach = mix(coral,vec3(.93,.84,.66),smoothstep(.51,.565,shallows));
+            diffuseColor.rgb = mix(diffuseColor.rgb,beach, (1.-smoothstep(.586,.66,mask))*island);`)
+          .replace('#include <color_fragment>', `#include <color_fragment>
+            diffuseColor.a = max(urban,step(.50 - island * .29, mask));`);
       };
       this.material.set(key, m);
     }
@@ -134,22 +199,30 @@ export class Terrain {
     if (!mat || !dem) return null;
     const span = 1 / 2 ** (z - 8);
     const ox = (x % 2 ** (z - 8)) * span, oy = (y % 2 ** (z - 8)) * span;
-    const N = SEG, step = (n - 1) / N;
-    const pos = new Float32Array((N + 1) ** 2 * 3), uv = new Float32Array((N + 1) ** 2 * 2), col = new Float32Array((N + 1) ** 2 * 4), fill = new Float32Array((N + 1) ** 2);
+    // 近景保留 65 × 65 高程樣本；較遠的圖磚維持 33 × 33。
+    const N = n - 1, edge = edges[N];
+    const base = (N + 1) ** 2, count = base + edge.length;
+    const pos = new Float32Array(count * 3), uv = new Float32Array(count * 2), col = new Float32Array(count * 4), fill = new Float32Array(count);
     let k = 0;
     for (let j = 0; j <= N; j++) {
       const lat = y2lat(y + j / N, z);
       for (let i = 0; i <= N; i++) {
         const lon = x2lon(x + i / N, z);
         const w = toWorld(lon, lat);
-        let h = dem[Math.round(j * step) * n + Math.round(i * step)];
+        const h = dem[j*n+i];
         const f = flatten(w.x, w.z);
         const land = h > 0.5 || f < 1;
-        const y3 = land ? (0.6 + (Math.max(h, 0) * EXAG + 1.5 - 0.6) * f) : 0.3;
+        let y3 = land ? (0.6 + (Math.max(h, 0) * EXAG + 1.5 - 0.6) * f) : 0.3;
+        if (Math.abs(w.x-harbor.x)<2200 && Math.abs(w.z-harbor.z)<1350) y3=Math.min(y3,7);
         pos.set([w.x, y3, w.z], k * 3);
         uv.set([ox + span * i / N, 1 - (oy + span * j / N)], k * 2);
         const snow = h > 3100 ? 1.45 : 1;
-        col.set([snow, snow, snow, land ? 1 : 0], k * 4);
+        let cover = land ? 1 : 0;
+        if (z === 11 && Math.abs(w.x-kerama.x) < 21000 && Math.abs(w.z-kerama.z) < 21000) {
+          const blend = 1 - THREE.MathUtils.smoothstep(Math.hypot(w.x-kerama.x,w.z-kerama.z), 14000, 21000);
+          cover += (reefCover(dem,n,i,j) - cover) * blend;
+        }
+        col.set([snow, snow, snow, cover], k * 4);
         fill[k] = h <= 0.5 && f < 1 ? 1 : 0;
         k++;
       }
@@ -159,29 +232,65 @@ export class Terrain {
       const a = j * (N + 1) + i, b = a + 1, c = a + N + 1, d = c + 1;
       idx.push(a, c, b, b, c, d);
     }
+    // 接縫向下延伸，避免相鄰高程樣本不同時透出海面。法線沿用地表，避免方格陰影。
+    const surfaceCount = idx.length;
+    edge.forEach((v, i) => {
+      const next = (i + 1) % edge.length;
+      idx.push(v, edge[next], base + i, edge[next], base + next, base + i);
+      pos.copyWithin((base + i) * 3, v * 3, v * 3 + 3);
+      pos[(base + i) * 3 + 1] = Math.max(0, pos[v * 3 + 1] - 480);
+      uv.copyWithin((base + i) * 2, v * 2, v * 2 + 2);
+      col.copyWithin((base + i) * 4, v * 4, v * 4 + 4);
+      fill[base + i] = fill[v];
+    });
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     geo.setAttribute('color', new THREE.BufferAttribute(col, 4));
     geo.setAttribute('aFill', new THREE.BufferAttribute(fill, 1));
-    geo.setIndex(idx);
+    geo.setIndex(idx.slice(0, surfaceCount));
     geo.computeVertexNormals();
+    edge.forEach((v, i) => geo.attributes.normal.copyAt(base + i, geo.attributes.normal, v));
+    geo.setIndex(idx);
     geo.computeBoundingSphere();
     const mesh = new THREE.Mesh(geo, mat);
     mesh.receiveShadow = true;
     return mesh;
   }
 
+  // 只請求能見範圍內的地表影像。下載期間用共用底色，避免同時載入整條航線。
+  loadImage(material, now) {
+    const info = material.userData;
+    info.retryAt = Infinity;
+    this.imageRequests++;
+    const texture = this.loader.load(info.imageUrl, () => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 4;
+      material.map = texture;
+      this.imageRequests--;
+    }, undefined, () => {
+      texture.dispose();
+      this.imageRequests--;
+      info.retryAt = now + 8;
+    });
+  }
+
   // 依鏡頭距離切換 z9 / z11
   update(cam, now) {
     if (!this.ready || now - this.lastUpdate < 0.3) return;
     this.lastUpdate = now;
+    const nearby = [];
+    const images = new Map();
     for (const [key, n] of this.nodes9) {
-      if (!this.refine9.has(key)) continue;
       const d = Math.hypot(cam.x - n.cx, cam.z - n.cz);
+      const m = n.mesh.material;
+      if (d < 135000 && now >= m.userData.retryAt) {
+        images.set(m, Math.min(d, images.get(m) ?? Infinity));
+      }
+      if (!this.refine9.has(key)) continue;
       if (d < REFINE_DIST) {
         n.farSince = 0;
-        if (n.state === 'coarse') this.loadChildren(key, n);
+        if (n.state === 'coarse' && now >= n.retryAt) nearby.push({ n, d });
         else if (n.state === 'fine' && n.mesh.visible) { n.mesh.visible = false; n.children.forEach((c) => { c.visible = true; }); }
       } else if (n.state === 'fine') {
         n.mesh.visible = true;
@@ -193,10 +302,19 @@ export class Terrain {
         }
       }
     }
+    for (const [material] of [...images].sort((a,b) => a[1] - b[1])) {
+      if (this.imageRequests >= 2) break;
+      this.loadImage(material, now);
+    }
+    // 觀景轉場後先載入鏡頭所在區塊，再填補周圍遠景。
+    nearby.sort((a, b) => a.d - b.d);
+    for (const { n } of nearby) {
+      if (this.loading >= 3) break;
+      this.loadChildren(n);
+    }
   }
 
-  async loadChildren(key, n) {
-    if (this.loading > 6) return;
+  async loadChildren(n) {
     n.state = 'loading'; this.loading++;
     try {
       const kids = [];
@@ -204,20 +322,25 @@ export class Terrain {
         const cx = n.x * 4 + i, cy = n.y * 4 + j, ck = `${cx},${cy}`;
         if (this.set11.has(ck)) kids.push([cx, cy, ck]);
       }
+      // 每組依序下載，最多三組並行。全部成功後才切換，避免半套圖磚殘留。
+      for (const [, , ck] of kids) {
+        if (this.dem11.has(ck)) continue;
+        const response = await fetch(`${BASE}dem/11/${ck.replace(',', '_')}.bin`);
+        if (!response.ok) throw new Error('DEM ' + response.status);
+        const dem = new Int16Array(await response.arrayBuffer());
+        if (dem.length !== 65 * 65) throw new Error('Invalid DEM size');
+        this.dem11.set(ck, dem);
+      }
       const meshes = [];
-      await Promise.all(kids.map(async ([cx, cy, ck]) => {
-        let dem = this.dem11.get(ck);
-        if (!dem) {
-          dem = new Int16Array(await fetch(`${BASE}dem/11/${ck.replace(',', '_')}.bin`).then((r) => r.arrayBuffer()));
-          this.dem11.set(ck, dem);
-        }
-        const m = this.buildMesh(11, cx, cy, dem, 65);
+      for (const [cx, cy, ck] of kids) {
+        const m = this.buildMesh(11, cx, cy, this.dem11.get(ck), 65);
         if (m) { m.visible = false; this.scene.add(m); meshes.push(m); }
-      }));
+      }
       n.children = meshes;
       n.state = 'fine';
     } catch (e) {
       n.state = 'coarse';
+      n.retryAt = this.lastUpdate + 10;
     } finally {
       this.loading--;
     }

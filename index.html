@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>飛向東京：桃園飛成田 3D 飛行模擬小遊戲｜資安航空 SecTools Airlines（sectools.tw）</title>
-<meta name="theme-color" content="#000000">
+<title>飛向日本：桃園飛東京、大阪、沖繩 3D 飛行模擬小遊戲｜資安航空 SecTools Airlines（sectools.tw）</title>
+<meta name="theme-color" content="#102e30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="免費線上 3D 飛行模擬小遊戲：從臺灣桃園機場（TPE）飛往東京成田機場（NRT）。手機、電腦瀏覽器直接玩，自動起降、穿越金色圓環、真實塔台通話與空服員英文廣播。由 sectools.tw 製作與維護。">
+<meta name="description" content="免費線上 3D 飛行模擬小遊戲：從臺灣桃園機場（TPE）飛往東京成田、大阪關西或沖繩那霸。手機、電腦瀏覽器直接玩，穿越金色圓環、巡航拍照或全程自動觀光。由 sectools.tw 製作與維護。">
 <meta name="keywords" content="飛行模擬, 飛行遊戲, 線上遊戲, 免費小遊戲, 手機遊戲, 桃園機場, 成田機場, 東京, 開飛機, flight simulator, sectools">
 <meta name="author" content="sectools.tw">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -18,19 +18,19 @@
 <meta property="og:site_name" content="sectools.tw">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:url" content="https://airplane.sectools.tw/">
-<meta property="og:title" content="飛向東京：桃園飛成田 3D 飛行模擬小遊戲">
-<meta property="og:description" content="手機就能玩的 3D 飛行小遊戲：自動起降、穿越金色圓環、塔台通話與機上廣播。資安航空 SecTools Airlines × 資安航空扭蛋。">
+<meta property="og:title" content="飛向日本：桃園飛東京、大阪、沖繩 3D 飛行模擬小遊戲">
+<meta property="og:description" content="手機就能玩的 3D 飛行小遊戲：穿越金色圓環、巡航拍照、全程自動觀光。資安航空 SecTools Airlines × 資安航空扭蛋。">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="飛向東京：桃園飛成田 3D 飛行模擬小遊戲">
+<meta name="twitter:title" content="飛向日本：桃園飛東京、大阪、沖繩 3D 飛行模擬小遊戲">
 <meta name="twitter:description" content="手機就能玩的 3D 飛行小遊戲，由 sectools.tw 製作與維護。">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "VideoGame",
-  "name": "飛向東京：桃園飛成田 3D 飛行模擬",
+  "name": "飛向日本：桃園飛東京、大阪、沖繩 3D 飛行模擬",
   "alternateName": "SecTools Airlines Flight Simulator",
   "url": "https://airplane.sectools.tw/",
-  "description": "免費線上 3D 飛行模擬小遊戲，從臺灣桃園機場飛往東京成田機場，手機與電腦瀏覽器皆可遊玩。",
+  "description": "免費線上 3D 飛行模擬小遊戲，從桃園飛往東京、大阪或沖繩，體驗穿環、拍照與自動觀光，手機與電腦瀏覽器皆可遊玩。",
   "inLanguage": "zh-Hant",
   "genre": ["Simulation", "Casual"],
   "gamePlatform": ["Web browser", "iOS", "Android"],
@@ -44,18 +44,18 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
 <style>
   :root {
-    --blue: #0a84ff; --green: #30d158; --orange: #ff9f0a; --yellow: #ffd60a; --pink: #ff375f; --indigo: #5e5ce6; --teal: #64d2ff;
+    --accent: #00796d; --green: #30d158; --orange: #ff9f0a; --yellow: #ffd60a; --pink: #ff375f; --indigo: #5e5ce6; --teal: #84e6d5;
     --label: rgba(255,255,255,0.96); --label2: rgba(235,235,245,0.62); --label3: rgba(235,235,245,0.32);
     --fill: rgba(120,120,128,0.24); --sep: rgba(84,84,88,0.55);
-    --glass: rgba(30,30,32,0.52); --glass-strong: rgba(28,28,30,0.72);
-    --sat: saturate(180%) blur(22px);
+    --glass: rgba(21,39,42,0.71); --glass-strong: rgba(19,36,39,0.84);
+    --sat: saturate(115%) blur(22px);
     --sf: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang TC", "Helvetica Neue", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
     --sfr: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif;
     --st: env(safe-area-inset-top); --sb: env(safe-area-inset-bottom);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: var(--label); font-family: var(--sf);
-    -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; touch-action: none; overscroll-behavior: none; -webkit-touch-callout: none; }
+    -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; overscroll-behavior: none; -webkit-touch-callout: none; }
   #view canvas { display: block; }
   #hud { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .hidden { display: none !important; }
@@ -99,7 +99,7 @@
   #hProg { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + var(--sb)); width: min(380px, calc(100vw - 500px));
     align-items: center; gap: 10px; border-radius: 999px; padding: 9px 14px; font-size: 12px; font-weight: 600; color: var(--label2); pointer-events: none; }
   #hProg .track { position: relative; flex: 1; height: 4px; border-radius: 2px; background: var(--fill); }
-  #hProg .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--blue); }
+  #hProg .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--accent); }
   #hProg .plane { position: absolute; top: 50%; transform: translate(-50%, -52%) rotate(0deg); color: #fff; font-size: 14px; }
   #hProg #hLeft { font-variant-numeric: tabular-nums; }
 
@@ -108,19 +108,19 @@
   #cbar button:active { background: var(--fill); }
   #cbar button svg { width: 22px; height: 22px; }
   #cbar button.off { opacity: 0.38; }
-  #cbar button.on { background: var(--blue); }
+  #cbar button.on { background: var(--accent); }
   #cbar .play { display: none; }
   #cbar button.paused .pause { display: none; } #cbar button.paused .play { display: block; }
   .tiltbtn { display: none !important; }
   @media (pointer: coarse) { .tiltbtn { display: grid !important; } }
 
   #skipBtn { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(150px + var(--sb)); border: 0; border-radius: 999px; padding: 13px 22px;
-    font-size: 16px; font-weight: 600; color: #fff; background: rgba(10,132,255,0.92); -webkit-backdrop-filter: var(--sat); backdrop-filter: var(--sat);
-    box-shadow: 0 8px 24px rgba(10,132,255,0.35); cursor: pointer; }
+    font-size: 16px; font-weight: 600; color: #fff; background: rgba(0,119,107,0.92); -webkit-backdrop-filter: var(--sat); backdrop-filter: var(--sat);
+    box-shadow: 0 8px 24px rgba(0,119,107,0.35); cursor: pointer; }
   body.casual.playing[data-stage="cruise"] #skipBtn, body.casual.playing[data-stage="briefing"] #skipBtn, body.casual.playing[data-stage="boarding"] #skipBtn, body.casual.playing[data-stage="taxi"] #skipBtn { display: block; }
   body[data-stage="taxi"] #skipBtn::after { content: '跳過滑行 ›'; }
   body[data-stage="boarding"] #skipBtn::after { content: '跳過登機 ›'; }
-  body[data-stage="cruise"] #skipBtn::after { content: '跳到降落 ›'; }
+  body[data-stage="cruise"] #skipBtn::after { content: '略過觀景 ›'; }
   body[data-stage="briefing"] #skipBtn::after { content: '跳過安全示範 ›'; }
 
   #credits { position: fixed; right: 8px; bottom: calc(2px + var(--sb)); font-size: 9px; color: rgba(255,255,255,0.55); pointer-events: none; text-shadow: 0 1px 2px rgba(0,0,0,0.6); max-width: 60vw; text-align: right; z-index: 1; }
@@ -135,24 +135,19 @@
   #jumpSheet button:active { background: var(--fill); }
   #cbar { flex-wrap: wrap; max-width: calc(100vw - 24px); }
   @media (max-width: 599px) { #cbar button { width: 40px; height: 40px; } #cbar button svg { width: 20px; height: 20px; } }
-  .autoTag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: rgba(10,132,255,0.25); color: #9fd3ff; font-size: 12px; vertical-align: middle; }
+  .autoTag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: rgba(0,119,107,0.25); color: #b1efe1; font-size: 12px; vertical-align: middle; }
   #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .45s; z-index: 5; }
   #fade.on { opacity: 1; }
   #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 6; }
   #flash.on { animation: shutter .5s ease-out; }
   @keyframes shutter { 0% { opacity: .85; } 100% { opacity: 0; } }
-  .dailyRow { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 11px 14px; border: 0; border-radius: 16px; color: var(--label); font-size: 15px; text-align: left; cursor: pointer;
-    background: linear-gradient(135deg, rgba(10,132,255,0.35), rgba(94,92,230,0.35)); }
-  .dailyRow .ic { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none; background: var(--blue); font-size: 16px; }
-  .dailyRow .txt { flex: 1; } .dailyRow small { display: block; color: var(--label2); font-size: 12px; margin-top: 1px; }
-  .dailyRow .chev { color: var(--label3); font-size: 22px; }
   #achList { display: grid; gap: 6px; margin: 12px 0 4px; }
   #achList div { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: var(--fill); font-size: 13px; }
   #achList div.lock { opacity: 0.45; }
   #achList b { font-size: 18px; } #achList small { display: block; color: var(--label2); font-size: 11px; }
   .sectionTitle { margin: 16px 0 0; font-size: 13px; font-weight: 600; color: var(--label2); }
   #dpad button { position: absolute; width: 66px; height: 66px; border-radius: 50%; color: #fff; display: grid; place-items: center; touch-action: none; cursor: pointer; }
-  #dpad button:active, #dpad button.held { background: rgba(10,132,255,0.75); transform: scale(0.94); }
+  #dpad button:active, #dpad button.held { background: rgba(0,119,107,0.75); transform: scale(0.94); }
   #dpad svg { width: 28px; height: 28px; }
   #dpad .up { left: 72px; top: 0; width: 66px; height: 56px; border-radius: 28px; }
   #dpad .down { left: 72px; bottom: 0; width: 66px; height: 56px; border-radius: 28px; }
@@ -195,7 +190,7 @@
     #skipBtn { bottom: calc(80px + var(--sb)); }
   }
 
-  /* ───── 選單（Apple 風格卡片／手機底部面板） ───── */
+  /* ───── 選單（結算面板） ───── */
   .overlay { position: fixed; inset: 0; display: grid; place-items: center; padding: 20px; overflow: auto;
     background: rgba(0,0,0,0.28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
   .sheet { width: 100%; max-width: 440px; border-radius: 30px; padding: 26px 22px 20px; background: var(--glass-strong);
@@ -203,26 +198,14 @@
     animation: rise .5s cubic-bezier(.2,.9,.3,1); }
   @keyframes rise { from { transform: translateY(30px); opacity: 0; } }
   .grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--label3); margin: -12px auto 16px; display: none; }
-  .eyebrow { font-size: 13px; font-weight: 600; color: var(--orange); letter-spacing: .02em; }
-  .eyebrow a { color: inherit; text-decoration: none; }
-  .byline { margin: 0 0 10px; font-size: 13px; color: var(--label2); }
-  .byline a { color: var(--blue); text-decoration: none; font-weight: 600; }
-  h1.title { font: 700 34px/1.12 var(--sf); letter-spacing: -0.02em; margin: 4px 0 6px; }
   .subtitle { color: var(--label2); font-size: 15px; line-height: 1.45; margin: 0 0 18px; }
-  .list { border-radius: 16px; background: var(--fill); overflow: hidden; }
-  .row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; font-size: 15px; }
-  .row + .row { border-top: 0.5px solid var(--sep); }
-  .row .ic { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none; color: #fff; }
-  .row .ic svg { width: 18px; height: 18px; }
-  .row .txt small { display: block; color: var(--label2); font-size: 12px; margin-top: 1px; }
   .btn { display: block; width: 100%; border: 0; border-radius: 14px; padding: 15px; font-size: 17px; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; transition: transform .15s, filter .15s; }
   .btn:active { transform: scale(.98); filter: brightness(.92); }
-  .btn.primary { background: var(--blue); color: #fff; margin-top: 18px; }
-  .btn.gray { background: var(--fill); color: var(--blue); margin-top: 10px; }
+  .btn.primary { background: var(--accent); color: #fff; margin-top: 18px; }
+  .btn.gray { background: var(--fill); color: #98edda; margin-top: 10px; }
   .btn.gacha { background: linear-gradient(135deg, #ff9f0a, #ff375f); color: #fff; margin-top: 10px; }
-  .foot { text-align: center; color: var(--label3); font-size: 12px; margin: 12px 0 0; }
   .links { display: flex; justify-content: center; gap: 16px; margin-top: 14px; font-size: 13px; }
-  .links a { color: var(--blue); text-decoration: none; }
+  .links a { color: #98edda; text-decoration: none; }
   details { margin-top: 14px; }
   summary { cursor: pointer; color: var(--label2); font-size: 14px; list-style: none; text-align: center; }
   summary::-webkit-details-marker { display: none; }
@@ -234,13 +217,8 @@
   kbd { font: 600 11px var(--sf); background: var(--fill); border-radius: 5px; padding: 1px 5px; color: var(--label); }
 
   .seg { display: flex; gap: 2px; padding: 2px; border-radius: 10px; background: var(--fill); margin-top: 16px; }
-  .seg button { flex: 1; border: 0; background: transparent; color: var(--label); font-size: 13px; font-weight: 500; padding: 7px 4px; border-radius: 8px; cursor: pointer; }
+  .seg button { min-width:0; flex: 1; border: 0; background: transparent; color: var(--label); font-size: 13px; font-weight: 500; padding: 7px 4px; border-radius: 8px; cursor: pointer; }
   .seg button.on { background: rgba(255,255,255,0.22); box-shadow: 0 2px 6px rgba(0,0,0,0.2); font-weight: 600; }
-  .hangarRow { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 11px 14px; border: 0; border-radius: 16px; background: var(--fill); color: var(--label); font-size: 15px; text-align: left; cursor: pointer; }
-  .hangarRow .ic { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none; }
-  .hangarRow .ic svg { width: 18px; height: 18px; }
-  .hangarRow .txt { flex: 1; } .hangarRow small { display: block; color: var(--label2); font-size: 12px; margin-top: 1px; }
-  .hangarRow .chev { color: var(--label3); font-size: 22px; }
   .twin { display: flex; gap: 10px; } .twin .btn { flex: 1; font-size: 15px; }
   .stars { font-size: 44px; letter-spacing: 6px; margin-top: 4px; }
   .stars span { color: rgba(255,255,255,0.18); display: inline-block; animation: pop .5s cubic-bezier(.2,1.6,.4,1) both; }
@@ -257,7 +235,7 @@
   .liv em { position: absolute; top: 4px; right: 6px; font: 700 9px var(--sf); font-style: normal; }
   .liv.locked i { filter: grayscale(1) brightness(0.35); }
   .liv.locked span { color: var(--label3); }
-  .liv.sel { outline: 2px solid var(--blue); }
+  .liv.sel { outline: 2px solid var(--accent); }
   #spinOut { display: grid; place-items: center; min-height: 0; }
   .capsule { height: 130px; display: grid; place-items: center; }
   .capsule .ball { width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(180deg, #ff453a 50%, #f2f2f7 50%); box-shadow: inset 0 -6px 12px rgba(0,0,0,0.25), 0 8px 24px rgba(0,0,0,0.35); }
@@ -270,19 +248,19 @@
   /* ───── 首頁：即時 3D 背景＋玻璃面板 ───── */
   .home { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px;
     padding: calc(24px + var(--st)) 20px calc(24px + var(--sb)); overflow-y: auto;
-    background: linear-gradient(180deg, rgba(0,10,30,0.15) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.35) 100%); }
+    background: linear-gradient(180deg, rgba(6,32,36,0.34) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.35) 100%); }
   .home.hidden { display: none !important; }
-  .gl { position: relative; background: linear-gradient(160deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05));
-    -webkit-backdrop-filter: blur(28px) saturate(190%); backdrop-filter: blur(28px) saturate(190%);
+  .gl { position: relative; background: linear-gradient(160deg, rgba(54,78,81,.71), rgba(13,31,36,.81));
+    -webkit-backdrop-filter: blur(26px) saturate(85%); backdrop-filter: blur(26px) saturate(85%);
     border: 1px solid rgba(255,255,255,0.22); box-shadow: 0 30px 80px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.35); }
   .gl::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    background: radial-gradient(120% 60% at 20% 0%, rgba(255,255,255,0.18), transparent 60%); }
+    background: radial-gradient(120% 60% at var(--glint,20%) 0%, rgba(239,255,255,0.11), transparent 60%); }
   .homeHero { text-align: center; margin-bottom: auto; padding-top: 4vh; animation: rise .8s cubic-bezier(.2,.9,.3,1) both; }
   .brandPill { cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; font-size: 13px; font-weight: 600;
     background: rgba(255,255,255,0.14); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.22); }
-  .logoS { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #2f7be0, #0a84ff); font-weight: 800; font-size: 13px; }
+  .logoS { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #079a85, #00574f); font-weight: 800; font-size: 13px; }
   .homeTitle { margin: 14px 0 6px; font: 800 clamp(48px, 12vw, 92px)/1 var(--sf); letter-spacing: -0.04em;
-    background: linear-gradient(180deg, #ffffff 30%, rgba(255,255,255,0.55)); -webkit-background-clip: text; background-clip: text; color: transparent;
+    background: linear-gradient(180deg, #ffffff 30%, rgba(255,255,255,0.9)); -webkit-background-clip: text; background-clip: text; color: transparent;
     text-shadow: 0 10px 40px rgba(0,40,90,0.35); }
   .homeSub { margin: 0; font-size: clamp(15px, 2.4vw, 19px); color: rgba(255,255,255,0.88); text-shadow: 0 2px 12px rgba(0,0,0,0.45); }
   .homePanel { width: 100%; max-width: 480px; border-radius: 32px; padding: 20px 18px 16px; animation: rise .7s .1s cubic-bezier(.2,.9,.3,1) both; }
@@ -291,8 +269,8 @@
     background: rgba(255,255,255,0.08); display: flex; flex-direction: column; align-items: center; gap: 2px; transition: transform .2s, background .2s, border-color .2s, box-shadow .2s; }
   .destCard .dIcon { font-size: 28px; line-height: 1.2; }
   .destCard b { font-size: 15px; } .destCard small { font-size: 11px; color: rgba(255,255,255,0.65); }
-  .destCard.on { background: linear-gradient(160deg, rgba(10,132,255,0.55), rgba(94,92,230,0.45)); border-color: rgba(140,200,255,0.8);
-    box-shadow: 0 8px 24px rgba(10,132,255,0.35), inset 0 1px 0 rgba(255,255,255,0.4); transform: translateY(-2px); }
+  .destCard.on { background: linear-gradient(160deg, rgba(0,119,107,0.55), rgba(0,82,76,0.74)); border-color: #8ce9d5;
+    box-shadow: 0 8px 24px rgba(0,119,107,0.35), inset 0 1px 0 rgba(255,255,255,0.4); transform: translateY(-2px); }
   .destCard:active { transform: scale(0.97); }
   .planeCards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
   .planeCard { border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 8px 4px; cursor: pointer; color: #fff; background: rgba(255,255,255,0.06);
@@ -302,20 +280,20 @@
   .destLine { text-align: center; font-size: 12px; color: rgba(255,255,255,0.7); margin: 10px 0 0; min-height: 16px; }
   .startBig { position: relative; overflow: hidden; width: 100%; margin-top: 12px; border: 0; border-radius: 20px; padding: 17px; cursor: pointer;
     font: 700 19px var(--sf); color: #fff; letter-spacing: 0.02em;
-    background: linear-gradient(135deg, #0a84ff, #5e5ce6); box-shadow: 0 12px 30px rgba(10,132,255,0.45), inset 0 1px 0 rgba(255,255,255,0.45); transition: transform .15s; }
+    background: linear-gradient(112deg, #008675, #00695f); box-shadow: 0 12px 30px rgba(0,119,107,0.45), inset 0 1px 0 rgba(255,255,255,0.45); transition: transform .15s; }
   .startBig:active { transform: scale(0.98); }
   .startBig span { position: relative; z-index: 1; }
   .startBig .shine { position: absolute; top: 0; left: -60%; width: 40%; height: 100%; transform: skewX(-20deg);
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent); animation: shine 3.2s ease-in-out infinite; }
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.16), transparent); animation: shine 7.5s ease-in-out infinite; }
   @keyframes shine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
-  .twoTiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .twoTiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
   .tileBtn { border: 1px solid rgba(255,255,255,0.16); border-radius: 20px; padding: 12px; text-align: left; cursor: pointer; color: #fff;
     background: rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 2px; }
   .tileBtn .tIc { font-size: 22px; } .tileBtn b { font-size: 15px; } .tileBtn small { font-size: 11px; color: rgba(255,255,255,0.65); }
   .settings { margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 10px; }
   .settings summary { text-align: left; font-size: 14px; color: rgba(255,255,255,0.8); }
   .homeLinks { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin-top: 14px; font-size: 13px; }
-  .homeLinks a { color: #9fd3ff; text-decoration: none; }
+  .homeLinks a { color: #b1efe1; text-decoration: none; }
   .homeCredit { text-align: center; font-size: 10px; color: rgba(255,255,255,0.45); margin: 10px 0 0; line-height: 1.5; }
   .homeCredit a { color: rgba(255,255,255,0.7); }
   @media (min-width: 900px) {
@@ -334,10 +312,9 @@
   #result p b { display: block; margin-top: 10px; font: 700 44px var(--sfr) !important; color: var(--yellow) !important; letter-spacing: -0.02em; }
 
   @media (max-width: 599px) {
-    #menu, #result { place-items: end center; padding: 0; }
+    #result { place-items: end center; padding: 0; }
     .sheet { max-width: none; border-radius: 30px 30px 0 0; padding-bottom: calc(20px + var(--sb)); max-height: 92vh; overflow: auto; }
     .grabber { display: block; }
-    h1.title { font-size: 30px; }
   }
 
   /* ───── 專業模式 ───── */
@@ -359,6 +336,7 @@
   }
   @media (max-width: 700px) { #fcu { top: 8px; right: 8px; transform: scale(.8); transform-origin: top right; } }
 </style>
+<link rel="stylesheet" href="assets/flight.css?v=20261216155507">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -406,18 +384,41 @@
   <button data-c="cam" aria-label="切換視角"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.5l5-3v9l-5-3z"/></svg></button>
   <button data-c="voice" aria-label="語音廣播"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
   <button data-c="music" aria-label="背景音樂"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
-  <button data-c="auto" aria-label="自動飛行" title="自動飛行"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V5"/><circle cx="12" cy="4" r="1"/><circle cx="9.5" cy="13" r="1.2" fill="currentColor"/><circle cx="14.5" cy="13" r="1.2" fill="currentColor"/><path d="M9.5 16.5h5"/></svg></button>
+  <button data-c="auto" aria-label="自動飛行" title="自動飛行"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.3"/><path d="m16 7-2.5 6.5L7 16l2.5-6.5Z" fill="currentColor" stroke-width="1"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg></button>
   <button data-c="jump" aria-label="跳到階段" title="跳到階段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l7 6-7 6z" fill="currentColor"/><path d="M13 6l6 6-6 6"/></svg></button>
   <button data-c="photo" aria-label="拍照"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+  <button data-c="cinema" aria-label="療癒飛行" title="療癒飛行（I）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 9V4h5M16 4h5v5M21 15v5h-5M8 20H3v-5M10 8l6 4-6 4Z"/></svg></button>
   <button data-c="tilt" aria-label="傾斜手機操控" class="tiltbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5" transform="rotate(-18 12 12)"/><path d="M3 9a9 9 0 0 1 3-4M21 15a9 9 0 0 1-3 4"/></svg></button>
 </div>
 <button data-c="skip" id="skipBtn"></button>
+<div id="storyGuide" class="glass"><i class="portrait attendant"></i><div><b>空服員・小晴</b><p></p></div></div>
+<div id="cinemaHint" class="glass" role="status">輕觸畫面或按 I 恢復介面</div>
+<div id="postcard" class="glass">
+  <small id="stopIndex"></small>
+  <strong id="stopName"></strong>
+  <button id="capture" data-c="capture"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="shootLabel"></span></button>
+  <div class="timer"><div id="windowBar"></div></div>
+</div>
+<button id="flightPause" class="glass" data-c="pause" aria-label="暫停">Ⅱ</button>
+<dialog id="filmConfirm" aria-labelledby="filmTitle">
+  <h2 id="filmTitle">切換療癒飛行</h2>
+  <p>飛機會接手操控、隱藏介面並自動拍照。保留金幣與里程，本局不列入最佳紀錄。輕觸畫面或按 I 可恢復介面。</p>
+  <button id="filmStart" class="btn primary">開啟療癒飛行</button>
+  <button class="btn gray dismiss">保留目前模式</button>
+</dialog>
+<dialog id="pauseSheet" aria-labelledby="pauseTitle">
+  <h2 id="pauseTitle">飛行暫停</h2>
+  <p id="pauseInfo"></p>
+  <div id="taskReport"></div>
+  <button class="btn primary" data-c="resume">繼續飛行</button>
+  <button class="btn gray" data-c="menu">結束並回到大廳</button>
+</dialog>
 <div id="jumpSheet" class="glass hidden" role="menu" aria-label="跳到階段">
-  <div class="jt">跳到…</div>
-  <button data-jump="takeoff">🛫 起飛</button>
-  <button data-jump="climb">⭕ 爬升圓環</button>
-  <button data-jump="cruise">☁️ 巡航</button>
-  <button data-jump="approach">🛬 進場降落</button>
+  <div class="jt">跳關不計最佳成績、里程與紀念章</div>
+  <button data-jump="takeoff">起飛</button>
+  <button data-jump="climb">爬升圓環</button>
+  <button data-jump="cruise">巡航拍照</button>
+  <button data-jump="approach">進場降落</button>
 </div>
 <div id="dpad" aria-label="方向按鈕">
   <button data-key="arrowup" data-hold class="up glass" aria-label="爬升"><svg viewBox="0 0 24 24"><path d="M12 6l7 9H5z" fill="currentColor"/></svg></button>
@@ -455,55 +456,129 @@
   <div><span>跳過登機／滑行</span><span><kbd>Space</kbd></span></div>
   <div><span>視角・暫停</span><span><kbd>C</kbd> <kbd>P</kbd></span></div>
   <div><span>自動飛行・跳階段</span><span><kbd>O</kbd> <kbd>J</kbd></span></div>
+  <div><span>療癒飛行</span><kbd>I</kbd></div>
   <div><span>拍照・語音・音樂</span><span><kbd>F</kbd> <kbd>V</kbd> <kbd>M</kbd></span></div>
   <small>按 <kbd>H</kbd> 顯示／隱藏</small>
 </div>
 <div id="fade"></div><div id="flash"></div>
 <div id="credits">地形：USGS SRTM/GMTED2010、NOAA ETOPO1（Mapzen/AWS Terrain Tiles）・地表影像：NASA Blue Marble（NASA GIBS）</div>
 
-<div id="menu" class="home">
+<main id="menu" class="home">
   <div class="homeHero">
-    <div class="brandPill"><span class="logoS">S</span>資安航空 SecTools Airlines</div>
+    <button class="brandPill"><span class="logoS">S</span>資安航空 SecTools Airlines</button>
     <h1 class="homeTitle">飛向日本</h1>
-    <p class="homeSub">從桃園起飛，穿越金色圓環，降落東京、大阪或沖繩。</p>
+    <p class="homeSub">從桃園起飛，前往東京、大阪或沖繩。</p>
   </div>
   <div class="homePanel gl">
     <div class="grabber"></div>
-    <div class="destCards" role="radiogroup" aria-label="目的地">
-      <button class="destCard" data-dest="NRT"><span class="dIcon">🗼</span><b>東京成田</b><small>NRT・2,180 km</small></button>
-      <button class="destCard" data-dest="KIX"><span class="dIcon">🏯</span><b>大阪關西</b><small>KIX・1,720 km</small></button>
-      <button class="destCard" data-dest="OKA"><span class="dIcon">🏝️</span><b>沖繩那霸</b><small>OKA・650 km</small></button>
+    <section class="boardingPass" aria-label="航班資訊">
+      <div class="flightNumber"><span>資安航空　123 號班機</span><span id="aircraftLabel"></span></div>
+      <div class="airports" aria-live="polite">
+        <div><strong>TPE</strong><small>台灣桃園</small></div>
+        <div class="elapsed"><span id="destInfo"></span><i aria-hidden="true">✈︎</i><span id="flightDistance"></span></div>
+        <div><strong id="arrivalCode"></strong><small id="arrivalName"></small></div>
+      </div>
+    </section>
+    <div class="destCards" role="group" aria-label="目的地">
+      <button class="destCard" data-dest="NRT"><span class="dIcon">🗼</span><b>東京成田</b></button>
+      <button class="destCard" data-dest="KIX"><span class="dIcon">🏯</span><b>大阪關西</b></button>
+      <button class="destCard" data-dest="OKA"><span class="dIcon">🏝️</span><b>沖繩那霸</b></button>
     </div>
-    <p class="destLine" id="destInfo"></p>
-    <div class="planeCards" role="radiogroup" aria-label="機型">
+    <div class="planeCards" role="group" aria-label="機型">
       <button class="planeCard" data-plane="narrow"><span>✈️</span><b>窄體客機</b><small>A320 型・均衡</small></button>
       <button class="planeCard" data-plane="wide"><span>🛫</span><b>廣體客機</b><small>777 型・大又穩</small></button>
       <button class="planeCard" data-plane="biz"><span>🛩️</span><b>商務噴射機</b><small>小巧・最靈活</small></button>
       <button class="planeCard hidden" data-plane="paper"><span>📄</span><b>紙飛機</b><small>隱藏機型</small></button>
     </div>
-    <button class="startBig" id="startBtn"><span>開始飛行</span><i class="shine"></i></button>
-    <div class="twoTiles">
-      <button class="tileBtn" id="dailyBtn"><span class="tIc">📅</span><b>今日挑戰</b><small id="dailyInfo">每天固定路線，比分數</small></button>
-      <button class="tileBtn" data-open="hangar"><span class="tIc">🎰</span><b>機庫與扭蛋</b><small>🪙 <span class="coinBal">0</span>・最佳 <span class="bestVal">0</span></small></button>
+    <div class="flightOptions">
+      <button class="picker" data-open="modes" title="飛行模式">🎮 <span id="modeLabel">輕鬆飛行</span> ›</button>
+      <button data-open="journey">📍 <span id="chapterLabel">航線任務</span> ›</button>
     </div>
-    <details class="settings">
-      <summary>⚙️ 設定：時段、天氣與操控方式</summary>
-      <p class="sectionTitle">飛行時段</p>
-      <div class="seg" role="radiogroup" aria-label="飛行時段">
-        <button data-tod="day">☀️ 白天</button><button data-tod="dawn">🌅 日出</button><button data-tod="night">🌙 夜晚</button><button data-tod="random">🎲 隨機</button>
+    <button class="startBig" id="startBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21h18M2 10l2-1 4 3 4-2-6-6 2-1 9 5 2-1c3-1 5 2 2 3.5L7 16z"/></svg><span>開始飛行</span><i class="shine"></i></button>
+    <div class="twoTiles">
+      <button class="tileBtn" data-open="challenge"><span class="tIc">📅</span><b>今日挑戰</b><small id="dailySummary"></small></button>
+      <button class="tileBtn" data-open="hangar"><span class="tIc">🎰</span><b>機庫與扭蛋</b><small>🪙 <span class="coinBal">0</span></small></button>
+      <button class="tileBtn" data-open="passport"><span class="tIc">📘</span><b>旅行護照</b><small id="distanceSummary"></small></button>
+    </div>
+    <details id="preferences" class="settings">
+      <summary>⚙️ 飛行設定 <span id="conditions"></span></summary>
+      <h3>飛行時段</h3>
+      <div class="seg" role="group" aria-label="飛行時段">
+        <button data-tod="story">沿途光影</button><button data-tod="day">白天</button><button data-tod="dawn">日出</button><button data-tod="sunset">夕陽</button><button data-tod="night">夜晚</button><button data-tod="random">隨機</button>
       </div>
-      <p class="sectionTitle">天氣</p>
-      <div class="seg" role="radiogroup" aria-label="天氣">
-        <button data-weather="clear">☀️ 晴天</button><button data-weather="rain">🌧️ 雨天</button><button data-weather="random">🎲 隨機</button>
+      <h3>天氣</h3>
+      <div class="seg" role="group" aria-label="天氣">
+        <button data-weather="dynamic">動態</button><button data-weather="clear">晴天</button><button data-weather="rain">雨天</button><button data-weather="random">隨機</button>
       </div>
-      <p class="sectionTitle">操控方式</p>
-      <div class="seg ctrlSeg" role="radiogroup" aria-label="操控方式">
-        <button data-ctrl="drag">👆 拖曳操控</button><button data-ctrl="buttons">🎮 按鈕操控</button>
+      <p>沿途光影會隨觀景航段轉換時段，專業模式則維持白天。動態天氣在爬升途中帶來一場陣雨。</p>
+      <h3>輕鬆模式操控</h3>
+      <div class="seg" role="group" aria-label="操控方式">
+        <button data-ctrl="drag">拖曳操控</button><button data-ctrl="buttons">按鈕操控</button>
       </div>
-      <p class="foot">電腦可用方向鍵操控・手機可在遊戲中開啟傾斜操控</p>
+      <h3>起飛流程</h3>
+      <div class="seg" role="group" aria-label="起飛流程">
+        <button data-intro="gate">登機與滑行</button><button data-intro="runway">直接起飛</button>
+      </div>
+      <p>療癒飛行、自動觀光、今日挑戰與專業模式從跑道出發。</p>
     </details>
-    <details class="settings">
-      <summary>🕹️ 專業模式（鍵盤全手動，很難）</summary>
+    <div class="record">🏆 最佳分數 <b class="bestVal">0</b></div>
+    <div class="homeLinks">
+      <a href="/guide/">遊戲攻略</a><a href="/route/">航線介紹</a><a href="/faq/">常見問題</a><a href="/en/">English</a>
+      <a href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener">資安航空扭蛋</a>
+    </div>
+    <p class="homeCredit">由 <a href="https://sectools.tw/tools" target="_blank" rel="noopener">sectools.tw</a> 製作與維護・地形 USGS / NOAA・地表影像 NASA Blue Marble。本遊戲與 NASA、USGS、NOAA 無關，亦未獲其背書。</p>
+  </div>
+</main>
+
+<dialog id="journey" aria-labelledby="journeyTitle">
+  <button class="dismiss" aria-label="關閉">×</button>
+  <h2 id="journeyTitle">航線任務</h2>
+  <div class="introCrew"><i class="portrait attendant"></i><p id="routeIntro"></p></div>
+  <div class="options" id="journeyChoices"></div>
+  <p id="journeyNote"></p>
+  <h3>本趟任務</h3><div id="missionBrief"></div>
+</dialog>
+<dialog id="passport" aria-labelledby="passportTitle">
+  <button class="dismiss" aria-label="關閉">×</button>
+  <h2 id="passportTitle">旅行護照</h2>
+  <div class="rankPanel">
+    <i class="portrait captain"></i>
+    <div><strong id="pilotRank"></strong><p><b id="mileage"></b> km</p>
+    <progress id="rankBar" max="1" aria-label="升級進度"></progress><small id="rankNext"></small></div>
+  </div>
+  <div class="bookTabs seg" role="group" aria-label="護照頁面">
+    <button aria-pressed="true" data-page="logBook">飛行紀錄</button>
+    <button aria-pressed="false" data-page="photoBook">攝影圖鑑</button>
+  </div>
+  <section id="logBook">
+    <h3>城市紀念章 <small id="stampCount"></small></h3>
+    <div id="stamps"></div>
+    <h3>觀景支線與任務</h3><div id="branchList"></div>
+    <p>飛抵目的地，累計里程解鎖支線。從大廳的「航線任務」選擇行程。打勾代表已完成的任務。</p>
+  </section>
+  <section id="photoBook" hidden>
+    <h3>旅途相片 <small id="photoCount"></small></h3>
+    <p>每個景點保留最新一張照片。點選照片可放大與下載。</p>
+    <div id="gallery"></div>
+  </section>
+  <small id="saveStatus"></small>
+</dialog>
+<dialog id="print" aria-labelledby="printTitle">
+  <button class="dismiss" aria-label="關閉">×</button>
+  <h2 id="printTitle"></h2><img id="printPhoto" alt="">
+  <p id="printGuide"></p><a class="btn primary" id="printDownload" download>下載照片</a>
+</dialog>
+<dialog id="modes" aria-labelledby="modeTitle">
+  <button class="dismiss" aria-label="關閉">×</button>
+  <h2 id="modeTitle">飛行模式</h2>
+  <div class="options">
+    <button data-mode="casual"><b>輕鬆飛行</b><small>自動起降。拖曳或用方向鍵穿過圓環，巡航時拍照加分。</small></button>
+    <button data-mode="auto"><b>自動觀光</b><small>從跑道出發，自動穿環、賞景與降落。隨時可接手，保留金幣，分數不列入紀錄。</small></button>
+    <button data-mode="cinema"><b>療癒飛行</b><small>全程自動，電影運鏡與輕音樂。隱藏介面，沿途自動拍照。輕觸畫面或按 I 可恢復介面。</small></button>
+    <button data-mode="pro"><b>專業模式</b><small>自行操控油門、襟翼和起落架，建議使用鍵盤。</small></button>
+  </div>
+  <details class="settings">
+    <summary>專業模式操作指南</summary>
       <ol>
         <li>按住 <kbd>R</kbd> 將油門推至 100%，約 <b>150 kt</b> 時按住 <kbd>S</kbd>/<kbd>↓</kbd> 抬頭。</li>
         <li>離地後 <kbd>G</kbd> 收起落架、<kbd>Z</kbd> 收襟翼；400 ft 以上按 <kbd>K</kbd> <kbd>U</kbd> <kbd>N</kbd> 接通自動駕駛。</li>
@@ -519,15 +594,21 @@
         <div><span>時間加速</span><span><kbd>T</kbd><kbd>Y</kbd></span></div>
         <div><span>視角／地圖／暫停</span><span><kbd>C</kbd> <kbd>M</kbd> <kbd>P</kbd></span></div>
       </div>
-      <button class="btn gray" id="proBtn">開始專業模式</button>
-    </details>
-    <div class="homeLinks">
-      <a href="/guide/">遊戲攻略</a><a href="/route/">航線介紹</a><a href="/faq/">常見問題</a><a href="/en/">English</a>
-      <a href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener">資安航空扭蛋</a>
-    </div>
-    <p class="homeCredit">由 <a href="https://sectools.tw/tools" target="_blank" rel="noopener">sectools.tw</a> 製作與維護・地形 USGS / NOAA・地表影像 NASA Blue Marble。本遊戲與 NASA、USGS、NOAA 無關，亦未獲其背書。</p>
-  </div>
-</div>
+  </details>
+</dialog>
+<dialog id="challenge" aria-labelledby="challengeTitle">
+  <button class="dismiss" aria-label="關閉">×</button>
+  <h2 id="challengeTitle">今日挑戰</h2>
+  <div id="dailyRoute"></div>
+  <p>每天一條指定航線，使用 A320 挑戰相同的圓環排列與天氣。自動飛行和跳關不計入最佳分數。</p>
+  <p id="dailyInfo"></p>
+  <button class="btn primary" id="dailyBtn">開始挑戰</button>
+</dialog>
+<dialog id="loading" aria-labelledby="loadTitle">
+  <h2 id="loadTitle">準備飛行中…</h2>
+  <p id="loadInfo" role="status">正在載入 3D 場景</p>
+  <button id="retry" class="btn primary hidden">重新載入</button>
+</dialog>
 
 <div id="result" class="overlay hidden">
   <div class="sheet">
@@ -536,31 +617,33 @@
     <h2></h2>
     <p></p>
     <div id="rExtra"></div>
+    <div id="arrival"></div>
+    <div id="album"></div><small id="albumStatus" role="status"></small>
     <button class="btn primary" id="againBtn">再飛一次</button>
     <div class="twin"><button class="btn gray" id="shareBtn">分享成績</button><button class="btn gray" data-open="hangar">機庫・扭蛋</button></div>
+    <button class="btn gray" data-open="passport">查看旅行護照</button>
     <a class="btn gacha" href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener">🎰 降落後來轉一顆資安航空扭蛋 ›</a>
     <button class="btn gray" data-c="menu">回主選單</button>
     <div class="links"><a href="https://sectools.tw/tools" target="_blank" rel="noopener">喜歡嗎？看看 sectools.tw 的更多作品</a></div>
   </div>
 </div>
 
-<noscript><p style="padding:20px;color:#fff">飛向東京：桃園飛成田 3D 飛行模擬小遊戲，由 sectools.tw 製作與維護。請開啟 JavaScript 以遊玩。<a href="/guide/">遊戲攻略</a>・<a href="/route/">航線介紹</a>・<a href="/faq/">常見問題</a></p></noscript>
-<div id="hangar" class="overlay hidden">
-  <div class="sheet">
+<noscript><p style="padding:20px;color:#fff">飛向日本：桃園飛東京、大阪、沖繩 3D 飛行模擬小遊戲，由 sectools.tw 製作與維護。請開啟 JavaScript 以遊玩。<a href="/guide/">遊戲攻略</a>・<a href="/route/">航線介紹</a>・<a href="/faq/">常見問題</a></p></noscript>
+<dialog id="hangar" aria-label="機庫與扭蛋">
     <div class="grabber"></div>
-    <div class="eyebrow">資安航空扭蛋</div>
-    <h1 class="title" style="font-size:28px">機庫</h1>
-    <p class="subtitle">用飛行賺到的金幣轉扭蛋，收集限定塗裝。目前 🪙 <b class="coinBal">0</b> ・ 已收集 <b id="ownCount">1/8</b></p>
+    <button class="dismiss" aria-label="關閉">×</button>
+    <h2>機庫與扭蛋</h2>
+    <p class="subtitle">用飛行賺到的金幣轉扭蛋，收集限定塗裝。金幣 <b class="coinBal">0</b> ・ 已收集 <b id="ownCount">1/8</b></p>
     <div id="spinOut"></div>
     <button class="btn primary" id="spinBtn">轉一次扭蛋</button>
+    <button id="companyLivery" aria-pressed="false">資安航空標準塗裝</button>
     <div id="livGrid"></div>
     <p class="sectionTitle">成就 <span id="achCount"></span></p>
     <div id="achList"></div>
-    <a class="btn gacha" href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener">🎰 去玩真的資安航空扭蛋 ›</a>
+    <a class="btn gacha" href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener">資安航空扭蛋 ↗</a>
     <button class="btn gray" id="hangarClose">完成</button>
-  </div>
-</div>
+</dialog>
 
-<script type="module" src="js/main.js?v=20261128015628"></script>
+<script type="module" src="js/lobby.js?v=20261216155507"></script>
 </body>
 </html>

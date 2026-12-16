@@ -1,8 +1,8 @@
 // 彩蛋：地標（台北 101、東京晴空塔）、巨型資安航空扭蛋、夜晚 UFO
 import * as THREE from 'three';
-import { toWorld } from './geo.js?v=20261128015628';
-import { runways, RUNWAY_Y } from './world.js?v=20261128015628';
-import { GEAR_H } from './aircraft.js?v=20261128015628';
+import { toWorld } from './geo.js?v=20261216155507';
+import { runways, RUNWAY_Y } from './world.js?v=20261216155507';
+import { GEAR_H } from './aircraft.js?v=20261216155507';
 
 const lam = (c, extra = {}) => new THREE.MeshLambertMaterial({ color: c, ...extra });
 
@@ -25,10 +25,15 @@ function taipei101() {
 
 function skytree() {
   const g = new THREE.Group();
-  const white = lam(0xe8eef3), deck = lam(0x8fb6d6);
+  const white = lam(0xe8eef3, {emissive:0x4e6993}), deck = lam(0x8fb6d6, {emissive:0xe5aff2});
   const shaft = new THREE.Mesh(new THREE.CylinderGeometry(9, 34, 450, 3), white); shaft.position.y = 225; g.add(shaft);
   const inner = new THREE.Mesh(new THREE.CylinderGeometry(7, 22, 450, 12), lam(0xc9d6e0)); inner.position.y = 225; g.add(inner);
   for (const [y, r, h] of [[350, 22, 26], [450, 15, 14]]) { const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 24), deck); d.position.y = y; g.add(d); }
+  const glow = new THREE.MeshBasicMaterial({ color:0xfcb8dc });
+  for(let i=0;i<22;i++) {
+    const led = new THREE.Mesh(new THREE.TorusGeometry(32-i,1.65,4,16),glow);
+    led.position.y=20+i*20; led.rotation.x=Math.PI/2; g.add(led);
+  }
   const spire = new THREE.Mesh(new THREE.CylinderGeometry(2, 6, 180, 8), white); spire.position.y = 545; g.add(spire);
   return g;
 }

@@ -1,8 +1,10 @@
 // 輕鬆模式：自動起飛／巡航／降落，玩家只需拖曳讓飛機穿過金色圓環
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight } from './world.js?v=20261128015628';
-import { DESTS } from './geo.js?v=20261128015628';
-import { GEAR_H } from './aircraft.js?v=20261128015628';
+import { RUNWAY_Y, terrainHeight } from './world.js?v=20261216155507';
+import { GUIDES, MISSIONS, itinerary, lightAt } from './journeys.js?v=20261216155507';
+import { DESTS } from './geo.js?v=20261216155507';
+import { SHOT_SECONDS, flyPast } from './tour.js?v=20261216155507';
+import { GEAR_H, PLANE_TYPES } from './aircraft.js?v=20261216155507';
 
 const D2R = Math.PI / 180, KT = 0.514444, FT = 0.3048;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -14,13 +16,13 @@ const offset = (min, max, rnd = Math.random) => (rnd() < 0.5 ? -1 : 1) * (min + 
 export function seeded(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 const STAGE_TEXT = {
-  boarding: '🧳 乘客登機中',
-  taxi: '🛞 滑行到跑道 05R',
+  boarding: '乘客登機中',
+  taxi: '滑行到跑道 05R',
   transit: '…',
-  briefing: '👩‍✈️ 安全示範中…',
+  briefing: '安全示範中…',
   takeoff: '起飛中…準備！',
   climb: '穿過金色圓環！',
-  cruise: '巡航中 ⏩ 欣賞風景',
+  cruise: '巡航觀景',
   approach: '跟著圓環對準跑道',
   done: '降落成功！減速中…',
 };
@@ -31,14 +33,14 @@ const CALLOUT_TEXT = { 1000: 'One thousand', 500: 'Five hundred', 100: 'One hund
 
 const CS = 'SecTools one two three';
 const SPEAKER = {
-  tower: ['🗼 塔台 TOWER', '#7fd4ff'],
-  atc: ['📡 管制 ATC', '#7fd4ff'],
-  pilot: ['✈️ 機師（你）', '#ffc83d'],
-  crew: ['👨‍✈️ 副機師', '#b8f5c8'],
-  captain: ['🎙️ 機長廣播', '#ffffff'],
-  cabin: ['👩‍✈️ 空服員', '#ffb3d1'],
-  gpws: ['🔊 自動語音', '#ffb52e'],
-  gate: ['🎫 登機門廣播', '#a0e0ff'],
+  tower: ['塔台 TOWER', '#7fd4ff'],
+  atc: ['管制 ATC', '#7fd4ff'],
+  pilot: ['機師', '#ffc83d'],
+  crew: ['👨‍副機師', '#b8f5c8'],
+  captain: ['機長廣播', '#ffffff'],
+  cabin: ['空服員', '#ffb3d1'],
+  gpws: ['自動語音', '#ffb52e'],
+  gate: ['登機門廣播', '#a0e0ff'],
 };
 // 盡量挑性別合適的英文語音（各裝置可用語音不同）
 const FEMALE = /samantha|karen|victoria|zira|susan|moira|tessa|serena|allison|ava|female|google us english/i;
@@ -91,14 +93,23 @@ export class Casual {
     if (this.ring) this.scene.remove(this.ring.mesh);
     for (const c of this.coins || []) this.scene.remove(c);
     this.coins = [];
+    this.tour = null;
+    this.stops = itinerary(this.sim.ap.dest, this.sim.plan?.branch);
+    this.completed = new Set();
+    this.lowHits = 0;
+    this.rainTask = this.rainHit = this.rainSteady = false;
+    this.guideLine = null;
+    this.ap.guide = null;
+    this.gust = this.daily ? seeded(this.daily + 1) : Math.random;
     this.rnd = this.daily ? seeded(this.daily) : Math.random;
     this.comfort = 100; this.turbT = 0; this.turbDone = {}; this.steadyOK = false;
+    this.doubleRing = false;
     this.combo = 0; this.mult = 1; this.perfects = 0; this.coinsGot = 0; this.boostT = 0; this.bestCombo = 0;
     this.ring = null;
-    this.stage = this.short ? 'briefing' : 'boarding';   // 第二次起不再播登機
+    this.stage = 'boarding';
     this.boardT = 0;
-    this.sim.ac.rollRateMax = { narrow: 0.5, wide: 0.36, biz: 0.78 }[this.sim.ac.type] || 0.5;
-    this.brief = this.short ? [BRIEFING[0], BRIEFING[1], BRIEFING[BRIEFING.length - 1]] : BRIEFING.slice();
+    this.sim.ac.rollRateMax = PLANE_TYPES[this.sim.ac.type]?.roll || 0.5;
+    this.brief = BRIEFING.slice();
     this.briefBusy = false;
     this.belt = true; this.subZh = '';
     this.score = 0; this.hits = 0; this.total = 0; this.spawned = 0;
@@ -125,6 +136,9 @@ export class Casual {
     const show = () => { this.subtitle = text; this.subZh = zh; this.speaker = who; this.subT = dur + 1; };
     let doneCalled = false;
     const done = () => { if (!doneCalled) { doneCalled = true; onDone?.(); } };
+    // 部分裝置無英文語音，甚至不會觸發 onstart，不能因此停在安全示範。
+    if (onDone) setTimeout(done, (dur + 7) * 1000);
+    if (this.sim.cinema) { done(); return; }
     if (!this.sim.voice || !window.speechSynthesis) { show(); if (onDone) setTimeout(done, dur * 1000); return; }
     // 副機師的短呼叫若語音正忙就只顯示字幕，避免延遲到時機之後才唸
     if (who === 'crew' && (speechSynthesis.speaking || speechSynthesis.pending)) { show(); done(); return; }
@@ -134,7 +148,7 @@ export class Casual {
     const voice = pickVoice(who, style.voice);
     if (voice) u.voice = voice;
     u.rate = style.rate; u.pitch = style.pitch;
-    u.onstart = () => { show(); if (onDone) setTimeout(done, (dur + 4) * 1000); };   // 字幕跟著語音出現；onend 偶爾不觸發時的保險
+    u.onstart = show;
     u.onend = done; u.onerror = done;
     speechSynthesis.speak(u);
   }
@@ -207,20 +221,37 @@ export class Casual {
   }
 
   startTakeoff() {
-    this.setStage('takeoff', '自動起飛中…離地後拖曳畫面操控！');
+    this.setStage('takeoff');
   }
 
   get ac() { return this.sim.ac; }
   get ap() { return this.sim.ap; }
 
+  explain(text, captain = false, duration = 8) {
+    this.guideLine = { text, captain, remaining:duration };
+  }
+
+  complete(id) {
+    if (this.completed.has(id)) return;
+    this.completed.add(id);
+    this.toast(MISSIONS[id].title + '完成，結算加 ' + MISSIONS[id].points + ' 分');
+  }
+
   setStage(s, msg) {
+    if (s !== 'cruise') this.tour = null;
     this.stage = s; this.spawned = 0;
+    this.guideLine = null;
+    if (s === 'takeoff') {
+      this.explain('歡迎搭乘飛往' + this.D.zh + '的班機。今天有 ' + this.stops.length + ' 處風景值得拍照，記得留意快門旁的金色刻度。', true);
+    }
+    if (s === 'climb' && this.sim.plan?.weather === 'dynamic') this.sim.env.setWeather('clear');
     if (msg) this.toast(msg);
     document.body.dataset.stage = s;
   }
 
   step(dt) {
     const { ac, ap } = this;
+    ap.guide = null;
     const att = ac.attitude();
     const agl = ac.pos.y - GEAR_H - RUNWAY_Y;
     const ias = ac.ias / KT;
@@ -249,7 +280,7 @@ export class Casual {
       }
       this.boardT += dt;
       b.update(dt, this.sim.env?.mode !== 'day');
-      const dur = this.short ? 9 : 16;
+      const dur = 16;
       this.boarded = Math.min(b.total, Math.round(b.total * this.boardT / dur));
       if (this.boardT > dur + 1) this.endBoarding();
       return;
@@ -291,7 +322,7 @@ export class Casual {
         this.sim.timeScale = 1;
         this.say('dep', `${CS}, Taipei Departure, radar contact. Climb and maintain flight level three five zero.`, 'atc');
         this.say('deprb', `Climb and maintain flight level three five zero, ${CS}.`, 'pilot');
-        this.setStage('climb', '起飛成功！拖曳讓飛機穿過金色圓環');
+        this.setStage('climb', this.sim.autoFly ? '自動穿環中，操控方向即可接手' : '沿著金幣飛，對準圓環中心！');
       }
       return;
     }
@@ -299,6 +330,7 @@ export class Casual {
     if (['climb', 'cruise', 'approach'].includes(this.stage)) this.passengers(dt, att);
 
     if (this.stage === 'climb') {
+      this.sim.timeScale = this.sim.autoFly ? 2 : 1;
       ap.assistGain = clamp((agl - 20) / 50, 0, 1);
       // 地形保護：前方 20 秒內的山比飛機低不到 400m 時，忽略玩家輸入並拉高
       const ahead = ac.pos.clone().addScaledVector(ac.vel, 20);
@@ -309,46 +341,26 @@ export class Casual {
       if (ias > 210) ac.flaps = 0;
       this.rings();
       this.updateCoins(dt);
+      if (this.spawned === 3 && this.sim.plan?.weather === 'dynamic' && this.sim.env.weather !== 'rain') this.sim.env.setWeather('rain');
+      if (this.spawned === 3 && this.sim.env.weather === 'rain' && !this.rainTask) {
+        this.rainTask = true;
+        this.explain('前方有陣雨。第 4 環前先對正，亂流時輕推方向，穿過藍環就能完成任務。', true);
+      }
       if (this.spawned === 4) this.startTurbulence('climb', 7);
+      if (this.spawned === 6 && this.sim.plan?.weather === 'dynamic' && this.sim.env.weather === 'rain') this.sim.env.setWeather('clear');
       if (!this.ring && this.spawned >= RINGS.climb) {
-        Object.assign(ap, { alt: 35000, spd: 290 });
-        this.sim.timeScale = 64;
-        this.setStage('cruise', '巡航中…可按「跳到降落」');
-        this.setBelt(false);
-        this.say('belt', 'Ladies and gentlemen, the captain has turned off the seatbelt sign. You may now move about the cabin. We will shortly begin our meal service.', 'cabin',
-          '各位旅客，機長已關閉安全帶指示燈，您可以在客艙內走動。我們即將開始供應餐點。');
-        this.say('crz', 'Ladies and gentlemen, this is your captain speaking. We are climbing to our cruising altitude of thirty five thousand feet. Flight time to {CITY} is {TIME}. Sit back, relax, and enjoy the flight.', 'captain',
-          '各位旅客，我是機長。我們正爬升至三萬五千呎的巡航高度，到{ZH}{TIMEZH}，請放鬆享受這趟旅程。');
+        this.fadeTo(() => this.startTour(0));
       }
     } else if (this.stage === 'cruise') {
-      ap.assistGain = 1;
-      this.cruiseT = (this.cruiseT || 0) + dt / Math.max(1, this.sim.timeScale);
-      if (this.cruiseT > 28) { this.cruiseT = 0; this.fadeTo(() => this.toApproach()); return; }   // 巡航自動快轉，避免一局太久
-      const dest = ap.route[ap.route.length - 1];
-      // 沿途觀光廣播（以通過的航路點判斷）
-      if (ap.wp >= 3) this.say('meal', 'Ladies and gentlemen, we will now be serving dinner. Today we have chicken with rice, or beef noodles. Please let us know if you need anything.', 'cabin',
-        '各位旅客，我們現在開始供應晚餐，今天有雞肉飯和牛肉麵，有任何需要請告訴我們。');
-      if (ap.wp >= 4) if (ap.dest === 'NRT') this.say('oki', 'Ladies and gentlemen, if you look out the left side of the aircraft, you can see the islands of Okinawa below us.', 'captain',
-        '各位旅客，從飛機左側窗外可以看到下方的沖繩群島。');
-      if (ap.wp >= 5) {
-        this.setBelt(true);
-        this.say('turb', 'Ladies and gentlemen, the captain has turned on the seatbelt sign. We are expecting some light turbulence. Please return to your seats and fasten your seatbelts.', 'cabin',
-          '各位旅客，機長已開啟安全帶指示燈，前方可能有輕微亂流，請回座位並繫好安全帶。');
+      const shot = this.tour;
+      shot.elapsed += dt / this.sim.timeScale;
+      if (shot.elapsed >= SHOT_SECONDS) {
+        const next = shot.index + 1;
+        this.fadeTo(() => next < this.stops.length ? this.startTour(next) : this.toApproach());
       }
-      if (ap.wp >= 6) {
-        if (ap.dest === 'NRT') this.say('yak', 'On the left, you may see Yakushima island and the southern coast of Kyushu.', 'captain', '左側可以看到屋久島與九州南部海岸。');
-        this.say('smooth', 'We are through the turbulence. The seatbelt sign is now off.', 'captain', '我們已通過亂流區，安全帶指示燈已關閉。', () => this.setBelt(false));
-      }
-      if (ap.wp >= 7) this.say('duty', 'Ladies and gentlemen, our duty free service will begin shortly. Please refer to the catalog in your seat pocket.', 'cabin',
-        '各位旅客，機上免稅品販售即將開始，請參考座椅前方口袋中的目錄。');
-      if (ap.wp >= 7) this.say('sec', 'Ladies and gentlemen, for in-flight entertainment, please try the SecTools Airlines capsule toy game at gacha dash sho dot sectools dot T W. Thank you for flying SecTools Airlines.', 'cabin',
-        '各位旅客，機上娛樂推薦「資安航空扭蛋」gacha-sho.sectools.tw，降落後歡迎去轉一顆！感謝您搭乘資安航空。');
-      if (ap.wp >= 8) if (ap.dest === 'NRT') this.say('kii', 'We are now passing the Kii Peninsula. The city of Osaka is off to our left. About thirty minutes to landing.', 'captain',
-        '我們正飛越紀伊半島，大阪在左側，大約三十分鐘後降落。');
-      if (Math.hypot(dest.x - ac.pos.x, dest.z - ac.pos.z) < 70 * 1852) this.fadeTo(() => this.toApproach());
     } else if (this.stage === 'approach') {
       ap.assistGain = clamp((agl - 120) / 180, 0, 1);   // 120m 以下交給自動駕駛對正跑道
-      this.sim.timeScale = agl > 120 ? 1.6 : 1;   // 進場稍微加快，短五邊恢復正常速度
+      this.sim.timeScale = agl > 120 ? (this.sim.autoFly ? 2.5 : 1.6) : 1;   // 進場稍微加快，短五邊恢復正常速度
       const il = ap.ilsData(ac);
       if (il.dist < 7 * 1852) ac.flaps = 4;
       if (this.spawned === 2) this.startTurbulence('app', 5);
@@ -367,10 +379,24 @@ export class Casual {
     }
   }
 
+  startTour(index) {
+    window.speechSynthesis?.cancel();
+    this.subT = this.boostT = this.turbT = 0;
+    this.setBelt(false);
+    this.sim.camMode = 0;
+    this.tour = flyPast(this.sim, index, this.stops[index]);
+    this.setStage('cruise');
+    if (this.sim.plan?.weather === 'dynamic') this.sim.env.setWeather('clear');
+    if (this.sim.plan?.tod === 'story') this.sim.env.setTime(lightAt(this.sim, this.tour.name));
+    this.explain(GUIDES[this.tour.name], false, 10);
+  }
+
   // 淡出 → 執行 → 淡入；淡出期間暫停邏輯，避免重複觸發
   fadeTo(fn) {
     if (this.stage === 'transit') return;
     this.stage = 'transit';
+    this.guideLine = null;
+    this.ap.guide = null;
     if (this.sim.fade) this.sim.fade(fn); else fn();
   }
 
@@ -381,8 +407,17 @@ export class Casual {
     if (window.speechSynthesis) speechSynthesis.cancel();
     if (this.ring) { this.scene.remove(this.ring.mesh); this.ring = null; }
     for (const c of this.coins) this.scene.remove(c);
-    this.coins = []; this.turbT = 0;
+    this.coins = []; this.turbT = this.boostT = this.subT = 0;
+    this.ap.guide = null;
+    this.ap.prevIas = null;
+    this.doubleRing = false; this.combo = 0;
+    this.sim.resetCam = true;
+    this.setBelt(true);
     this.sim.boarding?.stop();
+    this.sim.camMode = 0;
+    if (this.sim.plan?.tod === 'story') this.sim.env.setTime(lightAt(this.sim,'depart'));
+    if (this.sim.plan?.weather === 'dynamic') this.sim.env.setWeather('clear');
+    if (stage === 'cruise') { this.startTour(0); return; }
     if (stage === 'approach') { this.toApproach(); return; }
     const rw = this.sim.runways.find((r) => r.airport === 'TPE' && r.id.startsWith('05R'));
     if (stage === 'takeoff') {
@@ -393,36 +428,36 @@ export class Casual {
       return;
     }
     const R = ap.route;
-    const i = stage === 'climb' ? 0 : Math.floor(R.length / 2) - 1;
+    const i = 0;
     const a = R[i], b = R[i + 1];
     const n = new THREE.Vector3(b.x - a.x, 0, b.z - a.z).normalize();
-    const p = new THREE.Vector3(a.x, 0, a.z).addScaledVector(n, stage === 'climb' ? 6000 : 0);
-    const alt = stage === 'climb' ? 700 : 10668, spd = stage === 'climb' ? 150 : 230;
+    const p = new THREE.Vector3(a.x, 0, a.z).addScaledVector(n, 6000);
+    const alt = 700, spd = 150;
     const hdg = Math.atan2(n.x, -n.z);
     ac.onGround = false; ac.touchdown = null; ac.landed = null; ac.crashed = false;
     ac.pos.set(p.x, alt + GEAR_H, p.z);
     ac.quat.setFromEuler(new THREE.Euler(0.03, -hdg, 0, 'YXZ'));
     ac.vel.copy(n).multiplyScalar(spd); ac.omega.set(0, 0, 0);
     Object.assign(ac, { throttle: 0.7, flaps: 0, flapPos: 0, gearDown: false, gearPos: 0, brakes: false, spoilers: false });
-    Object.assign(ap, { ap: true, athr: true, lat: 'NAV', vert: 'ALT', appArmed: false, wp: i + 1, alt: stage === 'climb' ? 9000 : 35000, spd: stage === 'climb' ? 250 : 290 });
+    Object.assign(ap, { ap: true, athr: true, lat: 'NAV', vert: 'ALT', appArmed: false, wp: i + 1, alt: 9000, spd: 250 });
     this.sim.resetCam = true;
-    this.cruiseT = 0;
-    this.sim.timeScale = stage === 'cruise' ? 64 : 1;
-    this.setBelt(stage === 'climb');
-    this.setStage(stage, stage === 'climb' ? '跳到爬升：穿過金色圓環！' : '跳到巡航');
+    this.sim.timeScale = 1;
+    this.setStage('climb', '爬升中，穿過金色圓環！');
   }
 
   // 傳送到目的地 ILS 跑道五邊 8 浬處
   toApproach() {
     const { ac, ap } = this;
+    this.sim.camMode = 0;
     if (this.ring) { this.scene.remove(this.ring.mesh); this.ring = null; }
     for (const c of this.coins) this.scene.remove(c);
     this.coins = [];
+    if (this.sim.plan?.tod === 'story') this.sim.env.setTime(lightAt(this.sim,'land'));
     const r = ap.ilsRunway();
     const d = 8 * 1852;
     const thrX = r.cx - r.dirX * r.halfLen, thrZ = r.cz - r.dirZ * r.halfLen;
     // 落地柔和程度：一點隨機（當天風況）＋乘客滿意度越高越容易奶油落地
-    ac.groundEffect = 0.44 + Math.random() * 0.09 + 0.05 * (this.comfort / 100);
+    ac.groundEffect = 0.44 + this.rnd() * 0.09 + 0.05 * (this.comfort / 100);
     ac.onGround = false; ac.touchdown = null; ac.landed = null; ac.crashed = false;
     ac.pos.set(thrX - r.dirX * d, RUNWAY_Y + 15 + d * Math.tan(3 * D2R) + GEAR_H, thrZ - r.dirZ * d);
     ac.quat.setFromEuler(new THREE.Euler(0.04, -r.heading * D2R, 0, 'YXZ'));
@@ -434,15 +469,14 @@ export class Casual {
     this.sim.timeScale = 1;
     this.sim.resetCam = true;
     if (window.speechSynthesis) speechSynthesis.cancel();
-    for (const k of ['oki', 'yak', 'kii', 'belt', 'crz', 'meal', 'turb', 'smooth', 'duty', 'sec']) this.said.add(k);
     this.setBelt(true);
-    this.prevRa = 99999; this.cruiseT = 0;
-    this.setStage('approach', `抵達${this.D.zh}！跟著圓環降落`);
+    this.prevRa = 99999; ap.prevIas = null; ap.guide = null;
+    this.setStage('approach', `${this.D.zh} · ${this.D.rwyId} 跑道進場`);
     this.say('app', `${CS}, {APP}. Cleared ILS runway {RWY} approach.`, 'atc');
     this.say('apprb', `Cleared ILS {RWY}, ${CS}.`, 'pilot');
     this.say('des', 'Ladies and gentlemen, this is your captain. We have started our approach into {CITY}. Cabin crew, prepare for landing.', 'captain',
       '各位旅客，我是機長，我們已開始進場{ZH}。空服員請準備降落。');
-    if (!this.short) this.say('prep', 'Ladies and gentlemen, please return to your seat and fasten your seatbelt. Make sure your seat back is upright, your tray table is stowed, and your window shade is open. Thank you.', 'cabin',
+    if (!this.sim.autoFly) this.say('prep', 'Ladies and gentlemen, please return to your seat and fasten your seatbelt. Make sure your seat back is upright, your tray table is stowed, and your window shade is open. Thank you.', 'cabin',
       '各位旅客，請回到座位繫好安全帶，豎直椅背、收好餐桌並打開遮陽板，謝謝。');
   }
 
@@ -456,7 +490,10 @@ export class Casual {
       const off = rel.addScaledVector(r.n, -s).length();
       this.resolve(off < HIT_R, off);
     } else if (rel.length() > 6000) this.resolve(false);
-    else r.prevS = s;
+    else {
+      r.prevS = s;
+      if (this.sim.autoFly && this.ap.assistGain > 0) this.ap.guide = r;
+    }
   }
 
   // 乘客滿意度（參考 Airline Commander）：大 G 值、大坡度、劇烈滾轉會讓乘客不舒服；平穩飛行慢慢恢復
@@ -468,13 +505,17 @@ export class Casual {
     // 亂流：飛機顛簸，玩家若在亂流中大動作操控會更不舒服
     if (this.turbT > 0) {
       this.turbT -= dt;
-      ac.omega.x += (Math.random() - 0.5) * 0.9 * dt * 60 * 0.004;
-      ac.omega.z += (Math.random() - 0.5) * 1.4 * dt * 60 * 0.004;
-      ac.vel.y += (Math.random() - 0.5) * 3.2 * dt * 60 * 0.05;
+      ac.omega.x += (this.gust() - 0.5) * 0.9 * dt * 60 * 0.004;
+      ac.omega.z += (this.gust() - 0.5) * 1.4 * dt * 60 * 0.004;
+      ac.vel.y += (this.gust() - 0.5) * 3.2 * dt * 60 * 0.05;
       const busy = Math.abs(this.ap.assist.x) + Math.abs(this.ap.assist.y);
       if (busy > 0.6) { hurt += 6; this.steadyOK = false; }
       if (this.turbT <= 0) {
-        this.setBelt(false);
+        if (this.stage !== 'approach') this.setBelt(false);
+        if (this.stage === 'climb' && this.rainTask) {
+          this.rainSteady = this.steadyOK;
+          if (this.rainSteady && this.rainHit) this.complete('weather');
+        }
         if (this.steadyOK) { this.score += 200; this.flashText = '穩住了！+200'; this.flashCol = '#30d158'; this.flash = 1; }
       }
     }
@@ -488,12 +529,12 @@ export class Casual {
     this.setBelt(true);
     this.say('turbx' + id, 'Ladies and gentlemen, we are passing through some turbulence. Please remain seated with your seatbelt fastened.', 'captain',
       '各位旅客，我們正通過亂流區，請留在座位上並繫好安全帶。');
-    this.toast('🌪️ 亂流！穩住別亂動，乘客會更安心');
+    this.toast('遇到亂流，保持平穩可加分');
   }
 
   // 金幣：每幀檢查是否吃到、旋轉動畫
   updateCoins(dt) {
-    if (this.boostT > 0) this.boostT -= dt;
+    if (this.boostT > 0) this.boostT = Math.max(0, this.boostT - dt);
     for (let i = this.coins.length - 1; i >= 0; i--) {
       const c = this.coins[i];
       c.rotation.y += dt * 4;
@@ -545,6 +586,9 @@ export class Casual {
       this.coins.push(coin);
     }
     this.spawned++; this.total++;
+    if (this.stage === 'approach' && this.spawned === 6) {
+      this.explain('進入低空飛越區。最後 3 環，穿過其中 2 環時讓機翼保持在 10° 以內。', true);
+    }
   }
 
   // 命中：連擊倍率（最高 ×5）、PERFECT（穿過中心）、加速環
@@ -556,23 +600,32 @@ export class Casual {
     this.coins = [];
     if (hit) {
       this.hits++; this.combo++;
+      if (this.stage === 'climb' && this.spawned === 4 && this.rainTask) {
+        this.rainHit = true;
+        if (this.rainSteady) this.complete('weather');
+      }
+      if (this.stage === 'approach' && this.spawned >= 6 && Math.abs(this.ac.attitude().bank) <= 10 * D2R) {
+        if (++this.lowHits === 2) this.complete('low');
+      }
       this.bestCombo = Math.max(this.bestCombo, this.combo);
       this.mult = Math.min(5, this.combo);
       const perfect = off < 30;
       if (perfect) this.perfects++;
       let pts = 100 * this.mult + (perfect ? 100 : 0);
-      if (this.boostT > 0) pts *= 2;
+      if (this.doubleRing) pts *= 2;
+      if (wasBoost && this.spawned === RINGS[this.stage]) pts += 300;
       this.score += pts;
       if (wasBoost) { this.boostT = 5; this.sim.audio?.boost(); }
       this.flashText = `${perfect ? 'PERFECT ' : ''}+${pts}${this.mult > 1 ? `  ×${this.mult}` : ''}`;
       this.flashCol = perfect ? '#64d2ff' : '#ffd60a';
-      try { navigator.vibrate?.(perfect ? [30, 40, 30] : 40); } catch { /* 不支援 */ }
+      try { if (!this.sim.cinema) navigator.vibrate?.(perfect ? [30, 40, 30] : 40); } catch { /* 不支援 */ }
       this.sim.audio?.ding(this.mult);
     } else {
       this.combo = 0; this.mult = 1;
       this.flashText = '錯過';
       this.flashCol = '#ff6b6b';
     }
+    this.doubleRing = hit && wasBoost && this.spawned < RINGS[this.stage];
     this.flash = 1;
   }
 
@@ -605,8 +658,21 @@ export class Casual {
       const dist = camera.position.distanceTo(this.ring.c);
       if (!behind && x > m && x < W - m && y > m && y < H - m) {
         const rad = Math.max(16, 60 / (dist * Math.tan(camera.fov * D2R / 2)) * H / 2);
-        g.strokeStyle = 'rgba(255,200,61,0.9)'; g.lineWidth = 3;
-        g.setLineDash([8, 6]); g.beginPath(); g.arc(x, y, rad + 8, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+        const accent = this.ring.boost ? '#75eaff' : '#ffdf60';
+        g.save();
+        g.strokeStyle = accent; g.lineWidth = 2;
+        g.shadowColor = '#3a2f00'; g.shadowBlur = 3;
+        if (dist > 240) {
+          const d = Math.round(this.ac.pos.distanceTo(this.ring.c));
+          const text = (this.doubleRing ? '×2   ' : '') + d + ' m';
+          g.font = font(13); g.textAlign = 'center';
+          const width = g.measureText(text).width + 20;
+          const baseline = y - rad - 24;
+          g.beginPath(); g.roundRect(x - width / 2, baseline - 16, width, 24, 8);
+          g.fillStyle = 'rgba(4,27,60,.82)'; g.fill();
+          g.fillStyle = accent; g.fillText(text, x, baseline);
+        }
+        g.setLineDash([8, 6]); g.beginPath(); g.arc(x, y, rad + 8, 0, Math.PI * 2); g.stroke(); g.restore();
       } else {
         const cx = W / 2, cy = H / 2;
         const ang = Math.atan2(y - cy, x - cx);
@@ -620,40 +686,69 @@ export class Casual {
     // 上方資訊（HTML 玻璃面板）
     const alt = Math.max(0, Math.round(ac.pos.y - GEAR_H - RUNWAY_Y));   // 公尺
     const kmh = Math.round(Math.hypot(ac.vel.x, ac.vel.y, ac.vel.z) * 3.6);
-    setText('hPts', String(this.score));
-    setText('hRings', `${this.combo > 1 ? `🔥×${this.mult} · ` : ''}圓環 ${this.hits}/${this.total} · 🪙${this.coinsGot}`);
+    setText('hPts', this.score.toLocaleString());
+    setText('hRings', `${this.combo > 1 ? `×${this.mult} · ` : ''}穿環 ${this.hits}/${RINGS.climb + RINGS.approach}  ·  金幣 ${this.coinsGot}`);
     setText('hKmh', String(kmh));
     setText('hAlt', `高度 ${alt.toLocaleString()} 公尺${this.sim.timeScale > 1 ? ` · ${this.sim.timeScale}×` : ''}`);
-    const stageLabel = this.boostT > 0 ? `⚡ 加速中 雙倍分數 ${Math.ceil(this.boostT)}`
-      : this.stage === 'boarding' ? `🧳 登機中 ${this.boarded || 0} / ${this.sim.boarding?.total || 180}` : (STAGE_TEXT[this.stage] || '');
+    const stageLabel = this.tour ? '巡航觀景'
+      : this.stage === 'approach' && this.ring && this.spawned >= 6 ? `低空 ${Math.min(2,this.lowHits)}/2 · 坡度 ${Math.ceil(Math.abs(ac.attitude().bank)/D2R)}°`
+      : this.rainTask && this.stage === 'climb' && this.spawned === 4 ? '穿越雨幕 · 穩住藍環'
+      : this.sim.autoFly && this.ring ? `自動穿環 · ${this.spawned}/8`
+      : this.turbT > 0 ? '亂流中，保持平穩'
+      : this.doubleRing ? '下一個圓環分數加倍'
+      : this.ring?.boost ? (this.spawned === RINGS[this.stage] ? '藍環加碼 300 分' : '穿過藍環，下一環雙倍')
+      : this.stage === 'approach' && !this.ring ? '自動降落中'
+      : this.stage === 'boarding' ? `登機中 ${this.boarded || 0} / ${this.sim.boarding?.total || 180}` : (STAGE_TEXT[this.stage] || '');
+    if (this.tour) {
+      const { index, name, elapsed } = this.tour;
+      const taken = this.sim.photoStops.has(name);
+      const perfect = Math.abs(elapsed - SHOT_SECONDS / 2) <= 2;
+      setText('stopIndex', `巡航觀景   ${index + 1} / ${this.stops.length}`);
+      setText('stopName', name);
+      setText('shootLabel', taken ? '已收進相簿' : this.sim.camMode !== 0 ? '回到地標視角' : perfect ? '拍照 +300' : '拍照 +100');
+      $('capture').disabled = taken;
+      $('postcard').classList.toggle('golden', perfect && !taken);
+      $('windowBar').style.transform = `translateX(${Math.min(1, elapsed / SHOT_SECONDS) * 100}%)`;
+    }
     if (setText('hStage', stageLabel)) {
       const el = $('hStage'); el.classList.add('pop'); setTimeout(() => el.classList.remove('pop'), 350);
     }
     $('hBelt').classList.toggle('on', this.belt);
     const cf = Math.round(this.comfort);
-    if (setText('hComfort', `${cf >= 80 ? '😊' : cf >= 50 ? '😐' : '😣'} 乘客 ${cf}%`)) $('hComfortWrap').classList.toggle('bad', cf < 50);
+    if (setText('hComfort', `${cf < 50 ? '😣' : cf < 80 ? '🙂' : '😊'} 乘客 ${cf}%`)) $('hComfortWrap').classList.toggle('bad', cf < 50);
     $('hComfortWrap').classList.toggle('turb', this.turbT > 0);
     g.textAlign = 'center';
 
     // 命中提示
     if (this.flash > 0) {
       this.flash -= dt * 1.2;
+      g.save(); g.shadowColor = '#031e40'; g.shadowBlur = 6;
       g.globalAlpha = Math.max(0, this.flash);
       g.font = font(small ? 34 : 44);
       g.fillStyle = this.flashCol || '#ffd60a';
       g.fillText(this.flashText, W / 2, H * 0.35 - (1 - this.flash) * 40);
-      g.globalAlpha = 1;
+      g.restore();
     }
 
     // 操作提示
-    if ((this.stage === 'climb' || this.stage === 'approach') && !stick.active && this.total <= 1 && this.sim.ctrl !== 'buttons') {
+    if ((this.stage === 'climb' || this.stage === 'approach') && !this.sim.autoFly && !stick.active && this.total <= 1 && this.sim.ctrl !== 'buttons') {
       g.font = font(15, 'normal'); g.fillStyle = 'rgba(255,255,255,0.9)';
       g.fillText(small ? '👆 按住拖曳操控' : '👆 按住螢幕拖曳：左右轉彎、上下爬升／下降', W / 2, H - (small ? 278 : 120) - safeBottom());
     }
 
+    const line = this.guideLine;
+    if (line) line.remaining -= dt;
+    const guide = $('storyGuide');
+    guide.classList.toggle('show', !!line && line.remaining > 0);
+    if (line && guide.current !== line) {
+      guide.current = line;
+      guide.querySelector('i').classList.toggle('attendant', !line.captain);
+      guide.querySelector('b').textContent = line.captain ? '機長・林岳' : '空服員・小晴';
+      guide.querySelector('p').textContent = line.text;
+    }
     // 廣播字幕（標示說話者＋中文翻譯）
     if (this.subT > 0) this.subT -= dt;
-    const showSub = this.subT > 0 && !!this.subtitle;
+    const showSub = this.subT > 0 && !!this.subtitle && !this.tour;
     // 字幕放在上方資訊列（含安全帶圖示）下方，依實際高度自動調整，避免擋住
     this.layoutT = (this.layoutT || 0) - dt;
     if (this.layoutT <= 0) {
@@ -663,6 +758,7 @@ export class Casual {
     }
     $('hSub').classList.toggle('show', showSub);
     if (showSub) {
+      $('hSub').dataset.speaker = this.speaker;
       const [name, col] = SPEAKER[this.speaker] || SPEAKER.captain;
       if (setText('hWho', name)) $('hWho').style.color = col;
       setText('hEn', this.subtitle);
@@ -673,14 +769,14 @@ export class Casual {
     {
       const r0 = ap.route[0], r1 = ap.route[ap.route.length - 1];
       const total = Math.hypot(r1.x - r0.x, r1.z - r0.z);
-      const left = Math.hypot(r1.x - ac.pos.x, r1.z - ac.pos.z);
+      const left = Math.min(total, Math.hypot(r1.x - ac.pos.x, r1.z - ac.pos.z));
       const f = (clamp(1 - left / total, 0, 1) * 100).toFixed(1) + '%';
       $('hFill').style.width = f; $('hPlane').style.left = f;
       setText('hLeft', `${this.D.code} ${Math.round(left / 1000)} km`);
     }
 
     // 搖桿位置提示（未觸控時）
-    if (!stick.active && (this.stage === 'climb' || this.stage === 'approach') && W < 600 && this.sim.ctrl !== 'buttons') {
+    if (!this.sim.autoFly && !stick.active && (this.stage === 'climb' || this.stage === 'approach') && W < 600 && this.sim.ctrl !== 'buttons') {
       const gx = W / 2, gy = H - 215 - safeBottom();
       g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 2;
       g.beginPath(); g.arc(gx, gy, 46, 0, Math.PI * 2); g.stroke();
@@ -697,7 +793,7 @@ export class Casual {
       g.beginPath(); g.arc(stick.ox + dx, stick.oy + dy, 26, 0, Math.PI * 2); g.fill();
     }
 
-    if (W >= 600 && !short && this.sim.started) hud.map(g, ac, ap, 1, true);
+    if (W >= 990 && !short && !this.tour && this.sim.started) hud.map(g, ac, ap, 1, true);
   }
 }
 

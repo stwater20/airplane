@@ -1,6 +1,6 @@
-import { ROUTE, ROUTES, toWorld } from './geo.js?v=20261128015628';
-import { runways, RUNWAY_Y, terrainHeight } from './world.js?v=20261128015628';
-import { GEAR_H } from './aircraft.js?v=20261128015628';
+import { ROUTE, ROUTES, toWorld } from './geo.js?v=20261216155507';
+import { runways, RUNWAY_Y, terrainHeight } from './world.js?v=20261216155507';
+import { GEAR_H } from './aircraft.js?v=20261216155507';
 
 const D2R = Math.PI / 180, R2D = 180 / Math.PI;
 const KT = 0.514444, FT = 0.3048;
@@ -114,6 +114,21 @@ export class Autopilot {
       else if (Math.abs(ils.xtk) > maxOff * 0.6 && ax * ils.xtk > 0) ax *= 0.4;
     }
     if (Math.abs(ax) > 0.03) bankT = bankT * (1 - Math.abs(ax)) + ax * (this.bankMax || 40) * D2R;
+    // 自動穿環：依剩餘時間修正側向速度，預留滾轉反應時間，接近圓環時逐漸回平。
+    let ringVS;
+    if (this.guide && this.assistGain > 0 && this.vert !== 'FLARE') {
+      const { c, n } = this.guide;
+      const dx = c.x - ac.pos.x, dz = c.z - ac.pos.z;
+      const remaining = (dx * n.x + dz * n.z) / Math.max(30, ac.vel.dot(n));
+      const side = -dx * n.z + dz * n.x;
+      const drift = -ac.vel.x * n.z + ac.vel.z * n.x;
+      const t = Math.max(3.5, remaining);
+      const acceleration = 6 * side / (t * t) - 4 * drift / t;
+      const bank = Math.atan2(acceleration, 9.81);
+      const gain = this.assistGain * clamp(remaining / 1.8, 0, 1);
+      bankT += (clamp(bank, -.52, .52) - bankT) * gain;
+      ringVS = (c.y - ac.pos.y) / Math.max(1.5, remaining);
+    }
     ac.input.roll = clamp((bankT - att.bank) * (Math.abs(ax) > 0.03 ? 2.2 : 1.6) - ac.omega.z * 0.0, -1, 1);
     ac.input.yaw = 0;
 
@@ -152,8 +167,12 @@ export class Autopilot {
       }
       return;
     }
+    if (ringVS !== undefined) {
+      const target = this.vert === 'GS' ? clamp(ringVS, -7, 1) : clamp(ringVS, -4, 17);
+      vsT += (target - vsT) * this.assistGain;
+    }
     const manualV = Math.abs(this.assist.y * this.assistGain) > 0.05 && !(this.assist.y < 0 && this.vert === 'ALT' && h - Math.max(RUNWAY_Y, terrainHeight(ac.pos.x, ac.pos.z)) < 110) && !(this.vert === 'GS' && ((this.assist.y > 0 && h - ils.gsAlt > 150) || (this.assist.y < 0 && ils.gsAlt - h > 60)));
-    ac.input.pitch = manualV ? clamp((vsT - vs) * 0.06, -0.9, 0.9) : clamp((vsT - vs) * 0.025, -0.6, 0.6);
+    ac.input.pitch = manualV || ringVS !== undefined ? clamp((vsT - vs) * 0.06, -0.9, 0.9) : clamp((vsT - vs) * 0.025, -0.6, 0.6);
 
     // ── 自動油門 ──
     if (this.athr) {

@@ -1,0 +1,123 @@
+import { DESTS } from './geo.js?v=20261216155507';
+import { progress } from './progress.js?v=20261216155507';
+import { CHAPTERS, GUIDES, MISSIONS, itinerary, rank } from './journeys.js?v=20261216155507';
+import { readPhotos } from './album.js?v=20261216155507';
+
+const $ = id => document.getElementById(id);
+const book = progress.data.passport;
+const seals = {
+  NRT:'M4 33L25 9 46 33M15 21L22 19 25 22 29 18 35 21M10 30H40M38 6a5 5 0 1 0 .01 0',
+  KIX:'M2 21Q7 21 12 8Q25 29 38 8Q43 21 48 21M12 6V29M38 6V29M2 23H48M17 15V23M25 19V23M33 15V23M4 32Q10 28 16 32T28 32T40 32T49 32',
+  OKA:'M3 26Q9 22 15 26T27 26T39 26T49 26M5 32Q11 28 17 32T29 32T41 32M15 21a10 10 0 0 1 20 0M25 4V7M11 8L14 11M39 8L36 11M5 19H10M40 19H45',
+};
+
+function seal(code) {
+  const stamp = book.stamps[code];
+  return `<div class="stamp ${code} ${stamp ? 'inked' : ''}"><div>
+    <b>${code}</b><svg viewBox="0 0 50 38" aria-hidden="true"><path d="${seals[code]}"/></svg>
+    <strong>${DESTS[code].zh}</strong></div>
+    <small>${stamp ? (stamp.date || '舊版首航') : '尚未抵達'}</small>
+    <small>${stamp ? '累計 '+stamp.count+' 次' : ''}</small></div>`;
+}
+
+export function showItinerary(dest, branch, pro, choose) {
+  const chapter = CHAPTERS[dest];
+  $('journeyTitle').textContent = chapter.title;
+  $('routeIntro').textContent = chapter.story;
+  $('journeyChoices').replaceChildren();
+  for (const extra of [false,true]) {
+    const lock = extra && book.km < chapter.km;
+    const btn = document.createElement('button');
+    btn.disabled = lock || pro;
+    btn.setAttribute('aria-pressed', String(!pro && branch === extra));
+    const stops = itinerary(dest,extra).map(s=>s.name).join(' → ');
+    const status = lock ? '還差 ' + (chapter.km-book.km).toLocaleString() + ' km' : extra ? '支線' : '主線';
+    btn.innerHTML = `<b>${extra ? chapter.extra : '經典航線'}</b><em>${status}</em><small>${stops}</small>`;
+    btn.onclick = () => { choose(extra); $('journey').close(); };
+    $('journeyChoices').append(btn);
+  }
+  $('journeyNote').textContent = pro ? '專業模式沿完整航路飛行。切換至觀景或輕鬆模式即可選擇支線。' : '選擇上方航線後即可出發。今日挑戰固定使用主線。';
+  $('missionBrief').innerHTML = Object.values(MISSIONS).map(m=>`<p><b>${m.title} · +${m.points}</b>　${m.hint}</p>`).join('');
+}
+
+function renderPassport() {
+  const r = rank(book.km);
+  $('pilotRank').textContent = 'Lv.'+r.level+'　'+r.name;
+  $('mileage').textContent = book.km.toLocaleString();
+  $('rankBar').value = r.next ? (book.km-r.from)/(r.next-r.from) : 1;
+  $('rankNext').textContent = r.next ? '再飛 '+(r.next-book.km).toLocaleString()+' km 升級' : '已達最高等級';
+  $('stamps').innerHTML = Object.keys(CHAPTERS).map(seal).join('');
+  $('stampCount').textContent = Object.keys(book.stamps).length+' / 3';
+  $('branchList').innerHTML = ['OKA','KIX','NRT'].map(code=>{
+    const c=CHAPTERS[code], done=book.branches.includes(code);
+    const label=done ? '已完成' : book.km>=c.km ? '已解鎖' : c.km.toLocaleString()+' km 解鎖';
+    const tasks=book.missions[code] || [];
+    return `<div><b>${code}　${c.extra}</b><span>${label}</span>
+      <small>${Object.entries(MISSIONS).map(([id,m])=>(tasks.includes(id)?'✓ ':'○ ')+m.title).join('　')}</small></div>`;
+  }).join('');
+  $('saveStatus').textContent = progress.stored ? '里程與圖鑑保存在此瀏覽器。清除網站資料會移除收藏。' : '此瀏覽器無法儲存進度，本次資料僅保留到離開頁面。';
+}
+
+export async function openPassport() {
+  renderPassport();
+  const grid = $('gallery');
+  grid.replaceChildren();
+  $('photoCount').textContent = '讀取中';
+  try {
+    const photos = new Map((await readPhotos()).map(entry=>[entry.name,entry]));
+    $('photoCount').textContent = photos.size+' / '+Object.keys(GUIDES).length;
+    for (const [name,guide] of Object.entries(GUIDES)) {
+      const photo = photos.get(name);
+      const tile = document.createElement(photo ? 'button' : 'div');
+      if (photo) {
+        const thumb = new Image();
+        thumb.alt = name;
+        thumb.src = photo.url;
+        tile.append(thumb);
+        tile.onclick = () => {
+          $('printTitle').textContent = name;
+          $('printPhoto').src = photo.url;
+          $('printPhoto').alt = name;
+          $('printGuide').textContent = photo.date+'　'+guide;
+          $('printDownload').href = photo.url;
+          $('printDownload').download = 'SecTools-'+name+'.jpg';
+          $('print').showModal();
+        };
+      } else {
+        const blank = document.createElement('i');
+        blank.textContent = '📷';
+        tile.append(blank);
+      }
+      const caption = document.createElement('small');
+      caption.textContent = name;
+      tile.append(caption);
+      grid.append(tile);
+    }
+  } catch {
+    $('photoCount').textContent = '無法開啟相簿，請在結算頁直接下載照片。';
+  }
+}
+
+export function arrivalReport(sim, completed) {
+  const panel=$('arrival');
+  const { ac, ap, casualGame:game, plan }=sim;
+  panel.replaceChildren();
+  if (ac.crashed || !ac.landed || ac.landed.rw.airport !== ap.dest) return;
+  if (sim.jumped) {
+    panel.textContent='本趟使用跳關，不累計里程與紀念章。';
+    return;
+  }
+  const {distance, rank:r, promoted, unlocked} = progress.arrive(ap.dest,plan.branch,completed);
+  const message = [];
+  if (promoted) message.push('升級為'+r.name);
+  for (const chapter of unlocked) message.push('解鎖「'+chapter.extra+'」');
+  const tasks = sim.casual ? Object.entries(MISSIONS).map(([id,m])=>{
+    const label = completed.includes(id) ? '+'+m.points : id==='weather' && !game.rainTask ? '無雨' : '—';
+    return `<span>${m.title}<b>${label}</b></span>`;
+  }).join('') : '';
+  panel.innerHTML=`<div class="arrivalLine"><b>${ap.dest}　入境紀念章</b><strong>+${distance.toLocaleString()} km</strong></div>
+    <small>Lv.${r.level}　${r.name}　·　累計 ${book.km.toLocaleString()} km</small>
+    ${message.length ? '<p>'+message.join('　·　')+'</p>':''}
+    <div class="missionScores">${tasks}</div>`;
+  if (!progress.stored) panel.append('本機儲存空間無法使用。');
+}

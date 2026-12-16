@@ -1,6 +1,10 @@
 // 玩家進度：金幣、最佳分數、塗裝收藏（存在本機瀏覽器，失敗時以記憶體運作）
+import { DESTS } from './geo.js?v=20261216155507';
+import { CHAPTERS, rank } from './journeys.js?v=20261216155507';
 const KEY = 'sectools-airlines-v1';
 
+// 標準塗裝不進入扭蛋池，保留既有八款的收藏紀錄、機率與成就門檻。
+const COMPANY = { id:'company', color:0x00675e };
 export const LIVERIES = [
   { id: 'classic', name: '經典藍', color: 0x1b4f9c, rarity: 'N' },
   { id: 'sunset', name: '夕陽橘', color: 0xff7a1a, rarity: 'N' },
@@ -47,15 +51,47 @@ function load() {
     const d = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (d && typeof d.coins === 'number') return { owned: ['classic'], livery: 'classic', best: 0, flights: 0, ach: [], daily: null, ...d };
   } catch { /* 隱私模式等情況 */ }
-  return { coins: 300, best: 0, flights: 0, owned: ['classic'], livery: 'classic', ach: [], daily: null };   // 新玩家見面禮：可先轉一次扭蛋
+  return { coins: 300, best: 0, flights: 0, owned: ['classic'], livery: COMPANY.id, ach: [], daily: null };   // 新玩家見面禮：可先轉一次扭蛋
+}
+
+// 舊版只記錄曾抵達的目的地。保留各城市的章，里程只補登可確認的首航。
+const data = load();
+if (!data.passport) {
+  const stamps = {};
+  let km = 0;
+  for (const code of new Set(data.routes || [])) {
+    if (!Object.hasOwn(DESTS, code)) continue;
+    stamps[code] = { count:1, date:null };
+    km += DESTS[code].km;
+  }
+  data.passport = { km, stamps, missions:{}, branches:[] };
 }
 
 export const progress = {
-  data: load(),
-  save() { try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch { /* 忽略 */ } },
+  data,
+  stored:true,
+  save() {
+    try { localStorage.setItem(KEY, JSON.stringify(this.data)); this.stored = true; }
+    catch { this.stored = false; }
+  },
+  arrive(dest, branch, missions) {
+    const book = this.data.passport;
+    const before = book.km;
+    const distance = DESTS[dest].km;
+    book.km += distance;
+    const stamp = book.stamps[dest] ||= { count:0 };
+    stamp.date = todayKey();
+    stamp.count++;
+    if (branch && !book.branches.includes(dest)) book.branches.push(dest);
+    const earned = book.missions[dest] ||= [];
+    for (const id of missions) if (!earned.includes(id)) earned.push(id);
+    this.save();
+    const unlocked = Object.values(CHAPTERS).filter(c => c.km > before && c.km <= book.km);
+    return { distance, rank:rank(book.km), promoted:rank(before).level < rank(book.km).level, unlocked };
+  },
   addCoins(n) { this.data.coins += n; this.save(); },
-  livery() { return LIVERIES.find((l) => l.id === this.data.livery) || LIVERIES[0]; },
-  select(id) { if (this.data.owned.includes(id)) { this.data.livery = id; this.save(); } },
+  livery() { return LIVERIES.find((l) => l.id === this.data.livery) || COMPANY; },
+  select(id) { if (id === COMPANY.id || this.data.owned.includes(id)) { this.data.livery = id; this.save(); } },
   // 轉扭蛋：依稀有度權重抽一個塗裝；重複時退還部分金幣
   spin() {
     if (this.data.coins < GACHA_COST) return null;

@@ -122,7 +122,7 @@ export class SpeedFX {
     this.rainGeo.attributes.position.needsUpdate = true;
   }
 
-  reset() { for (const t of this.trails) t.hist.length = 0; for (const p of this.pts) p.x = Infinity; }
+  reset() { for (const t of [...this.trails, ...this.tips]) t.hist.length = 0; for (const p of this.pts) p.x = Infinity; }
 
   update(ac, camera, dtReal, simDt, timeScale) {
     const speed = ac.vel.length();

@@ -4,7 +4,11 @@ import json, os
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SITE = 'https://airplane.sectools.tw'
-TODAY = '2026-12-16'
+TODAY = '2026-12-18'
+
+HREFLANG = (f'<link rel="alternate" hreflang="zh-Hant" href="{SITE}/">\n'
+            f'<link rel="alternate" hreflang="en" href="{SITE}/en/">\n'
+            f'<link rel="alternate" hreflang="x-default" href="{SITE}/">\n')
 
 NAV = [('/', '開始飛行'), ('/guide/', '遊戲攻略'), ('/route/', '航線介紹'), ('/faq/', '常見問題'), ('/en/', 'English')]
 
@@ -35,6 +39,8 @@ def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行
         {'@type': 'ListItem', 'position': 1, 'name': '飛向日本', 'item': SITE + '/'},
         {'@type': 'ListItem', 'position': 2, 'name': h1, 'item': url}]}
     lds = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in [crumbs] + ld)
+    # 只有首頁與 /en/ 互為翻譯；攻略、航線、FAQ 沒有英文版，不能宣告 hreflang，否則會與 canonical 互相矛盾
+    alternates = HREFLANG if path == '/en/' else ''
     html = f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -45,9 +51,7 @@ def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行
 <meta name="author" content="sectools.tw">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="{url}">
-<link rel="alternate" hreflang="zh-Hant" href="{SITE}/">
-<link rel="alternate" hreflang="en" href="{SITE}/en/">
-<meta property="og:type" content="article">
+{alternates}<meta property="og:type" content="article">
 <meta property="og:site_name" content="sectools.tw">
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{title}">

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>台灣上空即時航班地圖｜飛機即時位置、高度、速度｜資安航空 SecTools Airlines</title>
+<meta name="description" content="即時查看台灣上空與桃園、松山、高雄機場附近每一架飛機的位置、高度、速度與航向。可以跟著一班飛機看，也能直接開始自己飛一班：桃園飛東京、大阪、沖繩。由 sectools.tw 製作與維護。">
+<link rel="canonical" href="https://airplane.sectools.tw/live/">
+<meta property="og:title" content="台灣上空即時航班地圖｜資安航空">
+<meta property="og:description" content="台灣上空每一架飛機的即時位置、高度與速度，跟著一班飛機看，或自己開飛機飛一趟。">
+<meta property="og:url" content="https://airplane.sectools.tw/live/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"台灣上空即時航班地圖","url":"https://airplane.sectools.tw/live/","applicationCategory":"TravelApplication","operatingSystem":"Web","inLanguage":"zh-Hant","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"SecTools.tw","url":"https://sectools.tw/"}}
+</script>
+<style>
+  :root {
+    --bg: #f5f5f7; --label: #1d1d1f; --label2: #6e6e73; --line: rgba(0,0,0,.08); --fill: rgba(120,120,128,.12);
+    --glass: rgba(255,255,255,.78); --blue: #1f5fbf; --accent-soft: rgba(31,95,191,.10); --red: #d92d20; --green: #2f9e5b;
+    --sf: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Helvetica Neue", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0e1116; --label: #eef1f5; --label2: #9aa3ae; --line: rgba(255,255,255,.10); --fill: rgba(255,255,255,.07); --glass: rgba(22,26,32,.80); --blue: #6ea8ff; --accent-soft: rgba(110,168,255,.14); }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--label); font-family: var(--sf); -webkit-font-smoothing: antialiased; overflow: hidden; }
+  #map { position: fixed; inset: 0; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  a { color: var(--blue); text-decoration: none; }
+  .gl { background: var(--glass); backdrop-filter: saturate(180%) blur(22px); -webkit-backdrop-filter: saturate(180%) blur(22px);
+    border: .5px solid var(--line); box-shadow: 0 8px 30px rgba(0,0,0,.12); }
+
+  /* 頂列 */
+  #top { position: fixed; top: calc(10px + var(--st)); left: 12px; right: 12px; height: 50px; border-radius: 16px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 14px; z-index: 5; }
+  #top h1 { display: flex; align-items: center; gap: 4px; font-size: 16px; margin: 0; white-space: nowrap; letter-spacing: -.01em; }
+  #top h1 .ico { color: var(--blue); width: 20px; height: 20px; }
+  #top h1 .t { color: inherit; font-weight: inherit; }
+  #top h1 > span:not(.t) { color: var(--label2); font-weight: 500; }
+  #search { margin-left: auto; display: flex; align-items: center; background: var(--fill); border-radius: 10px; height: 34px; padding: 0 10px; min-width: 0; flex: 0 1 260px; }
+  #search input { border: 0; background: none; outline: none; font: inherit; font-size: 14px; color: var(--label); width: 100%; min-width: 0; }
+  .pill { border: 0; border-radius: 999px; height: 34px; padding: 0 14px; font-size: 14px; font-weight: 600; white-space: nowrap; background: var(--fill); display: inline-flex; align-items: center; gap: 6px; }
+  .pill.blue { background: var(--blue); color: #fff; }
+  @media (max-width: 720px) { #top h1 > span:not(.t), #top h1 .long, #top .hideS, #top .blue span { display: none; } #search { flex: 1 1 auto; } #top { padding-left: 12px; } }
+  #top h1 .long { font-weight: inherit; }
+  @media (max-width: 720px) { body.sheet #card { display: none; } }
+
+  /* 左側面板／手機底部抽屜 */
+  #panel { position: fixed; left: 12px; top: calc(70px + var(--st)); width: 320px; max-height: calc(100% - 140px - var(--st)); border-radius: 20px; z-index: 4; display: flex; flex-direction: column; overflow: hidden; }
+  #grab { display: none; }
+  .tabs { display: flex; gap: 4px; margin: 10px 10px 0; background: var(--fill); border-radius: 10px; padding: 3px; }
+  .tabs button { flex: 1; border: 0; background: none; border-radius: 8px; padding: 6px 0; font-size: 13px; font-weight: 600; color: var(--label2); }
+  .tabs button.on { background: var(--glass); color: var(--label); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .body { overflow-y: auto; padding: 10px 12px 14px; }
+  .tab { display: none; } .tab.on { display: block; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { background: var(--fill); border-radius: 14px; padding: 10px 12px; }
+  .stat small { display: block; font-size: 12px; color: var(--label2); }
+  .stat b { font-size: 24px; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--label2); margin: 12px 2px 4px; }
+  .legend i { flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #9fc3ea, #4f86c6 40%, #1f4f99 70%, #0c2554); }
+  @media (prefers-color-scheme: dark) { .legend i { background: linear-gradient(90deg, #3f5f8a, #6f9fdc 45%, #b9d6ff 75%, #ffffff); } }
+  .note { font-size: 12px; color: var(--label2); line-height: 1.6; margin: 6px 2px; }
+  .big { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: 0; border-radius: 14px; padding: 12px; margin-top: 10px; font-weight: 600; font-size: 15px; background: var(--accent-soft); color: var(--blue); }
+  .ico { display: inline-flex; width: 18px; height: 18px; flex: none; } .ico svg { width: 100%; height: 100%; }
+  .promo { display: flex; gap: 10px; align-items: center; background: var(--fill); border-radius: 14px; padding: 12px; margin-top: 10px; color: var(--label); }
+  .promo .ic { width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); color: var(--blue); display: grid; place-items: center; flex: none; }
+  .promo .ic .ico { width: 20px; height: 20px; }
+  .promo b { display: block; font-size: 14px; } .promo small { color: var(--label2); font-size: 12px; line-height: 1.5; display: block; }
+  .rank h3 { font-size: 13px; color: var(--label2); margin: 12px 2px 4px; font-weight: 600; }
+  .row { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; padding: 7px 6px; border-radius: 10px; text-align: left; font-size: 14px; }
+  .row:hover { background: var(--fill); }
+  .row .cs { font-weight: 700; min-width: 78px; }
+  .row .sub { color: var(--label2); font-size: 12px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .v { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+  .row .bar { height: 4px; border-radius: 2px; background: var(--blue); opacity: .45; }
+  .row.on { background: var(--accent-soft); }
+  .rank h3 { display: flex; align-items: center; gap: 6px; } .rank h3 .ico { width: 15px; height: 15px; color: var(--blue); }
+
+  /* 航班卡 */
+  #card { position: fixed; right: 12px; top: calc(70px + var(--st)); width: 320px; border-radius: 20px; z-index: 6; padding: 14px 16px 16px; display: none; }
+  #card.show { display: block; }
+  #card .hd { display: flex; align-items: flex-start; gap: 10px; }
+  #card .hd b { font-size: 22px; letter-spacing: -.01em; }
+  #card .hd small { display: block; color: var(--label2); font-size: 13px; }
+  #card .x { margin-left: auto; border: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--fill); flex: none; display: grid; place-items: center; color: var(--label2); }
+  #card .x .ico { width: 14px; height: 14px; }
+  #card .phase { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--fill); }
+  #card .phase.emg { background: var(--red); color: #fff; }
+  #card .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  #card .grid div { background: var(--fill); border-radius: 12px; padding: 8px 10px; }
+  #card .grid small { display: block; color: var(--label2); font-size: 11px; }
+  #card .grid span { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 16px; }
+  #card .grid em { font-style: normal; color: var(--label2); font-size: 12px; font-weight: 500; margin-left: 4px; }
+  #card .acts { display: flex; gap: 8px; margin-top: 12px; }
+  #card .acts .pill { flex: 1; justify-content: center; }
+  #card .pill.on { background: var(--blue); color: #fff; }
+  #card .pill .ico, .pill .ico { width: 16px; height: 16px; }
+  @media (prefers-color-scheme: dark) { .pill.blue, #card .pill.on { color: #0e1116; } }
+
+  /* 狀態列 */
+  #status { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + var(--sb)); border-radius: 999px; padding: 8px 14px; font-size: 13px; z-index: 4; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+  #status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(47,158,91,.22); }
+  #status.demo .dot { background: var(--label2); box-shadow: 0 0 0 3px var(--fill); }
+  #status.err .dot { background: var(--red); }
+  .maplibregl-ctrl-attrib { font-size: 11px; }
+  .maplibregl-ctrl-bottom-right { bottom: var(--sb); }
+
+  @media (max-width: 720px) {
+    #panel { left: 0; right: 0; width: auto; top: auto; bottom: 0; border-radius: 22px 22px 0 0; max-height: 62%; transform: translateY(calc(100% - 150px - var(--sb))); transition: transform .35s cubic-bezier(.2,.8,.2,1); padding-bottom: var(--sb); }
+    #panel.open { transform: none; }
+    #grab { display: block; width: 100%; border: 0; background: none; padding: 8px 0 2px; }
+    #grab i { display: block; width: 38px; height: 5px; border-radius: 3px; background: var(--label2); opacity: .4; margin: 0 auto; }
+    #card { left: 12px; right: 12px; width: auto; top: auto; bottom: calc(160px + var(--sb)); }
+    #status { top: calc(68px + var(--st)); bottom: auto; }
+    .maplibregl-ctrl-bottom-right { bottom: calc(150px + var(--sb)); }
+  }
+</style>
+</head>
+<body>
+<div id="map" role="application" aria-label="台灣上空即時航班地圖"></div>
+
+<header id="top" class="gl">
+  <h1><i class="ico" data-icon="plane"></i><span class="t"><b class="long">台灣上空</b>即時航班</span> <span>· 資安航空</span></h1>
+  <label id="search"><input id="q" type="search" placeholder="搜尋航班或註冊號，例：CAL100、B-18901" autocomplete="off" enterkeyhint="search" aria-label="搜尋航班"></label>
+  <a class="pill blue" href="/"><i class="ico" data-icon="takeoff"></i><span>自己飛</span></a>
+  <a class="pill hideS" href="https://sectools.tw/" rel="noopener">SecTools.tw</a>
+</header>
+
+<aside id="panel" class="gl" aria-label="航班資訊">
+  <button id="grab" aria-label="展開或收合面板"><i></i></button>
+  <div class="tabs" role="tablist">
+    <button class="on" data-tab="sum" role="tab">概況</button>
+    <button data-tab="rank" role="tab">排行</button>
+    <button data-tab="air" role="tab">航空公司</button>
+  </div>
+  <div class="body">
+    <section class="tab on" id="t-sum">
+      <div class="stats">
+        <div class="stat"><small>空中飛機</small><b id="sAir">–</b></div>
+        <div class="stat"><small>起降中（低於 1 萬呎）</small><b id="sLow">–</b></div>
+        <div class="stat"><small>台灣籍航空</small><b id="sTw">–</b></div>
+        <div class="stat"><small>地面</small><b id="sGnd">–</b></div>
+      </div>
+      <div class="legend"><span>地面</span><i></i><span>4 萬呎</span></div>
+      <p class="note">飛機顏色越深代表飛得越高（深色模式則是越亮越高），橘色是你選取的那一架。點飛機可以看詳細資料並跟著它。</p>
+      <button class="big" id="randomBtn"><i class="ico" data-icon="shuffle"></i>隨機跟一架飛機</button>
+      <a class="promo" href="/">
+        <span class="ic"><i class="ico" data-icon="takeoff"></i></span>
+        <span><b>自己開一班飛機</b><small>3D 飛行小遊戲：桃園飛東京、大阪、沖繩，手機直拿就能玩</small></span>
+      </a>
+      <a class="promo" href="https://gacha-sho.sectools.tw/" rel="noopener">
+        <span class="ic"><i class="ico" data-icon="gift"></i></span>
+        <span><b>資安航空扭蛋</b><small>轉一下，收集限定機身塗裝</small></span>
+      </a>
+      <a class="promo" href="https://train.sectools.tw/live/" rel="noopener">
+        <span class="ic"><i class="ico" data-icon="train"></i></span>
+        <span><b>台灣列車即時動態</b><small>臺鐵、高鐵、捷運列車即時位置</small></span>
+      </a>
+      <p class="note">由 <a href="https://sectools.tw/" rel="noopener">sectools.tw</a> 製作與維護。航班資料來自 <a href="https://www.adsb.lol/" rel="noopener">adsb.lol</a> 社群接收站（ODbL 1.0），位置會在兩次更新之間依速度與航向推算；僅供參考，不可用於飛航用途。</p>
+    </section>
+    <section class="tab rank" id="t-rank"></section>
+    <section class="tab" id="t-air"></section>
+  </div>
+</aside>
+
+<div id="card" class="gl" role="dialog" aria-label="航班資料"></div>
+<div id="status" class="gl"><span class="dot"></span><span id="stText">連線中…</span></div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script type="module" src="./live.js?v=2"></script>
+</body>
+</html>

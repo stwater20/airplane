@@ -10,7 +10,7 @@ HREFLANG = (f'<link rel="alternate" hreflang="zh-Hant" href="{SITE}/">\n'
             f'<link rel="alternate" hreflang="en" href="{SITE}/en/">\n'
             f'<link rel="alternate" hreflang="x-default" href="{SITE}/">\n')
 
-NAV = [('/', '開始飛行'), ('/guide/', '遊戲攻略'), ('/route/', '航線介紹'), ('/faq/', '常見問題'), ('/en/', 'English')]
+NAV = [('/', '開始飛行'), ('/live/', '即時航班'), ('/guide/', '遊戲攻略'), ('/route/', '航線介紹'), ('/faq/', '常見問題'), ('/en/', 'English')]
 
 
 SUPPORT_STYLE = """<style>
@@ -206,6 +206,7 @@ urls.append(page('/en/', 'en', 'Fly to Japan | Free 3D Flight Game | SecTools Ai
                             'author': {'@type': 'Organization', 'name': 'sectools.tw', 'url': 'https://sectools.tw/'}}],
                  cta='Play now'))
 
+urls.insert(1, SITE + '/live/')   # 即時航班地圖（手寫頁面，不由本腳本產生）
 with open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8') as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
     for u in urls:

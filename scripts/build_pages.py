@@ -29,7 +29,7 @@ SUPPORT_STYLE = """<style>
 .st-support a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 @media print { .st-support, a.st-coffee { display: none; } }
 </style>"""
-SUPPORT = '<div class="st-support"><a class="st-coffee" href="https://sectools.tw/support" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>Donate</span></a></div>'
+SUPPORT = '<div class="st-support"><a class="st-coffee" href="https://sectools.tw/en/support" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>Donate</span></a></div>'
 
 def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行'):
     url = SITE + path

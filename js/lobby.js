@@ -1,8 +1,8 @@
-import { CHAPTERS } from './journeys.js?v=20261216175047';
-import { openPassport, showItinerary } from './passport.js?v=20261216175047';
-import { DESTS } from './geo.js?v=20261216175047';
-import { progress, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261216175047';
-import { GameAudio } from './audio.js?v=20261216175047';
+import { CHAPTERS } from './journeys.js?v=20261220042122';
+import { openPassport, showItinerary } from './passport.js?v=20261220042122';
+import { DESTS } from './geo.js?v=20261220042122';
+import { progress, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261220042122';
+import { GameAudio } from './audio.js?v=20261220042122';
 
 const $ = (id) => document.getElementById(id);
 const menu = $('menu');
@@ -128,7 +128,7 @@ $('distanceSummary').textContent = data.passport.km.toLocaleString() + ' km';
 $('dailySummary').textContent = data.daily?.date === todayKey() ? '最佳 ' + data.daily.best.toLocaleString() : '每日指定航線';
 
 // 首頁與遊戲共用同一個 3D 場景。模組下載期間選單仍可使用。
-const sceneReady = import('./main.js?v=20261216175047').then(game => {
+const sceneReady = import('./main.js?v=20261220042122').then(game => {
   preview = game.previewStand;
   updatePreview();
   return game;

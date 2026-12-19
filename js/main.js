@@ -1,25 +1,29 @@
 import * as THREE from 'three';
-import { buildWorld, runways, terrainHeight } from './world.js?v=20261216175047';
-import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261216175047';
-import { Autopilot } from './autopilot.js?v=20261216175047';
-import { HUD } from './hud.js?v=20261216175047';
-import { arrivalReport } from './passport.js?v=20261216175047';
-import { storePhoto } from './album.js?v=20261216175047';
-import { MISSIONS, lightAt } from './journeys.js?v=20261216175047';
-import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261216175047';
-import { Casual } from './casual.js?v=20261216175047';
-import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261216175047';
-import { SpeedFX } from './effects.js?v=20261216175047';
-import { Taoyuan } from './taoyuan.js?v=20261216175047';
-import { DESTS } from './geo.js?v=20261216175047';
-import { Boarding } from './boarding.js?v=20261216175047';
-import { progress, todayKey } from './progress.js?v=20261216175047';
-import { Terrain } from './terrain.js?v=20261216175047';
-import { Cockpit } from './cockpit.js?v=20261216175047';
-import { EasterEggs } from './eastereggs.js?v=20261216175047';
-import { landmarks } from './landmarks.js?v=20261216175047';
-import { Scenery } from './scenery.js?v=20261216175047';
-import { Traffic } from './traffic.js?v=20261216175047';
+import { buildWorld, runways, terrainHeight } from './world.js?v=20261220042122';
+import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261220042122';
+import { Autopilot } from './autopilot.js?v=20261220042122';
+import { HUD } from './hud.js?v=20261220042122';
+import { arrivalReport } from './passport.js?v=20261220042122';
+import { storePhoto } from './album.js?v=20261220042122';
+import { MISSIONS, lightAt } from './journeys.js?v=20261220042122';
+import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261220042122';
+import { Casual } from './casual.js?v=20261220042122';
+import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261220042122';
+import { SpeedFX } from './effects.js?v=20261220042122';
+import { Taoyuan } from './taoyuan.js?v=20261220042122';
+import { DESTS } from './geo.js?v=20261220042122';
+import { Boarding } from './boarding.js?v=20261220042122';
+import { progress, todayKey } from './progress.js?v=20261220042122';
+import { Terrain } from './terrain.js?v=20261220042122';
+import { Cockpit } from './cockpit.js?v=20261220042122';
+import { EasterEggs } from './eastereggs.js?v=20261220042122';
+import { landmarks } from './landmarks.js?v=20261220042122';
+import { Scenery } from './scenery.js?v=20261220042122';
+import { Traffic } from './traffic.js?v=20261220042122';
+// 介面圖示用 SVG（不用 emoji／內建符號）
+const STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
+const CHECK_SVG = '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const RING_SVG = '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
 // 自動畫質：依實際每秒畫面數調整解析度（手機上避免卡頓）
@@ -320,7 +324,7 @@ function pause(on) {
     document.getElementById('taskReport').innerHTML = sim.casual ? Object.entries(MISSIONS).map(([id,m]) => {
       const done = casual.completed.has(id);
       const detail = id === 'explore' ? sim.photoStops.size+'/'+casual.stops.length : id === 'low' ? Math.min(2,casual.lowHits)+'/2' : '';
-      return `<p><b>${done?'✓':'○'} ${m.title} ${done?'完成':detail}</b>　${m.hint}</p>`;
+      return `<p><b>${done ? CHECK_SVG : RING_SVG} ${m.title} ${done?'完成':detail}</b>　${m.hint}</p>`;
     }).join('') : '';
     pauseSheet.showModal();
     window.speechSynthesis?.pause(); sim.audio.suspend();
@@ -379,7 +383,7 @@ function takePhoto(postcard = false) {
   c.toBlob(async (blob) => {
     const file = new File([blob], `sectools-airlines-${Date.now()}.jpg`, { type: 'image/jpeg' });
     try {
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: '資安航空', text: `我在資安航空飛向${DESTS[ap.dest].zh} ✈️ https://airplane.sectools.tw/` }); return; }
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: '資安航空', text: `我在資安航空飛向${DESTS[ap.dest].zh} https://airplane.sectools.tw/` }); return; }
     } catch { /* 取消分享時改為下載 */ }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -646,7 +650,7 @@ function showResult() {
     title.innerHTML = `歡迎來到${DESTS[ap.dest].zh}！${assisted ? `<span class="autoTag">${sim.autoUsed ? '自動飛行' : '跳關'}・不列入紀錄</span>` : ''}`;
     body.innerHTML = `${grade}・乘客滿意 +${comfortBonus}<b>${total.toLocaleString()}</b>`;
     document.getElementById('rStars').innerHTML = `
-      <div class="stars">${[1, 2, 3].map((i) => `<span class="${i <= stars ? 'on' : ''}" style="animation-delay:${i * 0.18}s">★</span>`).join('')}</div>`;
+      <div class="stars">${[1, 2, 3].map((i) => `<span class="${i <= stars ? 'on' : ''}" style="animation-delay:${i * 0.18}s">${STAR_SVG}</span>`).join('')}</div>`;
     document.getElementById('rExtra').innerHTML = `
       ${sim.daily ? `<div class="badge">今日挑戰${dailyBest ? ' 新紀錄！' : `・今天最佳 ${(progress.data.daily?.date === todayKey() ? progress.data.daily.best : 0).toLocaleString()}`}</div>` : best ? '<div class="badge">新紀錄！</div>' : `<div class="muted">最佳紀錄 ${progress.data.best.toLocaleString()}</div>`}
       <div class="stats">
@@ -656,7 +660,7 @@ function showResult() {
         <div><b>${Math.round(casual.comfort)}%</b><span>滿意度</span></div>
         <div><b>+${coins}</b><span>金幣</span></div>
       </div>`;
-    lastShare = `${sim.daily ? `今日挑戰（${todayKey()}）` : ''}我開資安航空從桃園飛到${DESTS[ap.dest].zh}，拿到 ${'★'.repeat(stars)} ${total.toLocaleString()} 分！你也來試試 👉`;
+    lastShare = `${sim.daily ? `今日挑戰（${todayKey()}）` : ''}我開資安航空從桃園飛到${DESTS[ap.dest].zh}，拿到 ${stars} 顆星、${total.toLocaleString()} 分！你也來試試：`;
     document.getElementById('shareBtn').classList.remove('hidden');
     refreshCoins();
   } else if (ac.crashed) {

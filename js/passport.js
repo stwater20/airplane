@@ -1,9 +1,11 @@
-import { DESTS } from './geo.js?v=20261216175047';
-import { progress } from './progress.js?v=20261216175047';
-import { CHAPTERS, GUIDES, MISSIONS, itinerary, rank } from './journeys.js?v=20261216175047';
-import { readPhotos } from './album.js?v=20261216175047';
+import { DESTS } from './geo.js?v=20261220042122';
+import { progress } from './progress.js?v=20261220042122';
+import { CHAPTERS, GUIDES, MISSIONS, itinerary, rank } from './journeys.js?v=20261220042122';
+import { readPhotos } from './album.js?v=20261220042122';
 
 const $ = id => document.getElementById(id);
+const CHECK = '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const RING = '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>';
 const book = progress.data.passport;
 const seals = {
   NRT:'M4 33L25 9 46 33M15 21L22 19 25 22 29 18 35 21M10 30H40M38 6a5 5 0 1 0 .01 0',
@@ -53,7 +55,7 @@ function renderPassport() {
     const label=done ? '已完成' : book.km>=c.km ? '已解鎖' : c.km.toLocaleString()+' km 解鎖';
     const tasks=book.missions[code] || [];
     return `<div><b>${code}　${c.extra}</b><span>${label}</span>
-      <small>${Object.entries(MISSIONS).map(([id,m])=>(tasks.includes(id)?'✓ ':'○ ')+m.title).join('　')}</small></div>`;
+      <small>${Object.entries(MISSIONS).map(([id,m])=>(tasks.includes(id) ? CHECK : RING) + m.title).join('　')}</small></div>`;
   }).join('');
   $('saveStatus').textContent = progress.stored ? '里程與圖鑑保存在此瀏覽器。清除網站資料會移除收藏。' : '此瀏覽器無法儲存進度，本次資料僅保留到離開頁面。';
 }

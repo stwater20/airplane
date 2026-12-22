@@ -1,15 +1,17 @@
-import { t, chapterText, badgeText, paintName } from './terminal-text.js?v=20261222120311';
-import { CHAPTERS } from './journeys.js?v=20261222120311';
-import { openPassport, showItinerary } from './passport.js?v=20261222120311';
-import { DESTS } from './geo.js?v=20261222120311';
-import { progress, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261222120311';
-import { GameAudio } from './audio.js?v=20261222120311';
+import { t, chapterText, badgeText, paintName } from './terminal-text.js?v=20261222234904';
+import { CHAPTERS } from './journeys.js?v=20261222234904';
+import { openPassport, showItinerary } from './passport.js?v=20261222234904';
+import { DESTS } from './geo.js?v=20261222234904';
+import { progress, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261222234904';
+import { GameAudio } from './audio.js?v=20261222234904';
 
 const $ = (id) => document.getElementById(id);
 const menu = $('menu');
 const data = progress.data;
-const initialRoute = new URLSearchParams(location.search).get('dest');
+const query = new URLSearchParams(location.search);
+const initialRoute = query.get('dest');
 if (Object.hasOwn(DESTS, initialRoute)) data.dest = initialRoute;
+if (['narrow', 'wide', 'biz'].includes(query.get('plane'))) data.plane = query.get('plane');   // 機隊圖鑑的「駕駛」連結
 export const audio = new GameAudio();
 let mode = 'casual';
 let game;
@@ -137,7 +139,7 @@ $('dailySummary').textContent = data.daily?.date === todayKey() ? t('最佳 ','B
 
 // 開啟停機坪或起飛時才載入 Three.js。兩個入口共用同一個場景。
 async function loadScene() {
-  game ??= await import('./main.js?v=20261222120311');
+  game ??= await import('./main.js?v=20261222234904');
   return game;
 }
 const previewBtn = $('previewBtn');

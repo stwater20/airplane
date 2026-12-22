@@ -2,7 +2,7 @@
 
 瀏覽器 3D 飛行遊戲（Three.js）。所有航班皆為虛構，僅供遊戲模擬。從桃園出發，飛往東京成田、大阪關西或沖繩那霸。
 
-[線上遊玩](https://airplane.sectools.tw/) · [操作說明](guide/index.html) · [插畫素材與提示詞](assets/art/README.md)
+[線上遊玩](https://airplane.sectools.tw/) · [操作說明](guide/index.html) · [機隊圖鑑](fleet/index.html) · [插畫素材與提示詞](assets/art/README.md)
 
 ## 選擇航班
 
@@ -28,6 +28,12 @@
 | 3,500 km | 東京 | 隅田川花見 | 隅田川櫻堤 |
 
 遊戲進度存在 localStorage。攝影圖鑑使用 IndexedDB，保留每個景點最近一張相片，合計最多十張。清除網站資料會移除所有收藏，可從圖鑑或結算頁下載。瀏覽器停用儲存功能時請先在結算頁下載。
+
+## 機隊圖鑑
+
+[/fleet/](https://airplane.sectools.tw/fleet/) 介紹 14 種飛機，每架一頁，有辨認重點、尺寸藍圖、從桃園出發的航程與台灣營運現況。A320neo、777-300ER 和 G650 的頁面可直接帶著機型進入遊戲（`/?plane=narrow`、`wide`、`biz`）。
+
+規格與文案在 `scripts/fleet_data.py`，插圖由 `scripts/fleet_geo.py` 的實際尺寸繪製。執行 `python3 -I scripts/build_pages.py` 會一併產生；改了插圖後再跑 `python3 -I scripts/og_fleet.py` 更新社群分享圖。
 
 ## 專業模式特色
 

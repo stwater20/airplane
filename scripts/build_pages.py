@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""更新首頁與英文大廳、攻略、航線、FAQ 和 sitemap.xml。用法：python3 -I scripts/build_pages.py"""
-import json, os, re
+"""更新首頁與英文大廳、攻略、航線、FAQ、機隊圖鑑和 sitemap.xml。用法：python3 -I scripts/build_pages.py"""
+import json, os, re, sys
 from pathlib import Path
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -11,7 +11,7 @@ HREFLANG = (f'<link rel="alternate" hreflang="zh-Hant" href="{SITE}/">\n'
             f'<link rel="alternate" hreflang="en" href="{SITE}/en/">\n'
             f'<link rel="alternate" hreflang="x-default" href="{SITE}/">\n')
 
-NAV = [('/guide/', '遊戲攻略'), ('/route/', '航線介紹'), ('/faq/', '常見問題')]
+NAV = [('/fleet/', '機隊圖鑑'), ('/guide/', '遊戲攻略'), ('/route/', '航線介紹'), ('/faq/', '常見問題')]
 
 
 def icon(name, cls='glyph'):
@@ -25,7 +25,7 @@ def masthead(path):
     subtitle = 'AIRLINES' if en else 'SECTOOLS AIRLINES'
     brand = f'<img src="/assets/mark.svg?v=2" width="50" height="45" alt=""><span>{name}<small>{subtitle}</small></span>'
     brand = f'<button class="wordmark brandPill">{brand}</button>' if home else f'<a class="wordmark" href="/">{brand}</a>'
-    links = ''.join(f'<a href="{u}"' + (' aria-current="page"' if u == path else '') + f'>{label}</a>' for u, label in NAV)
+    links = ''.join(f'<a href="{u}"' + (' aria-current="page"' if u == path or u == '/fleet/' and path.startswith(u) else '') + f'>{label}</a>' for u, label in NAV)
     if en:
         links = '<button data-open="guideEn">How to play</button><button data-open="routesEn">Destinations</button><button data-open="faqEn">FAQ</button>'
     url, lang, donate, menu = ('/', '繁中', 'Donate', 'Menu') if en else ('/en/', 'English', '贊助', '選單')
@@ -108,6 +108,7 @@ def terminal(en):
 <dialog id="fleet" aria-labelledby="fleetTitle">
   <button class="dismiss" aria-label="{t("關閉","Close")}">×</button>
   <h2 id="fleetTitle">{t("選擇機型","Aircraft")}</h2><div class="options">{fleet}</div>
+  {'' if en else '<p><a href="/fleet/">看機隊圖鑑，認識 14 種飛機</a></p>'}
 </dialog>
 <dialog id="about" aria-label="{t("製作與資料來源","Credits")}">
   <button class="dismiss" aria-label="{t("關閉","Close")}">×</button>
@@ -191,7 +192,7 @@ urls = [SITE + '/']
 
 # ── 遊戲攻略 ──
 guide_steps = [
-    ('選擇目的地與機型', '從桃園出發，選東京、大阪或沖繩。展開「飛行設定」，可選隨景點變換的「沿途光影」，也可指定日出、白天、夕陽或夜晚，也可以決定要從登機開始，或直接上跑道。'),
+    ('選擇目的地與機型', '從桃園出發，選東京、大阪或沖繩。展開「飛行設定」，可選隨景點變換的「沿途光影」，也可指定日出、白天、夕陽或夜晚，也可以決定要從登機開始，或直接上跑道。想先認識飛機，到<a href="/fleet/">機隊圖鑑</a>看尺寸、航程與辨認方法。'),
     ('選擇飛行模式', '點「飛行模式」。想玩穿環，選「輕鬆飛行」。想專心看風景，選「自動觀光」，飛機會自行起飛、穿環和降落。想隱藏介面、聽風聲與音樂，選「療癒飛行」，機組會沿途替你拍照。想親自控制油門和起落架，選「專業模式」，展開操作指南查看各項按鍵。'),
     ('對準圓環', '輕鬆飛行會自動起飛。爬升與進場各有 8 個圓環，先沿金幣的方向飛，接近圓環時把手指往起點收，避免轉過頭。'),
     ('拍下沿途風景', '主線有三站，支線有四站。巡航時會自動切到地標跟拍視角。每站有 14 秒，按下拍照可得 100 分，等指針進入金色區域再拍可得 300 分。每站計分一次。'),
@@ -382,10 +383,20 @@ def english_game(source):
 Path(ROOT, 'en', 'index.html').write_text(english_game(zh), encoding='utf-8')
 
 urls.append(SITE + '/en/')
+
+# ── 機隊圖鑑 ──（-I 模式不會把 scripts/ 放進模組路徑）
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_fleet import build as build_fleet
+urls += build_fleet({'ROOT': ROOT, 'SITE': SITE, 'TODAY': TODAY, 'icon': icon, 'masthead': masthead})
+
 with open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8') as f:
-    f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+    f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n')
     for u in urls:
         pr = '1.0' if u == SITE + '/' else '0.8'
-        f.write(f'  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod><changefreq>weekly</changefreq><priority>{pr}</priority></url>\n')
+        photo = ''
+        if '/fleet/' in u:
+            photo = f"<image:image><image:loc>{SITE}/assets/fleet/og/{u.rstrip('/').rsplit('/', 1)[1]}.jpg</image:loc></image:image>"
+        f.write(f'  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod><changefreq>weekly</changefreq><priority>{pr}</priority>{photo}</url>\n')
     f.write('</urlset>\n')
 print('\n'.join(urls))

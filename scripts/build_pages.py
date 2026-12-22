@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SITE = 'https://airplane.sectools.tw'
-TODAY = '2026-12-22'
+TODAY = '2026-12-23'
 
 HREFLANG = (f'<link rel="alternate" hreflang="zh-Hant" href="{SITE}/">\n'
             f'<link rel="alternate" hreflang="en" href="{SITE}/en/">\n'
@@ -19,16 +19,17 @@ def icon(name, cls='glyph'):
 
 
 def masthead(path):
-    en = path == '/en/'
-    home = en or path == '/'
+    en = path.startswith('/en/')
+    home = path in ('/', '/en/')
     name = 'SecTools' if en else '資安航空'
     subtitle = 'AIRLINES' if en else 'SECTOOLS AIRLINES'
     brand = f'<img src="/assets/mark.svg?v=2" width="50" height="45" alt=""><span>{name}<small>{subtitle}</small></span>'
-    brand = f'<button class="wordmark brandPill">{brand}</button>' if home else f'<a class="wordmark" href="/">{brand}</a>'
+    brand = f'<button class="wordmark brandPill">{brand}</button>' if home else f'<a class="wordmark" href="{"/en/" if en else "/"}">{brand}</a>'
     links = ''.join(f'<a href="{u}"' + (' aria-current="page"' if u == path or u == '/fleet/' and path.startswith(u) else '') + f'>{label}</a>' for u, label in NAV)
     if en:
-        links = '<button data-open="guideEn">How to play</button><button data-open="routesEn">Destinations</button><button data-open="faqEn">FAQ</button>'
-    url, lang, donate, menu = ('/', '繁中', 'Donate', 'Menu') if en else ('/en/', 'English', '贊助', '選單')
+        guide = '<a href="/en/fleet/"' + ('' if home else ' aria-current="page"') + '>Fleet guide</a>'
+        links = guide + ('<button data-open="guideEn">How to play</button><button data-open="routesEn">Destinations</button><button data-open="faqEn">FAQ</button>' if home else '<a href="/en/">Fly to Japan</a>')
+    url, lang, donate, menu = (path[3:], '繁中', 'Donate', 'Menu') if en else ('/en' + path if path.startswith('/fleet/') else '/en/', 'English', '贊助', '選單')
     return f"""<header class="masthead">
   {brand}
   <nav class="headLinks" id="headLinks">{links}</nav>
@@ -108,7 +109,7 @@ def terminal(en):
 <dialog id="fleet" aria-labelledby="fleetTitle">
   <button class="dismiss" aria-label="{t("關閉","Close")}">×</button>
   <h2 id="fleetTitle">{t("選擇機型","Aircraft")}</h2><div class="options">{fleet}</div>
-  {'' if en else '<p><a href="/fleet/">看機隊圖鑑，認識 14 種飛機</a></p>'}
+  <p>{t('<a href="/fleet/">看機隊圖鑑，認識 14 種飛機</a>', '<a href="/en/fleet/">Meet 14 aircraft in the fleet guide</a>')}</p>
 </dialog>
 <dialog id="about" aria-label="{t("製作與資料來源","Credits")}">
   <button class="dismiss" aria-label="{t("關閉","Close")}">×</button>
@@ -396,7 +397,7 @@ with open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8') as f:
         pr = '1.0' if u == SITE + '/' else '0.8'
         photo = ''
         if '/fleet/' in u:
-            photo = f"<image:image><image:loc>{SITE}/assets/fleet/og/{u.rstrip('/').rsplit('/', 1)[1]}.jpg</image:loc></image:image>"
+            photo = f"<image:image><image:loc>{SITE}/assets/fleet/og/{'en/' if '/en/' in u else ''}{u.rstrip('/').rsplit('/', 1)[1]}.jpg</image:loc></image:image>"
         f.write(f'  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod><changefreq>weekly</changefreq><priority>{pr}</priority>{photo}</url>\n')
     f.write('</urlset>\n')
 print('\n'.join(urls))

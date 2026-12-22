@@ -21,8 +21,7 @@
 <text x="209.1" y="64.7" text-anchor="middle" font-family="Helvetica Neue,Arial,sans-serif" font-size="4.5" font-weight="700" letter-spacing=".2" fill="#05655a">SecTools Airlines</text>
 <ellipse cx="20.5" cy="68.8" rx="0.7" ry="1.7" fill="#0a2b2a"/>
 <path d="M60.1 23.2L35.1 21.7L23.6 22.7L35.1 24.7Q50.1 27.4 60.1 23.2Z" fill="url(#wing)" stroke="#8ea19f" stroke-width=".5"/>
-<path d="M295.2 83.7L294.8 95.5L292.4 95.5L291.6 83.7Z" fill="#9fb0ae"/><circle cx="293.6" cy="95.5" r="2.7" fill="#1b2a2d"/><circle cx="293.6" cy="95.5" r="1.2" fill="#a9b8b5"/>
-<path d="M164.7 79.7L164.3 93.8L161.9 93.8L161.1 79.7Z" fill="#9fb0ae"/><circle cx="163.1" cy="93.8" r="4.4" fill="#1b2a2d"/><circle cx="163.1" cy="93.8" r="2" fill="#a9b8b5"/>
+<path d="M295.2 83.7L294.8 95.5L292.4 95.5L291.6 83.7Z" fill="#9fb0ae"/><circle cx="293.6" cy="95.5" r="2.7" fill="#1b2a2d"/><circle cx="293.6" cy="95.5" r="1.2" fill="#a9b8b5"/><path d="M164.7 79.7L164.3 93.8L161.9 93.8L161.1 79.7Z" fill="#9fb0ae"/><circle cx="163.1" cy="93.8" r="4.4" fill="#1b2a2d"/><circle cx="163.1" cy="93.8" r="2" fill="#a9b8b5"/>
 <path d="M135.1 56.8C125.1 55.5 110.1 55.5 85.1 59.9L85.1 69.1C110.1 73.6 125.1 73.9 135.1 72.2Q136.6 64.7 135.1 56.8Z" fill="url(#cowl)"/><path d="M135.1 56.8Q136.6 64.7 135.1 72.2L131.6 73.2Q133.6 64.7 131.6 56.1Z" fill="#e6ecea"/>
 <path d="M214.6 80.7C183.3 75.3 144.9 73.5 116.1 71.4L102.6 72.8C106.7 75.9 125 79.9 146.1 82C172.5 86.9 204.2 86.1 214.6 80.7Z" fill="url(#wing)" stroke="#6f8786" stroke-width=".6"/><path d="M114.7 72.2C108.7 70.3 105.3 64.5 102.3 56.7L96.9 56.7C98.8 64.5 101.2 69.9 102.6 72.8Z" fill="url(#paint)" stroke="#d5e6df" stroke-width=".7"/>
 </svg>

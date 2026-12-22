@@ -150,7 +150,9 @@ class Side:
                         ('C', (x + .5, z - r * 1.05), (x + .32, z - r * .7), (x + .3, z - r * .5)), 'Z')
         spin = self.path(('M', (x - .55, z)), ('Q', (x - .2, z + .34), (x + .34, z + .36)), ('L', (x + .34, z - .36)), ('Q', (x - .2, z - .34), (x - .55, z)), 'Z')
         o = f'<path d="{nac}" fill="url(#cowl)"/><path d="{self.path(("M", (x + .6, z - r * 1.02)), ("Q", (x + 1.3, z - r * .62), (x + 2.1, z - r * 1.24)), "Z")}" fill="#062f2d" opacity=".6"/>'
-        for ang in (0, 60, 120, 180, 240, 300):      # 六葉槳側看只露出高度
+        if self.air:
+            o += f'<ellipse cx="{f(self.X(x + .02))}" cy="{f(self.Y(z))}" rx="1.9" ry="{f(e["prop"] / 2 * U)}" fill="#2c3f42" opacity=".32"/>'
+        for ang in () if self.air else (0, 60, 120, 180, 240, 300):      # 六葉槳側看只露出高度
             zz = z + math.cos(math.radians(ang + 14)) * e['prop'] / 2
             o += f'<path d="{self.path(("M", (x - .05, z)), ("Q", (x - .24, (z + zz) / 2), (x - .04, zz)), ("L", (x + .1, zz)), ("Q", (x + .2, (z + zz) / 2), (x + .16, z)), "Z")}" fill="#2c3f42"/>'
         return o + f'<path d="{spin}" fill="{APRICOT}"/>'
@@ -165,6 +167,19 @@ class Side:
         for q in xs:
             o += f'<circle cx="{f(self.X(q))}" cy="{f(self.Y(r))}" r="{f(r * U)}" fill="#1b2a2d"/><circle cx="{f(self.X(q))}" cy="{f(self.Y(r))}" r="{f(r * U * .46)}" fill="#a9b8b5"/>'
         return o
+
+    def far_gear(self):
+        g, lo, zw = self.g, self.g['c'] - self.g['d'] / 2, self.g['wing'][4]
+        return ''.join(f'<g opacity=".55">{self.gear(m[0] - .35, m[1], g.get("wheel", .58), max(zw, lo) if zw <= g["c"] else lo + .2)}</g>' for m in g['main'])
+
+    def near_gear(self):
+        g, lo, zw, wr = self.g, self.g['c'] - self.g['d'] / 2, self.g['wing'][4], self.g.get('wheel', .58)
+        return self.gear(g['nose_gear'], 1, g.get('nose_wheel', wr * .8), lo + g['d'] * .06) + ''.join(
+            self.gear(m[0], m[1], wr, (zw + .1) if zw <= g['c'] else lo + .25) for m in g['main'])
+
+    def gear_svg(self):
+        """只有起落架，和 svg() 同一張畫布，墊在 air 版後面就能往上收。"""
+        return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {f(self.w)} {f(self.h)}">{self.far_gear()}{self.near_gear()}</svg>'
 
     # ───── 窗與門 ─────
     def windows(self):
@@ -217,8 +232,10 @@ class Side:
             o = poly((.29, .115), (.56, .315), (.78, .335), (.96, .275), (.96, .12), (.84, .065), (.40, .065), fill='#16272c', extra='stroke="#16272c" stroke-width="1.6" ')
         return o + poly((.35, .12), (.60, .30), (.71, .297), (.68, .10), extra=s) + poly((.695, .10), (.725, .297), (.86, .262), (.86, .19), (.83, .10), extra=s)
 
-    def svg(self):
+    def svg(self, air=False):
+        """停在地面的完整側視圖。air=True 是起飛後的樣子：沒有影子和起落架，螺旋槳轉成一片。"""
         a, g = self.a, self.g
+        self.air = air
         D, c, L = g['d'], g['c'], g_len(self)
         lo, up = c - D / 2, c + D / 2
         hull, fin = self.hull(), self.fin()
@@ -235,11 +252,11 @@ class Side:
 <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#5d8086"/><stop offset="1" stop-color="#122d37"/></linearGradient>
 <radialGradient id="shade"><stop stop-color="#0a2b2a" stop-opacity=".42"/><stop offset=".6" stop-color="#0a2b2a" stop-opacity=".2"/><stop offset="1" stop-color="#0a2b2a" stop-opacity="0"/></radialGradient>
 <clipPath id="h"><path d="{hull}"/></clipPath><clipPath id="t"><path d="{fin}"/></clipPath></defs>''')
-        o.append(f'<ellipse cx="{f(self.X(self.L * .5))}" cy="{f(self.Y(-.05))}" rx="{f(self.L * .47 * U)}" ry="{f(min(9.4, 5 + D * .9))}" fill="url(#shade)"/>')
+        if not air:
+            o.append(f'<ellipse cx="{f(self.X(self.L * .5))}" cy="{f(self.Y(-.05))}" rx="{f(self.L * .47 * U)}" ry="{f(min(9.4, 5 + D * .9))}" fill="url(#shade)"/>')
         # 遠側起落架與引擎
-        wr = g.get('wheel', .58)
-        for m in g['main']:
-            o.append(f'<g opacity=".55">{self.gear(m[0] - .35, m[1], wr, max(zw, lo) if not high else lo + .2)}</g>')
+        if not air:
+            o.append(self.far_gear())
         # 垂直尾翼
         o.append(f'<path d="{fin}" fill="url(#paint)"/>')
         rl, rt, tl, tt = g['fin']
@@ -275,9 +292,8 @@ class Side:
         # 水平尾翼
         o.append(f'<path d="{self.stab()}" fill="url(#wing)" stroke="#8ea19f" stroke-width=".5"/>')
         # 起落架
-        o.append(self.gear(g['nose_gear'], 1, g.get('nose_wheel', wr * .8), lo + D * .06))
-        for m in g['main']:
-            o.append(self.gear(m[0], m[1], wr, (zw + .1) if not high else lo + .25))
+        if not air:
+            o.append(self.near_gear())
         if g.get('sponson'):       # ATR 機腹兩側的輪艙
             x0, x1 = g['sponson']
             o.append(f'<path d="{self.path(("M", (x0, lo + .5)), ("C", (x0 + .8, lo - .28), (x1 - 1, lo - .3), (x1, lo + .5)), ("C", (x1 - 1, lo + .95), (x0 + .8, lo + .95), (x0, lo + .5)), "Z")}" fill="url(#wing)" stroke="#8ea19f" stroke-width=".5"/>')
@@ -436,15 +452,15 @@ def horizon():
     """遠景：山、塔台、棚廠與航廈。底邊就是地平線。"""
     masts = ''.join(f'<path d="M{x} 260V96" stroke="#3f7c74" stroke-width="3"/><path d="M{x - 16} 96h32" stroke="#3f7c74" stroke-width="6"/>' for x in (270, 640, 900, 1290))
     fins = ''.join(f'<path d="M{x} 226l{-14 * k:.0f} {-46 * k:.0f}h{14 * k:.0f}l{34 * k:.0f} {46 * k:.0f}Z" fill="{c}"/><path d="M{x - 14 * k:.0f} 226h{130 * k:.0f}q14 0 18 9l-150 1Z" fill="#dcebe2"/>' for x, k, c in ((420, 1, '#2f7f74'), (742, .8, '#d98a5d'), (1010, .9, '#2f7f74')))
-    glass = ''.join(f'<path d="M{x} 196v44" stroke="#8cc0b4" stroke-width="2"/>' for x in range(1180, 1590, 16))
+    glass = ''.join(f'<path d="M{x} 196v44" stroke="#8cc0b4" stroke-width="2"/>' for x in range(1184, 1566, 16))
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 260" preserveAspectRatio="xMidYMax slice">
-<path d="M0 260V150Q120 96 260 132T520 118 800 142 1080 104 1330 128 1600 92V260Z" fill="#9cc9bd" opacity=".62"/>
-<path d="M0 260V196Q160 150 340 184T720 172 1040 190 1360 164 1600 178V260Z" fill="#74aca1" opacity=".66"/>
+<path d="M0 260V150Q120 96 260 132T520 118 800 142 1080 104 1330 128 1600 150V260Z" fill="#9cc9bd" opacity=".62"/>
+<path d="M0 260V196Q160 150 340 184T720 172 1040 190 1360 164 1600 196V260Z" fill="#74aca1" opacity=".66"/>
 <path d="M40 260V204Q120 164 200 204V260Z" fill="#4f8d84"/><path d="M58 260V214H182V260Z" fill="#76aca2"/>
 {masts}
 <path d="M544 260 550 92H572L578 260Z" fill="#4f8d84"/><path d="M528 92 536 56H586L594 92Z" fill="#2c6b63"/><path d="M533 84 538 64H584L589 84Z" fill="#cfe9dd"/><path d="M561 56V20" stroke="#2c6b63" stroke-width="4"/>
 {fins}
-<path d="M1150 260V196Q1370 128 1600 176V260Z" fill="#4f8d84"/><path d="M1172 240V200Q1380 146 1600 186V240Z" fill="#2c6b63"/>{glass}
+<path d="M1150 260V200Q1370 124 1590 200V260Z" fill="#4f8d84"/><path d="M1168 240V205Q1370 144 1572 205V240Z" fill="#2c6b63"/>{glass}
 <path d="M0 240H1600V260H0Z" fill="#8fb9ab"/></svg>'''
 
 
@@ -465,7 +481,19 @@ def ground_crew():
     def cart(x, order):
         o = ''.join(f'<rect x="{x + 1.5 + q[1]}" y="{(19 if i < 3 else 11.5) - q[3]}" width="{q[2]}" height="{q[3]}" rx="1.2" fill="{q[0]}"/>' for i, q in ((i, bags[j]) for i, j in enumerate(order)))
         return f'{o}<path d="M{x} 19h30v2.6H{x}Z" fill="#45635f"/><path d="M{x} 3v18M{x + 30} 3v18M{x - 1} 3h32" stroke="#45635f" stroke-width="1.2" fill="none"/>{wheel(x + 6, 2.8)}{wheel(x + 24, 2.8)}<path d="M{x + 30} 21h7" stroke="#1b2a2d" stroke-width="1"/>'
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 28"><ellipse cx="64" cy="26.4" rx="62" ry="1.6" fill="#0a2b2a" opacity=".22"/>
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 28"><ellipse cx="55" cy="26.4" rx="53" ry="1.6" fill="#0a2b2a" opacity=".22"/>
 {cart(2, (0, 1, 2, 3, 4))}{cart(39, (1, 2, 0, 4, 3))}
-<path d="M77 14h9l3-3h9l7 7v6H77Z" fill="#fe925b"/><path d="M77 20h28v4H77Z" fill="#c9683a"/><path d="M85 14V3h9l2 11" fill="none" stroke="#45635f" stroke-width="1.2"/><circle cx="88.4" cy="6.4" r="1.8" fill="#8a5a3c"/><path d="M86 14q0-6 2.4-6t3 6Z" fill="#05655a"/>{wheel(82)}{wheel(99, 3.2)}
-<g transform="translate(134 0)"><circle cx="4" cy="11" r="1.7" fill="#8a5a3c"/><path d="M1.6 10.6a2.5 2.5 0 0 1 4.8 0Z" fill="#fdf3dc"/><path d="M1.8 13h4.4l.5 6.6H1.3Z" fill="#fe925b"/><path d="M1.7 19h4.6l.2 8H4.6L4 21l-.6 6H1.5Z" fill="#133f3c"/><path d="M2 13.6-1.6 9M6 13.6 9.6 9" stroke="#fe925b" stroke-width="1.3" stroke-linecap="round"/><path d="M-1.6 9-2.6 5.4M9.6 9l1-3.6" stroke="#fdf3dc" stroke-width="1" stroke-linecap="round"/></g></svg>'''
+<path d="M77 14h9l3-3h9l7 7v6H77Z" fill="#fe925b"/><path d="M77 20h28v4H77Z" fill="#c9683a"/><path d="M85 14V3h9l2 11" fill="none" stroke="#45635f" stroke-width="1.2"/><circle cx="88.4" cy="6.4" r="1.8" fill="#8a5a3c"/><path d="M86 14q0-6 2.4-6t3 6Z" fill="#05655a"/>{wheel(82)}{wheel(99, 3.2)}</svg>'''
+
+
+def marshaller():
+    """揮著指揮棒的引導員，畫面高 2.8 公尺。動畫寫在 SVG 裡，尊重減少動態的設定。"""
+    arm = lambda cls, x, dx: (f'<g class="{cls}"><path d="M{x} 13.4 {x + dx * 3.6:.1f} 9.2" stroke="#fe925b" stroke-width="1.5" stroke-linecap="round"/>'
+                              f'<path d="M{x + dx * 3.6:.1f} 9.2 {x + dx * 4.4:.1f} 4.6" stroke="#fff3d6" stroke-width="1.2" stroke-linecap="round"/></g>')
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 28"><style>
+.a,.b{{animation:w 1.5s ease-in-out infinite alternate}}.a{{transform-origin:8px 13.4px}}.b{{transform-origin:12px 13.4px;animation-name:v}}
+@keyframes w{{from{{transform:rotate(-38deg)}}to{{transform:rotate(24deg)}}}}@keyframes v{{from{{transform:rotate(38deg)}}to{{transform:rotate(-24deg)}}}}
+@media (prefers-reduced-motion:reduce){{.a,.b{{animation:none}}}}</style>
+<ellipse cx="10" cy="27" rx="6" ry=".9" fill="#0a2b2a" opacity=".22"/>{arm("a", 8, -1)}{arm("b", 12, 1)}
+<circle cx="10" cy="10.6" r="1.9" fill="#8a5a3c"/><path d="M7.4 10.2a2.7 2.7 0 0 1 5.2 0Z" fill="#fdf3dc"/><path d="M7.6 12.8h4.8l.5 6.8H7.1Z" fill="#fe925b"/><path d="M7.4 15.6h5.2" stroke="#fdf3dc" stroke-width=".8"/>
+<path d="M7.4 19.2h5.2l.2 7.8h-2L10 21.2 9.2 27h-2Z" fill="#133f3c"/></svg>'''

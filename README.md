@@ -31,9 +31,11 @@
 
 ## 機隊圖鑑
 
-[/fleet/](https://airplane.sectools.tw/fleet/) 介紹 14 種飛機，每架一頁，有辨認重點、尺寸藍圖、從桃園出發的航程與台灣營運現況。A320neo、777-300ER 和 G650 的頁面可直接帶著機型進入遊戲（`/?plane=narrow`、`wide`、`biz`）。
+[/fleet/](https://airplane.sectools.tw/fleet/) 介紹 14 種飛機，每架一頁，有辨認重點、真機照片、尺寸藍圖、從桃園出發的航程與台灣營運現況。英文版在 [/en/fleet/](https://airplane.sectools.tw/en/fleet/)，兩種語言由同一套版型產生。A320neo、777-300ER 和 G650 的頁面可直接帶著機型進入遊戲（`/?plane=narrow`、`wide`、`biz`）。
 
-規格與文案在 `scripts/fleet_data.py`，插圖由 `scripts/fleet_geo.py` 的實際尺寸繪製。執行 `python3 -I scripts/build_pages.py` 會一併產生；改了插圖後再跑 `python3 -I scripts/og_fleet.py` 更新社群分享圖。
+規格與中文文案在 `scripts/fleet_data.py`，英文文案在 `scripts/fleet_en.py`，插圖由 `scripts/fleet_geo.py` 的實際尺寸繪製。執行 `python3 -I scripts/build_pages.py` 會一併產生；改了插圖後再跑 `python3 -I scripts/og_fleet.py` 更新中英文的社群分享圖。
+
+真機照片取自 Wikimedia Commons，只收允許商用的授權（CC0、CC BY、CC BY-SA）。作者、出處與授權記在 `scripts/fleet_photos.py`，並標示在每張照片下方。照片維持各自的授權。
 
 ## 專業模式特色
 

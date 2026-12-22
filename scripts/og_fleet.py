@@ -1,7 +1,8 @@
-"""把機隊圖鑑的主視覺拍成 1200x630 分享圖（assets/fleet/og/*.jpg）。改了圖鑑的插圖或文案後再跑一次。
+"""把機隊圖鑑的主視覺拍成 1200x630 分享圖（中文 assets/fleet/og/*.jpg，英文 assets/fleet/og/en/*.jpg）。改了圖鑑的插圖或文案後再跑一次。
 
-用法：python3 -I scripts/og_fleet.py [機型代號 ...]    需要 macOS 與 Google Chrome。
+用法：python3 -I scripts/og_fleet.py [機型代號 en/機型代號 ...]    需要 macOS 與 Google Chrome。
 """
+import concurrent.futures
 import functools
 import http.server
 import os
@@ -25,8 +26,8 @@ class Studio(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         if not self.path.startswith('/_og/'):
             return super().do_GET()
-        slug = self.path[5:]
-        with open(os.path.join(ROOT, 'fleet', '' if slug == 'fleet' else slug, 'index.html'), 'rb') as f:
+        lang, slug = os.path.split(self.path[5:])
+        with open(os.path.join(ROOT, lang, 'fleet', '' if slug == 'fleet' else slug, 'index.html'), 'rb') as f:
             page = f.read().replace(b'</head>', CSS, 1)
         self.send_response(200)
         self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -37,16 +38,26 @@ class Studio(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-os.makedirs(OUT, exist_ok=True)
+os.makedirs(os.path.join(OUT, 'en'), exist_ok=True)
+http.server.ThreadingHTTPServer.request_queue_size = 256  # 預設 5，平行拍照時圖片會被拒絕連線
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Studio, directory=ROOT))
 threading.Thread(target=server.serve_forever, daemon=True).start()
-slugs = sys.argv[1:] or ['fleet'] + sorted(d for d in os.listdir(os.path.join(ROOT, 'fleet')) if os.path.isdir(os.path.join(ROOT, 'fleet', d)))
+planes = sorted(d for d in os.listdir(os.path.join(ROOT, 'fleet')) if os.path.isdir(os.path.join(ROOT, 'fleet', d)))
+slugs = sys.argv[1:] or [lang + slug for lang in ('', 'en/') for slug in ['fleet'] + planes]
+
+
+def shoot(slug, tmp):
+    name = slug.replace('/', '-')
+    png, jpg = os.path.join(tmp, name + '.png'), os.path.join(OUT, slug + '.jpg')
+    subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', f'--user-data-dir={tmp}/{name}',
+                    '--window-size=1200,630', '--virtual-time-budget=4000', f'--screenshot={png}',
+                    f'http://127.0.0.1:{server.server_port}/_og/{slug}'], capture_output=True, timeout=90)
+    subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '84', png, '--out', jpg], capture_output=True, check=True)
+    return f'{slug} {os.path.getsize(jpg) // 1024} KB'
+
+
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) if sys.version_info >= (3, 10) else tempfile.TemporaryDirectory() as tmp:
-    for slug in slugs:
-        png, jpg = os.path.join(tmp, slug + '.png'), os.path.join(OUT, slug + '.jpg')
-        subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', f'--user-data-dir={tmp}/{slug}',
-                        '--window-size=1200,630', '--virtual-time-budget=4000', f'--screenshot={png}',
-                        f'http://127.0.0.1:{server.server_port}/_og/{slug}'], capture_output=True, timeout=60)
-        subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '84', png, '--out', jpg], capture_output=True, check=True)
-        print(slug, os.path.getsize(jpg) // 1024, 'KB', flush=True)
+    with concurrent.futures.ThreadPoolExecutor(5) as pool:
+        for line in pool.map(lambda slug: shoot(slug, tmp), slugs):
+            print(line, flush=True)
 server.shutdown()

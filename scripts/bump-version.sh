@@ -18,3 +18,4 @@ for path in [Path('index.html'), *Path('js').glob('*.js')]:
         path.write_text(output, encoding='utf-8')
 print('version', version)
 PY
+python3 -I scripts/build_pages.py

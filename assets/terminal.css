@@ -1,0 +1,448 @@
+/* SecTools Airlines · Departures */
+:root {
+  --ink:#083f3c; --jade:#05655a; --apricot:#fe925b;
+  --paper:#fffdf5; --rule:#164e451f; --gutter:clamp(24px,6vw,128px);
+  --display: "Iowan Old Style", "Songti TC", "Noto Serif TC", "PMingLiU", Georgia, serif;
+}
+:where(.home,.manual) :is(a,button) { color:inherit; text-decoration:none; }
+:where(.home,.manual) button { border:0; background:none; padding:0; font:inherit; cursor:pointer; }
+:where(.home,.manual) :focus-visible { outline:3px solid #ee884d; outline-offset:3px; }
+.home { position:fixed; inset:0; overflow:auto; background:#073637; }
+.gate,.cover { position:relative; isolation:isolate; color:var(--ink); }
+.gate {
+  min-height:max(100dvh,680px); display:grid; grid-template-rows:auto 1fr auto;
+  padding:env(safe-area-inset-top) max(var(--gutter),env(safe-area-inset-right)) env(safe-area-inset-bottom) max(var(--gutter),env(safe-area-inset-left));
+}
+.masthead,.headLinks,.wordmark,.masthead a,.masthead .navToggle,.eyebrow,.ground,.ground>* { display:flex; align-items:center; }
+.masthead {
+  position:relative; z-index:3; gap:clamp(20px,2.5vw,44px);
+  min-height:clamp(74px,10vh,98px); border-bottom:1px solid #0b514329; font-size:15px; font-weight:600;
+}
+.masthead .wordmark { gap:10px; margin-right:auto; text-align:left; line-height:1; white-space:nowrap; }
+.wordmark span { display:block; color:inherit; font-size:23px; font-weight:800; letter-spacing:.14em; }
+.wordmark small { display:block; font:700 9px/1.1 Arial,sans-serif; margin-top:6px; letter-spacing:.114em; }
+:lang(en) .wordmark span { letter-spacing:-.04em; font:italic 800 24px/.93 Arial,sans-serif; }
+:lang(en) .wordmark small { letter-spacing:.53em; margin-top:5px; }
+.headLinks { gap:clamp(20px,2.4vw,48px); }
+.headLinks>* { position:relative; padding-block:12px; }
+.headLinks>*::after { content:''; position:absolute; inset:auto 0 4px; height:2px; background:currentColor; transform:scaleX(0); transition:transform .2s; }
+.headLinks>:is(:hover,[aria-current])::after { transform:scaleX(1); }
+.masthead .navToggle { display:none; }
+.masthead a,.masthead button { gap:7px; }
+.masthead .locale { padding-left:clamp(20px,2.5vw,44px); border-left:1px solid #0b514340; }
+.masthead .donate,#previewBtn { padding:10px 18px; border:1px solid #134f4859; border-radius:50px; transition:background .2s; }
+.donate:hover,#previewBtn:hover { background:#ffffff80; }
+.concourse {
+  display:grid; grid-template-columns:1fr clamp(394px,32vw,474px);
+  grid-template-rows:1fr auto; column-gap:3vw;
+  width:100%; padding-block:clamp(26px,5vh,70px);
+}
+.poster { padding-top:clamp(0px,2.7vh,36px); align-self:start; }
+.eyebrow { gap:13px; color:#206158; font:700 12px/1.3 Arial,sans-serif; letter-spacing:.24em; }
+.eyebrow i { width:40px; height:2px; background:#dc6a38; }
+.poster h1,.hero h1 {
+  font:800 clamp(68px,min(7.5vw,10.7vh),128px)/1.12 var(--display);
+  letter-spacing:.045em; margin:12px 0; color:#073f3d;
+}
+:lang(en) .poster h1 { font-family:Georgia,"Times New Roman",serif; font-weight:normal; letter-spacing:-.053em; }
+.poster p,.hero p { font-size:clamp(16px,1.25vw,22px); font-weight:500; line-height:1.55; margin:0; letter-spacing:.035em; }
+#previewBtn { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; font-weight:600; margin-top:20px; font-size:13px; }
+
+/* 海報的地景與飛機分開，縮放視窗時保留機身比例。 */
+.panorama {
+  position:absolute; z-index:-1; pointer-events:none; inset:0; overflow:hidden;
+  background:linear-gradient(170deg,#8ccec7 -16%,#c9e2d5 24%,#fff1cf 48%,#ffca9a 66%,#e99060 85%);
+}
+.panorama i { display:block; position:absolute; }
+.sunrise { width:min(16vw,26vh); aspect-ratio:1; top:51%; left:46%; transform:translate(-50%,-50%);
+  border-radius:50%; background:linear-gradient(#ff874f,#ffbd73); box-shadow:0 0 80px #ffd18c9e; }
+.cloudBank { inset:0 -10% 19%; background:url(sky/clouds.svg) center/100% 100%; animation:clouds 64s ease-in-out infinite alternate; }
+.mount,.coast,.landmark { inset:48% 0 0; background:center/100% 100% no-repeat; }
+.mount { background-image:url(sky/NRT.svg); }
+.coast { background-image:url(sky/coast.svg); }
+.landmark { background-image:url(sky/pagoda.svg); background-size:10% auto; background-position:7% 26%; }
+.airliner {
+  width:min(46%,78vh); aspect-ratio:800/294; top:46%; left:33%;
+  background:url(sky/jet.svg) center/contain no-repeat;
+  transform:translate(-50%,-50%) rotate(-9deg); animation:cruise 9s ease-in-out infinite alternate;
+  filter:drop-shadow(0 10px 12px #3049411f);
+}
+.grain { inset:0; opacity:.075; mix-blend-mode:multiply;
+  background:url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' d='M0 0h150v150H0z'/%3E%3C/svg%3E"); }
+[data-city=KIX] .panorama { background:linear-gradient(165deg,#b7ccd2,#ffe6c7 42%,#ffa679 70%); }
+[data-city=KIX] .mount,[data-city=OKA] :is(.coast,.mount) { display:none; }
+[data-city=KIX] .landmark { background:url(sky/KIX.svg) center/100% 100%; }
+[data-city=OKA] .panorama { background:linear-gradient(160deg,#6ac9c9 -17%,#c7ede4 34%,#fff1c5 75%); }
+[data-city=OKA] .landmark { background:url(sky/OKA.svg) center/100% 100%; }
+@keyframes clouds { from{transform:translateX(-6%)} to{transform:translateX(6%)} }
+@keyframes cruise { to{transform:translate(-49%,-54%) rotate(-7deg)} }
+
+/* 登機證 */
+.ticket {
+  --pad:clamp(23px,2vw,34px);
+  align-self:center; grid-area:1 / 2 / 3 / 3; border-radius:20px; overflow:hidden;
+  filter:drop-shadow(0 15px 30px #073d3b29) drop-shadow(0 2px 3px #073d3b17);
+}
+.stub {
+  color:var(--paper); padding:22px var(--pad) 24px;
+  background:repeating-radial-gradient(ellipse at 119% -85%,transparent 0 10px,#f5f6c80c 11px,transparent 12px),linear-gradient(125deg,#116d60,#034c47);
+}
+.stubHead,.stubHead span,.airports,.bookingTitle,.bookingTitle>span,.optionRow,#startBtn,.flightPath i {
+  display:flex; align-items:center; justify-content:space-between;
+}
+.stubHead { font:700 12px/1.1 Arial,sans-serif; letter-spacing:.17em; }
+.stubHead span { gap:9px; }
+.stubHead .jet { color:#ffb678; }
+.stubHead b { font:600 14px/1.1 ui-monospace,monospace; letter-spacing:.09em; }
+.airports { margin-top:21px; gap:16px; }
+.airports div:last-child { text-align:right; }
+.airports strong { font:600 clamp(42px,3.4vw,54px)/1 Arial,sans-serif; letter-spacing:.01em; }
+.airports small { display:block; font-size:14px; margin-top:5px; letter-spacing:.04em; }
+.flightPath { flex:1; text-align:center; font:500 13px/1.2 Arial,sans-serif; color:#e0eee1; }
+.flightPath i { gap:7px; margin-top:3px; color:#ffbc80; }
+.flightPath i::before,.flightPath i::after { content:''; flex:1; border-top:1px dashed #eaf9eb8f; }
+.flightPath .jet { width:24px; height:24px; }
+.booking {
+  background:#fffdf6f7; padding:22px var(--pad) 24px; color:#173f3b;
+  -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px);
+}
+.bookingTitle { font-size:15px; }
+.bookingTitle>span { font-size:13px; color:#556e68; gap:5px; }
+.bookingTitle svg { width:15px; height:15px; }
+.destCards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:12px 0 16px; }
+.destCard {
+  display:grid; justify-items:center; align-content:center; gap:5px; border:1px solid #d8e1d9;
+  color:#45615e; border-radius:11px; font-size:15px; padding:10px 0;
+  transition:background .2s,border-color .2s;
+}
+.dIcon { height:clamp(35px,4.6vh,46px); width:90%; }
+.destCard:hover,.destCard.on { color:#006556; border-color:var(--jade); }
+.destCard.on { background:#e4f3e9; box-shadow:inset 0 0 0 1px var(--jade); }
+.optionRow {
+  width:100%; min-height:clamp(46px,5.8vh,58px); border-top:1px solid var(--rule);
+  gap:11px; font-size:15px; transition:color .2s;
+}
+.optionRow .glyph { width:20px; height:20px; stroke-width:1.65; color:var(--jade); }
+.optionRow strong { margin-left:auto; text-align:right; font-size:14px; font-weight:600; }
+.optionRow .arrow { color:#607c75; width:14px; }
+.optionRow:hover { color:#007e68; }
+.optionRow:hover .arrow { transform:translateX(2px); }
+#startBtn {
+  display:flex; width:100%; min-height:56px; margin-top:12px; border-radius:11px;
+  color:white; background:#006556; font-size:18px; font-weight:700; letter-spacing:.08em;
+  padding:0 22px; transition:background .2s;
+}
+#startBtn:hover { background:#004c42; }
+#startBtn .glyph { width:24px; height:24px; transition:transform .25s; }
+#startBtn:hover .glyph { transform:translateX(4px); }
+.localeNote { display:block; margin-top:12px; text-align:center; font-size:12px; color:#526862; }
+:lang(en) .airports small { font-size:12px; letter-spacing:0; }
+:lang(en) #startBtn { letter-spacing:.01em; }
+
+/* 旅客功能 */
+.lounge,.ground { color:#fffdf3; text-shadow:0 1px 4px #103c39aa; }
+.lounge { display:flex; align-items:center; align-self:end; grid-area:2 / 1; }
+.lounge button { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:5px 14px; text-align:left; padding:3px clamp(16px,2.25vw,40px); text-shadow:inherit; }
+.lounge button:first-child { padding-left:0; }
+.lounge button:last-child { padding-right:0; }
+.lounge button+button { border-left:1px solid #ffffff50; }
+.lounge .glyph { grid-row:1/3; width:32px; height:32px; stroke-width:1.45; }
+.lounge b { font-size:16px; font-weight:600; }
+.lounge small { color:#d1e4d9; font-size:13px; }
+.lounge button:hover,.ground :is(a,button):hover { color:#ffca8f; }
+.ground { border-top:1px solid #ffffff38; min-height:55px; gap:24px; font-size:13px; color:#d5e6df; }
+.ground>* { gap:7px; }
+.ground>span { margin-right:auto; }
+.ground svg { width:14px; height:14px; }
+.ground span svg { color:#ffcf8c; }
+.home.apron { background:transparent; }
+#menu.apron .panorama { background:linear-gradient(#f1f6ebbd,transparent 44%,transparent 60%,#092f33e0); }
+.apron .panorama i { display:none; }
+.apron .poster { text-shadow:0 0 18px #fff; }
+.apron #previewBtn { background:#fff9e6dc; }
+
+/* 大廳選單 */
+body:not(.playing) dialog { background:#0c3937ef; border-radius:20px; border-color:#daf4da40; padding:26px; }
+body:not(.playing) dialog::backdrop { background:#0c322e70; }
+body:not(.playing) dialog h2 { font-size:24px; font-weight:600; }
+body:not(.playing) dialog .options button { border-radius:11px; padding:15px; }
+body:not(.playing) dialog .btn { border-radius:10px; }
+body:not(.playing) dialog :is(a:not(.btn),h3) { color:#b2ede0; }
+#fleet .profile { width:106px; height:36px; float:right; }
+#preferences .seg button { min-height:40px; }
+@media (min-width:901px) and (max-height:851px) {
+  .concourse { padding-block:24px; }
+  .poster { padding-top:1vh; }
+  .poster h1 { font-size:clamp(65px,9.8vh,82px); margin:8px 0; }
+  .masthead { min-height:68px; }
+  .ground { min-height:46px; }
+  .stub { padding-block:14px 18px; }
+  .airports { margin-top:12px; }
+  .airports strong { font-size:40px; }
+  .booking { padding-block:17px; }
+  .optionRow { min-height:43px; }
+  .destCards { margin:9px 0 12px; }
+  .destCard { padding:7px 0; }
+  #startBtn { min-height:50px; margin-top:8px; }
+  #previewBtn { margin-top:12px; }
+  .airliner { top:48%; }
+}
+@media (max-width:1120px) {
+  :root { --gutter:4vw; }
+  .lounge button { padding-inline:1.6vw; gap:4px 9px; }
+  .lounge .glyph { width:26px; height:26px; }
+  .lounge b { font-size:15px; }
+  .airliner { left:29%; width:45%; }
+  .poster p { max-width:400px; }
+}
+@media (max-width:900px) {
+  .gate { display:block; min-height:100dvh; }
+  .masthead { min-height:68px; gap:18px; }
+  .masthead .navToggle { display:flex; align-items:center; justify-content:center; min-width:38px; height:44px; }
+  .navToggle .glyph { width:26px; height:26px; }
+  .masthead .locale { padding:10px 0; border:none; }
+  .masthead .donate { border:none; padding:10px 0; }
+  .headLinks {
+    display:none; position:absolute; right:0; top:90%; background:var(--paper); flex-direction:column; align-items:stretch;
+    min-width:190px; padding:10px 20px; gap:0; border-radius:14px; box-shadow:0 10px 36px #0a322f3d;
+  }
+  .headLinks.expanded { display:flex; }
+  .headLinks>* { min-height:44px; text-align:left; }
+  .concourse { --scene:clamp(430px,53dvh,520px); display:block; padding:0; max-width:560px; margin:auto; }
+  .home .panorama { height:calc(clamp(430px,53dvh,520px) + env(safe-area-inset-top)); }
+  .poster { height:calc(var(--scene) - 103px); padding-top:18px; position:relative; }
+  .poster h1 { font-size:52px; margin:8px 0; }
+  .poster .eyebrow { font-size:10px; }
+  .poster p { font-size:14px; max-width:none; }
+  #previewBtn { position:absolute; top:47px; right:0; margin:0; }
+  .home .airliner { width:54%; left:50%; top:53%; }
+  .home .sunrise { width:18%; left:66%; top:53%; }
+  .home .landmark,.home .mount,.home .coast { top:55%; width:138%; }
+  .home .landmark { background-position:7% 16%; }
+  .ticket { --pad:22px; border-radius:16px; }
+  .stub { padding:13px var(--pad) 16px; }
+  .stubHead { font-size:11px; }
+  .airports { margin-top:8px; }
+  .airports strong { font-size:36px; }
+  .airports small { margin-top:2px; font-size:12px; }
+  .booking { padding:16px var(--pad) 18px; }
+  .destCards { margin:9px 0; }
+  .destCard { padding:6px 0; font-size:14px; }
+  .optionRow { min-height:45px; font-size:14px; }
+  #startBtn { min-height:50px; }
+  .lounge { justify-content:space-around; margin:28px auto; }
+  .lounge button { text-align:center; width:33.33%; padding:3px!important; grid-template-columns:1fr; justify-items:center; }
+  .lounge .glyph { grid-row:auto; margin-bottom:4px; }
+  .ground { max-width:560px; margin:auto; gap:13px; font-size:12px; }
+  #menu.apron .panorama { height:100%; background:linear-gradient(#fffce5cb,transparent 29%,transparent 35%,#073637 65%); }
+
+}
+@media (max-width:599px) {
+  .concourse { --scene:clamp(294px,40dvh,374px); }
+  .home .panorama { height:calc(clamp(294px,40dvh,374px) + env(safe-area-inset-top)); }
+  .masthead { gap:14px; min-height:59px; font-size:13px; }
+  .masthead .wordmark { gap:5px; }
+  .wordmark img { width:35px; height:34px; }
+  .wordmark span { font-size:17px; }
+  .wordmark small { font-size:7px; margin-top:4px; letter-spacing:.085em; }
+  :lang(en) .wordmark span { font-size:19px; }
+  .masthead .donate svg,.masthead .locale svg,.poster .eyebrow { display:none; }
+  .poster { height:calc(var(--scene) - 75px); padding-top:14px; }
+  .poster h1 { margin:0 0 5px; font-size:clamp(34px,10vw,50px); }
+  .poster p { font-size:13px; letter-spacing:0; }
+  :lang(en) .poster p { max-width:76%; }
+  #previewBtn { top:17px; font-size:12px; padding:7px 10px; }
+  .home .airliner { width:71%; left:52%; top:56%; }
+  .home .sunrise { top:57%; left:69%; width:23%; }
+  .home .landmark,.home .mount,.home .coast { top:58%; width:152%; }
+  .ticket { --pad:17px; }
+  .stub { padding-block:11px 13px; }
+  .airports { gap:8px; margin-top:6px; }
+  .airports strong { font-size:32px; }
+  .booking { padding-block:13px 16px; }
+  .destCards { gap:7px; }
+  .dIcon { height:30px; }
+  .destCard { gap:1px; }
+  .optionRow { gap:8px; }
+  .optionRow strong,.bookingTitle>span { font-size:13px; }
+  #startBtn { margin-top:7px; }
+  .lounge b { font-size:14px; }
+  .lounge small { font-size:12px; }
+  .ground { flex-wrap:wrap; gap:8px; padding:10px 0; font-size:11px; }
+  .ground>* { min-height:32px; gap:4px; }
+  .localeNote { font-size:11px; }
+  body:not(.playing) dialog { padding:21px 16px; }
+  #fleet .profile { width:84px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .panorama i { animation:none; }
+  .home *,.masthead * { transition:none; }
+}
+@media (prefers-reduced-transparency:reduce) { .booking { background:var(--paper); } body:not(.playing) dialog { background:#0c3937; } }
+/* 登機證的撕線、標示與插畫細節 */
+.stub,.booking { --edge:bottom; --cut:radial-gradient(circle at left var(--edge),transparent 8px,black 9px) left/51% 100% no-repeat,radial-gradient(circle at right var(--edge),transparent 8px,black 9px) right/51% 100% no-repeat;
+  -webkit-mask:var(--cut); mask:var(--cut); }
+.booking { --edge:top; }
+.stub { padding-bottom:15px; }
+.fiction { margin:15px 0 0; padding-top:11px; border-top:1px dashed #fff5; color:#fdf5d8; font-size:13px; line-height:1.2; font-weight:500; letter-spacing:.045em; }
+:lang(en) .fiction { letter-spacing:.02em; }
+.panorama::after { content:""; position:absolute; inset:75% 0 0; background:linear-gradient(transparent,#073637cc 42%,#073637); }
+.home .coast::after,.home[data-city=OKA] .landmark::after {
+  content:""; position:absolute; left:25%; top:54%; width:16%; height:10%;
+  background:repeating-linear-gradient(174deg,transparent 0 5px,#fffacf 6px,transparent 8px);
+  mask-image:radial-gradient(ellipse,black,transparent 67%); animation:glimmer 4.5s ease-in-out infinite alternate;
+}
+@keyframes glimmer { 0% { transform:scaleX(.72); opacity:.2; } 100% { transform:scaleX(1.14) translateY(5px); opacity:1; } }
+@media (min-width:901px) {
+  .poster { padding-top:clamp(0px,1.4vh,28px); display:grid; grid-template-columns:max-content auto; align-items:center; column-gap:22px; }
+  .poster .eyebrow { grid-area:1 / 1; }
+  .poster #previewBtn { grid-area:1 / 2; margin:0; justify-self:start; padding:6px 12px; }
+  .poster h1,.poster p { grid-column:1/-1; }
+  .poster h1 { font-size:clamp(62px,min(7vw,10vh),108px); margin-block:6px 9px; }
+  .poster p { font-size:clamp(15px,1.15vw,20px); }
+  .home .airliner { width:min(42vw,69vh); left:34%; top:45.5%; }
+  .home .mount { top:52%; }
+  .home[data-city=NRT] .landmark { background-size:auto 22vh; background-position:6% 30%; }
+  .home .sunrise { top:52%; }
+  [data-city=KIX] .landmark { top:51%; }
+  .home .concourse { padding-block:clamp(16px,calc((100vh - 815px) / 2),64px); }
+  .home .lounge { margin-bottom:6px; }
+  :lang(en) .poster p { max-width:100%; letter-spacing:0; }
+}
+@media (min-width:901px) and (max-width:1120px) {
+  .home .airliner { left:28%; width:41%; top:48%; }
+  .home .sunrise { left:40%; }
+  .home .mount { left:-7%; }
+  .home[data-city=NRT] .landmark { background-size:10% auto; background-position:4% 30%; }
+}
+@media (min-width:901px) and (max-height:851px) {
+  .poster { padding-top:0; }
+  .home .airliner { top:46%; }
+  .home .concourse { padding-block:19px; }
+  .poster h1 { font-size:clamp(57px,9vh,76px); }
+  .fiction { margin-top:11px; padding-top:9px; }
+  .stub { padding-bottom:12px; }
+}
+@media (max-width:900px) {
+  .panorama::after { top:83%; }
+  .fiction { margin-top:9px; padding-top:8px; font-size:12px; }
+  .stub { padding-bottom:10px; }
+  .home .mount { top:61%; }
+  .home .coast::after,.home[data-city=OKA] .landmark::after { left:28%; }
+  .home .airliner { width:min(52vw,312px); top:54%; }
+}
+@media (max-width:599px) {
+  .home .airliner { width:min(65vw,275px); top:55%; left:55%; }
+  :lang(en) .poster p { max-width:100%; font-size:12px; }
+  .home .landmark { background-size:10% auto; }
+  .home:is([data-city=KIX],[data-city=OKA]) .landmark { background-size:100% 100%; }
+  .home .mount { top:63%; }
+  .home .coast { top:60%; }
+}
+@media (max-width:599px) and (max-height:780px) {
+  .concourse { --scene:clamp(258px,38dvh,296px); }
+  .home .panorama { height:calc(clamp(258px,38dvh,296px) + env(safe-area-inset-top)); }
+  .poster { padding-top:8px; }
+  .poster h1 { font-size:32px; margin-bottom:2px; }
+  #previewBtn { top:9px; }
+  .poster p { font-size:12px; }
+  .home .airliner { width:min(59vw,219px); top:56%; }
+  .optionRow { min-height:42px; }
+  .destCard { padding-block:4px; }
+  .booking { padding:10px 15px 12px; }
+  #startBtn { min-height:45px; }
+  .airports strong { font-size:29px; }
+  .masthead { min-height:52px; }
+  .poster { height:calc(var(--scene) - 68px); }
+}
+@media(prefers-reduced-motion:reduce) { .panorama i::after { animation:none!important; } }
+@media (max-width:599px) and (max-height:708px) {
+  .airports { margin-top:0; }
+  .airports small { font-size:11px; }
+  .airports strong { font-size:26px; }
+  .stub { padding-block:8px; }
+  .stubHead { font-size:10px; }
+  .fiction { margin-top:6px; padding-top:6px; }
+  .destCards { margin-block:6px; }
+  .destCard { display:flex; justify-content:center; align-items:center; min-height:44px; font-size:13px; gap:5px; }
+  .dIcon { width:40%; height:24px; }
+  .optionRow { min-height:40px; }
+  #startBtn { margin-top:4px; }
+}
+@media (max-width:360px) {
+  .masthead { gap:10px; }
+  .ticket { --pad:14px; }
+  .optionRow { font-size:13px; gap:6px; }
+  .optionRow strong { font-size:12px; }
+  .lounge b { font-size:13px; }
+  .lounge small { font-size:11px; }
+  .poster p { font-size:12px; }
+}
+@media (max-width:599px) and (max-height:649px) {
+  .poster p { display:none; }
+  .concourse { --scene:222px; }
+  .home .panorama { height:calc(222px + env(safe-area-inset-top)); }
+  .home .airliner { width:180px; top:57%; }
+}
+
+/* 橫向手機將選項排成兩欄，保留左側機景。 */
+@media (min-width:600px) and (max-height:575px) {
+  .home { --gutter:3vw; }
+  .home .gate { display:grid; grid-template-rows:auto 1fr auto; min-height:100dvh; }
+  .home .masthead { min-height:48px; font-size:13px; gap:14px; }
+  .home .wordmark { gap:6px; }
+  .home .wordmark img { width:33px; height:30px; }
+  .home .wordmark span { font-size:16px; }
+  .home .wordmark small { font-size:6px; margin-top:4px; }
+  .home .concourse { display:grid; grid-template-columns:1fr clamp(310px,45vw,450px); max-width:none; gap:0 2vw; padding-block:10px; }
+  .home .poster { display:block; height:auto; padding-top:0; position:relative; }
+  .home .poster h1 { font-size:clamp(30px,4.75vw,52px); margin:0; }
+  .home .poster p,.home .poster .eyebrow,.home .stubHead,.home .optionRow .glyph { display:none; }
+  .home .poster #previewBtn { position:absolute; top:4px; right:0; margin:0; font-size:11px; padding:6px 8px; }
+  .home .panorama { height:100%; }
+  .home .airliner { width:37%; left:24%; top:44%; }
+  .home .sunrise { width:13%; left:34%; top:49%; }
+  .home :is(.coast,.mount,.landmark) { top:48%; width:100%; }
+  .home .mount { top:55%; left:-6%; }
+  .home .landmark { background-position:2% 29%; background-size:auto 49%; }
+  .home:is([data-city=KIX],[data-city=OKA]) .landmark { background-size:100% 100%; }
+  .home .panorama::after { top:69%; }
+  #menu.apron .panorama { background:linear-gradient(#fffce5cb,transparent 40%,transparent 62%,#073637cc); }
+  .home .lounge { width:100%; margin:0; }
+  .home .lounge button { display:flex; flex-direction:column; padding:0; gap:4px; }
+  .home .lounge b { font-size:12px; }
+  .home .lounge small { display:none; }
+  .home .lounge .glyph { width:22px; height:22px; margin-bottom:0; }
+  .home .ticket { --pad:15px; border-radius:14px; }
+  .home .stub { padding-block:9px; }
+  .home .airports { margin:0; gap:9px; }
+  .home .airports strong { font-size:25px; }
+  .home .airports small,.home .fiction { font-size:11px; margin-top:2px; }
+  .home .fiction { border:0; padding-top:4px; }
+  .home .flightPath { font-size:11px; }
+  .home .flightPath .jet { height:18px; }
+  .home .booking { padding-block:9px; display:grid; grid-template-columns:1fr 1fr; column-gap:12px; }
+  .home .booking>:not(.optionRow) { grid-column:1/-1; }
+  .home .bookingTitle { font-size:13px; }
+  .home .bookingTitle>span { font-size:11px; }
+  .home .destCards { gap:5px; margin:6px 0; }
+  .home .destCard { display:flex; align-items:center; justify-content:center; gap:4px; padding:3px 0; min-height:39px; font-size:12px; border-radius:8px; }
+  .home .dIcon { width:38%; height:25px; }
+  .home .optionRow { display:grid; grid-template-columns:1fr auto; gap:0 5px; text-align:left; padding:3px; min-height:43px; font-size:11px; color:#536963; }
+  .home .optionRow strong { grid-area:2 / 1; font-size:12px; color:var(--ink); margin:0; text-align:left; }
+  .home .optionRow .arrow { display:block; width:11px; grid-area:1 / 2 / 3; }
+  .home #startBtn { min-height:42px; margin-top:4px; font-size:15px; }
+  .home .localeNote { font-size:10px; margin-top:6px; }
+  .home .ground { width:100%; max-width:none; min-height:37px; font-size:11px; }
+}
+@media (min-width:600px) and (max-width:900px) and (min-height:576px) {
+  .home .poster { padding-top:10px; }
+  .home .poster h1 { font-size:42px; }
+  .home .poster p { font-size:14px; }
+  .home .airliner { top:56%; }
+  .home .poster #previewBtn { top:35px; }
+}
+@media (max-width:350px) and (max-height:708px) {
+  :lang(en) .destCard { gap:1px; font-size:12px; }
+  :lang(en) .dIcon { width:30%; }
+}

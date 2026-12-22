@@ -14,22 +14,38 @@
 <meta property="og:title" content="飛向日本遊戲攻略｜自動觀光、穿環、拍照與今日挑戰">
 <meta property="og:description" content="學會切換自動飛行、瞄準圓環和使用機翼視角，完成航線任務、累計里程並解鎖觀景支線。手機和鍵盤都能操作。">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#102e30">
-<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css?v=2026-12-18-4">
+<meta name="theme-color" content="#d0e6da">
+<link rel="icon" href="/assets/mark.svg?v=2" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/terminal.css?v=2">
+<link rel="stylesheet" href="/assets/site.css?v=2026-12-22">
+<script defer src="/js/navigation.js?v=2"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "飛向日本", "item": "https://airplane.sectools.tw/"}, {"@type": "ListItem", "position": 2, "name": "遊戲攻略", "item": "https://airplane.sectools.tw/guide/"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "如何玩「飛向日本」飛行小遊戲", "step": [{"@type": "HowToStep", "name": "選擇目的地與機型", "text": "從桃園出發，選東京、大阪或沖繩。展開「飛行設定」，可選隨景點變換的「沿途光影」，也可指定日出、白天、夕陽或夜晚，也可以決定要從登機開始，或直接上跑道。"}, {"@type": "HowToStep", "name": "選擇飛行模式", "text": "點機型下方的模式按鈕。想玩穿環，選「輕鬆飛行」。想專心看風景，選「自動觀光」，飛機會自行起飛、穿環和降落。想隱藏介面、聽風聲與音樂，選「療癒飛行」，機組會沿途替你拍照。想親自控制油門和起落架，選「專業模式」，展開操作指南查看各項按鍵。"}, {"@type": "HowToStep", "name": "對準圓環", "text": "輕鬆飛行會自動起飛。爬升與進場各有 8 個圓環，先沿金幣的方向飛，接近圓環時把手指往起點收，避免轉過頭。"}, {"@type": "HowToStep", "name": "拍下沿途風景", "text": "主線有三站，支線有四站。巡航時會自動切到地標跟拍視角。每站有 14 秒，按下拍照可得 100 分，等指針進入金色區域再拍可得 300 分。每站計分一次。"}, {"@type": "HowToStep", "name": "平穩落地", "text": "進場最後 120 公尺會自動對正跑道。落地後，點選旅途相片就能下載。回到「旅行護照」還能查看里程、紀念章與攝影圖鑑。"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "如何玩「飛向日本」飛行小遊戲", "step": [{"@type": "HowToStep", "name": "選擇目的地與機型", "text": "從桃園出發，選東京、大阪或沖繩。展開「飛行設定」，可選隨景點變換的「沿途光影」，也可指定日出、白天、夕陽或夜晚，也可以決定要從登機開始，或直接上跑道。"}, {"@type": "HowToStep", "name": "選擇飛行模式", "text": "點「飛行模式」。想玩穿環，選「輕鬆飛行」。想專心看風景，選「自動觀光」，飛機會自行起飛、穿環和降落。想隱藏介面、聽風聲與音樂，選「療癒飛行」，機組會沿途替你拍照。想親自控制油門和起落架，選「專業模式」，展開操作指南查看各項按鍵。"}, {"@type": "HowToStep", "name": "對準圓環", "text": "輕鬆飛行會自動起飛。爬升與進場各有 8 個圓環，先沿金幣的方向飛，接近圓環時把手指往起點收，避免轉過頭。"}, {"@type": "HowToStep", "name": "拍下沿途風景", "text": "主線有三站，支線有四站。巡航時會自動切到地標跟拍視角。每站有 14 秒，按下拍照可得 100 分，等指針進入金色區域再拍可得 300 分。每站計分一次。"}, {"@type": "HowToStep", "name": "平穩落地", "text": "進場最後 120 公尺會自動對正跑道。落地後，點選旅途相片就能下載。回到「旅行護照」還能查看里程、紀念章與攝影圖鑑。"}]}</script>
 </head>
-<body>
-<nav class="nav"><div class="in"><a class="brand" href="/"><img src="/assets/mark.svg" width="22" height="22" alt="">資安航空</a><a href="/">開始飛行</a><a href="/live/">即時航班</a><a href="/guide/" aria-current="page">遊戲攻略</a><a href="/route/">航線介紹</a><a href="/faq/">常見問題</a><a href="/en/">English</a></div></nav>
+<body class="manual">
+<div class="cover">
+<div class="panorama" aria-hidden="true">
+    <i class="sunrise"></i><i class="cloudBank"></i>
+    <i class="mount"></i><i class="coast"></i><i class="landmark"></i>
+    <i class="airliner"></i><i class="grain"></i>
+  </div>
+<header class="masthead">
+  <a class="wordmark" href="/"><img src="/assets/mark.svg?v=2" width="50" height="45" alt=""><span>資安航空<small>SECTOOLS AIRLINES</small></span></a>
+  <nav class="headLinks" id="headLinks"><a href="/guide/" aria-current="page">遊戲攻略</a><a href="/route/">航線介紹</a><a href="/faq/">常見問題</a></nav>
+  <a class="locale" href="/en/"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#globe"/></svg>English</a>
+  <a class="donate" href="https://sectools.tw/support" target="_blank" rel="noopener noreferrer"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#cup"/></svg>贊助</a>
+  <button class="navToggle" aria-label="選單" aria-controls="headLinks" aria-expanded="false"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#menu"/></svg></button>
+</header>
 <header class="hero">
-  <div class="eyebrow">資安航空・飛行手冊</div>
+  <div class="eyebrow"><i></i>資安航空・飛行手冊</div>
   <h1>遊戲攻略</h1>
   <p>從桃園出發，跟著金幣穿過圓環，沿途拍照，收集城市紀念章。</p>
-  <a class="cta" href="/">開始飛行</a>
+  <small>虛構航班｜僅供遊戲模擬</small>
+  <a class="cta" href="/">開始飛行<svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></a>
 </header>
+</div>
 <main>
-<section class="card"><h2>第一次飛行</h2><h3>1. 選擇目的地與機型</h3><p>從桃園出發，選東京、大阪或沖繩。展開「飛行設定」，可選隨景點變換的「沿途光影」，也可指定日出、白天、夕陽或夜晚，也可以決定要從登機開始，或直接上跑道。</p><h3>2. 選擇飛行模式</h3><p>點機型下方的模式按鈕。想玩穿環，選「輕鬆飛行」。想專心看風景，選「自動觀光」，飛機會自行起飛、穿環和降落。想隱藏介面、聽風聲與音樂，選「療癒飛行」，機組會沿途替你拍照。想親自控制油門和起落架，選「專業模式」，展開操作指南查看各項按鍵。</p><h3>3. 對準圓環</h3><p>輕鬆飛行會自動起飛。爬升與進場各有 8 個圓環，先沿金幣的方向飛，接近圓環時把手指往起點收，避免轉過頭。</p><h3>4. 拍下沿途風景</h3><p>主線有三站，支線有四站。巡航時會自動切到地標跟拍視角。每站有 14 秒，按下拍照可得 100 分，等指針進入金色區域再拍可得 300 分。每站計分一次。</p><h3>5. 平穩落地</h3><p>進場最後 120 公尺會自動對正跑道。落地後，點選旅途相片就能下載。回到「旅行護照」還能查看里程、紀念章與攝影圖鑑。</p></section><section class="card"><h2>飛行與觀景操作</h2><table>
+<section class="card"><h2>第一次飛行</h2><h3>1. 選擇目的地與機型</h3><p>從桃園出發，選東京、大阪或沖繩。展開「飛行設定」，可選隨景點變換的「沿途光影」，也可指定日出、白天、夕陽或夜晚，也可以決定要從登機開始，或直接上跑道。</p><h3>2. 選擇飛行模式</h3><p>點「飛行模式」。想玩穿環，選「輕鬆飛行」。想專心看風景，選「自動觀光」，飛機會自行起飛、穿環和降落。想隱藏介面、聽風聲與音樂，選「療癒飛行」，機組會沿途替你拍照。想親自控制油門和起落架，選「專業模式」，展開操作指南查看各項按鍵。</p><h3>3. 對準圓環</h3><p>輕鬆飛行會自動起飛。爬升與進場各有 8 個圓環，先沿金幣的方向飛，接近圓環時把手指往起點收，避免轉過頭。</p><h3>4. 拍下沿途風景</h3><p>主線有三站，支線有四站。巡航時會自動切到地標跟拍視角。每站有 14 秒，按下拍照可得 100 分，等指針進入金色區域再拍可得 300 分。每站計分一次。</p><h3>5. 平穩落地</h3><p>進場最後 120 公尺會自動對正跑道。落地後，點選旅途相片就能下載。回到「旅行護照」還能查看里程、紀念章與攝影圖鑑。</p></section><section class="card"><h2>飛行與觀景操作</h2><table>
 <tr><th>手機</th><td>按住畫面拖曳。也可在設定選「按鈕操控」，或在支援的裝置上按手機圖示啟用傾斜操控。</td></tr>
 <tr><th>鍵盤</th><td>用方向鍵或 W A S D 控制方向。按 <kbd>P</kbd> 暫停或繼續。</td></tr>
 <tr><th>自動穿環</th><td>按指南針或 <kbd>O</kbd> 切換。穿環時拖曳或按方向鍵，就能接手。</td></tr>
@@ -38,7 +54,7 @@
 <tr><th>拍照</th><td>按相機或 <kbd>F</kbd>。觀景時若在其他視角，先按「回到地標視角」，再按一次拍照。</td></tr>
 </table></section>
 <section class="card"><h2>航線任務</h2>
-<p>在機型下方點「航線任務」選擇行程。飛行途中按暫停可查看進度，落地時結算獎勵。</p>
+<p>點「航線任務」選擇行程。飛行途中按暫停可查看進度，落地時結算獎勵。</p>
 <h3>穿越雨幕 · 250 分</h3><p>選動態天氣或雨天。爬升遇到陣雨時，提前對準第 4 環，在亂流中小幅修正方向並穿過藍環。</p>
 <h3>航線探索 · 300 分</h3><p>同一趟飛行中，每一站都要拍下照片。支線多一站，別忘了留意空服員的提示。</p>
 <h3>低空飛越 · 250 分</h3><p>進場的最後三環，至少穿過兩環，並在穿環時讓機翼左右傾斜不超過 10°。</p></section>
@@ -61,7 +77,7 @@
 </main>
 <footer>
   <p>由 <a href="https://sectools.tw/tools">sectools.tw</a> 製作與維護・<a href="https://gacha-sho.sectools.tw/">資安航空扭蛋</a></p>
-  <p>地形：USGS SRTM / GMTED2010、NOAA ETOPO1（Mapzen / AWS Terrain Tiles）・地表影像：NASA Blue Marble（NASA GIBS）。本遊戲與 NASA、USGS、NOAA 無關，亦未獲其背書。</p>
+  <p>地形來自 USGS SRTM / GMTED2010、NOAA ETOPO1（Mapzen / AWS Terrain Tiles），地表影像來自 NASA Blue Marble（NASA GIBS）。本遊戲與 NASA、USGS、NOAA 無關，亦未獲其背書。</p>
   <p>本遊戲僅供娛樂，不可用於真實飛航。</p>
 </footer>
 </body>

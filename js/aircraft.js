@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261220042122';
+import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261222120311';
 
 // 單位：SI。機身座標：-Z 前、+Y 上、+X 右
 const G = 9.81;
@@ -80,10 +80,14 @@ function fuselageTexture() {
 function tailLogo() {
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d');
-  g.fillStyle = '#ffffff'; g.font = 'bold 190px -apple-system, "Helvetica Neue", sans-serif';
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText('S', 128, 140);
-  g.beginPath(); g.arc(128, 128, 112, 0, Math.PI * 2); g.lineWidth = 14; g.strokeStyle = '#ffffff'; g.stroke();
+  // 同首頁的飛鳥與日輪，深色垂尾使用反白版。
+  g.scale(4, 4);
+  g.fillStyle = '#ffad64';
+  g.beginPath(); g.arc(46, 12, 9, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#fffdf2';
+  g.fill(new Path2D('M1 17c14 0 24 4 29 11C39 23 51 19 64 19 50 24 42 31 35 38 27 48 20 53 7 54c10-5 14-11 14-17C20 30 11 22 1 17Z'));
+  g.fillStyle = '#a8e3d0';
+  g.fill(new Path2D('M0 28c6 0 13 2 16 6 3 4 1 9-7 14 3-8 0-13-9-20Zm27 26c11-11 13-19 29-25-11 9-14 22-29 25Z'));
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }

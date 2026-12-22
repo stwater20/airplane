@@ -1,10 +1,10 @@
 // 輕鬆模式：自動起飛／巡航／降落，玩家只需拖曳讓飛機穿過金色圓環
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight } from './world.js?v=20261220042122';
-import { GUIDES, MISSIONS, itinerary, lightAt } from './journeys.js?v=20261220042122';
-import { DESTS } from './geo.js?v=20261220042122';
-import { SHOT_SECONDS, flyPast } from './tour.js?v=20261220042122';
-import { GEAR_H, PLANE_TYPES } from './aircraft.js?v=20261220042122';
+import { RUNWAY_Y, terrainHeight } from './world.js?v=20261222120311';
+import { GUIDES, MISSIONS, itinerary, lightAt } from './journeys.js?v=20261222120311';
+import { DESTS } from './geo.js?v=20261222120311';
+import { SHOT_SECONDS, flyPast } from './tour.js?v=20261222120311';
+import { GEAR_H, PLANE_TYPES } from './aircraft.js?v=20261222120311';
 
 const D2R = Math.PI / 180, KT = 0.514444, FT = 0.3048;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -57,7 +57,7 @@ function pickVoice(who, idx) {
 const BRIEFING = [
   ['captain', 'This flight experience is made and maintained by sectools dot T W.', '本遊戲由 sectools.tw 製作與維護。'],
   ['cabin', 'Ladies and gentlemen, welcome aboard SecTools Airlines flight one two three to {CITY}. Our flight time today will be {TIME}.',
-    '各位旅客您好，歡迎搭乘資安航空 123 號班機前往{ZH}，今天的飛行時間{TIMEZH}。'],
+    '各位旅客您好，歡迎搭乘資安航空虛構航班 ST 123 前往{ZH}，今天的飛行時間{TIMEZH}。'],
   ['cabin', 'Please take a moment to review the safety features of this aircraft. To fasten your seatbelt, insert the metal tip into the buckle and pull the strap tight. To release, lift the buckle.',
     '請注意本機的安全須知。繫上安全帶時，將金屬扣片插入扣環並拉緊；解開時，掀起扣環即可。'],
   ['cabin', 'In the unlikely event of a loss of cabin pressure, oxygen masks will drop from above. Pull the mask toward you, place it over your nose and mouth, and breathe normally. Secure your own mask before helping others.',
@@ -275,7 +275,7 @@ export class Casual {
       if (this.boardT === 0) {
         b.start(ac);
         this.say('gate', 'Good afternoon, ladies and gentlemen. SecTools Airlines flight one two three to {CITY} is now boarding. Please have your boarding pass and passport ready.', 'gate',
-          '各位旅客午安，資安航空 123 號班機飛往{ZH}，現在開始登機，請準備好登機證與護照。');
+          '各位旅客午安，資安航空虛構航班 ST 123 飛往{ZH}，現在開始登機，請準備好登機證與護照。');
         this.say('seat', 'Welcome aboard. Please find your seat and place your carry-on bags in the overhead bins.', 'cabin', '歡迎登機，請找到您的座位，並將隨身行李放入上方置物櫃。');
       }
       this.boardT += dt;

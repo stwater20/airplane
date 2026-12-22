@@ -1,25 +1,25 @@
 import * as THREE from 'three';
-import { buildWorld, runways, terrainHeight } from './world.js?v=20261220042122';
-import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261220042122';
-import { Autopilot } from './autopilot.js?v=20261220042122';
-import { HUD } from './hud.js?v=20261220042122';
-import { arrivalReport } from './passport.js?v=20261220042122';
-import { storePhoto } from './album.js?v=20261220042122';
-import { MISSIONS, lightAt } from './journeys.js?v=20261220042122';
-import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261220042122';
-import { Casual } from './casual.js?v=20261220042122';
-import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261220042122';
-import { SpeedFX } from './effects.js?v=20261220042122';
-import { Taoyuan } from './taoyuan.js?v=20261220042122';
-import { DESTS } from './geo.js?v=20261220042122';
-import { Boarding } from './boarding.js?v=20261220042122';
-import { progress, todayKey } from './progress.js?v=20261220042122';
-import { Terrain } from './terrain.js?v=20261220042122';
-import { Cockpit } from './cockpit.js?v=20261220042122';
-import { EasterEggs } from './eastereggs.js?v=20261220042122';
-import { landmarks } from './landmarks.js?v=20261220042122';
-import { Scenery } from './scenery.js?v=20261220042122';
-import { Traffic } from './traffic.js?v=20261220042122';
+import { buildWorld, runways, terrainHeight } from './world.js?v=20261222120311';
+import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261222120311';
+import { Autopilot } from './autopilot.js?v=20261222120311';
+import { HUD } from './hud.js?v=20261222120311';
+import { arrivalReport } from './passport.js?v=20261222120311';
+import { storePhoto } from './album.js?v=20261222120311';
+import { MISSIONS, lightAt } from './journeys.js?v=20261222120311';
+import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261222120311';
+import { Casual } from './casual.js?v=20261222120311';
+import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261222120311';
+import { SpeedFX } from './effects.js?v=20261222120311';
+import { Taoyuan } from './taoyuan.js?v=20261222120311';
+import { DESTS } from './geo.js?v=20261222120311';
+import { Boarding } from './boarding.js?v=20261222120311';
+import { progress, todayKey } from './progress.js?v=20261222120311';
+import { Terrain } from './terrain.js?v=20261222120311';
+import { Cockpit } from './cockpit.js?v=20261222120311';
+import { EasterEggs } from './eastereggs.js?v=20261222120311';
+import { landmarks } from './landmarks.js?v=20261222120311';
+import { Scenery } from './scenery.js?v=20261222120311';
+import { Traffic } from './traffic.js?v=20261222120311';
 // 介面圖示用 SVG（不用 emoji／內建符號）
 const STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
 const CHECK_SVG = '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -469,6 +469,7 @@ export function startGame(plan) {
     clearTimeout(sim.kbT); sim.kbT = setTimeout(() => kb.classList.remove('show'), 9000);
   }
   beginFlight(false);
+  if (!previewing) frame();
 }
 
 function setAuto(on) {
@@ -789,11 +790,12 @@ function updateCamera(dt) {
     const side = new THREE.Vector3(-runway.z, 0, runway.x);
     const center = ac.pos.clone().addScaledVector(side, -6);
     // 留出玻璃選單的空間，直式把飛機移到標題與面板之間。
-    const compact = innerWidth < 900 && (innerWidth < 540 || innerHeight > 530);
+    const landscape = innerWidth >= 600 && innerHeight <= 575;
+    const compact = innerWidth <= 900 && !landscape;
     const radius = (compact ? Math.max(50,36/camera.aspect) : 46) * PLANE_TYPES[ac.type].scale;
     camera.fov = compact ? 80 : 65;
-    const shiftX = compact ? 0 : innerWidth < 900 ? .208 : .092;
-    const shiftY = compact ? .5 - Math.max(.24, 164/innerHeight) : -.073;
+    const shiftX = compact ? 0 : landscape ? .24 : .18;
+    const shiftY = compact ? .5 - Math.max(.24, 175/innerHeight) : landscape ? .015 : -.073;
     camera.setViewOffset(innerWidth, innerHeight, innerWidth*shiftX, innerHeight*shiftY, innerWidth, innerHeight);
     camera.position.copy(center).addScaledVector(side, -Math.cos(a) * radius)
       .addScaledVector(runway, Math.sin(a) * radius).setY(ac.pos.y + 9 + Math.sin(sim.menuT * .09) * 3);
@@ -929,7 +931,7 @@ let lastPreview = 0;
 function frame(now = 0) {
   requestAnimationFrame(frame);
   if (!sim.started) {
-    if (now - lastPreview < 1000/24 || document.querySelector('dialog[open]')) return;
+    if (!document.querySelector('#menu.apron') || now - lastPreview < 1000/24 || document.querySelector('dialog[open]')) return;
     lastPreview = now;
   }
   const dt = Math.min(clock.getDelta(), 0.1);

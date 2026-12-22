@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" preserveAspectRatio="none">
+ <defs>
+ <g id="tower" fill="none" stroke="#39606a" stroke-width="5">
+   <path d="M-10 211V35H10V211M-10 136H10M-10 85H10"/>
+   <path d="M-10 36L10 85-10 136 10 199M10 36L-10 85 10 136-10 199" stroke-width="2.2"/>
+   <path d="M-11 33V211M9 33V211" stroke="#ffe6bf" stroke-width="2"/>
+   <path d="M-16 209H16" stroke-width="9"/><path d="M-18 214H18" stroke-width="5"/>
+   <circle cx="-9" cy="32" r="2" stroke="#ed6332"/>
+ </g>
+ <pattern id="wires" width="12" height="5" patternUnits="userSpaceOnUse"><path stroke="#516d78" d="M1 0V5"/></pattern>
+ <path id="arc" d="M-14 139Q110 133 181 32Q380 222 579 32Q690 144 874 149"/>
+ </defs>
+ <path fill="url(#wires)" d="M-14 139Q110 133 181 32Q380 222 579 32Q690 144 874 149V155H-14Z"/>
+ <use href="#arc" stroke="#fce3af" stroke-width="5" fill="none"/><use href="#arc" stroke="#4d6971" stroke-width="3" fill="none"/>
+ <path fill="#b85f39" d="M0 152h1199v9H0Z"/><path d="M0 154H1200" stroke="#fce2af" stroke-width="3"/>
+ <path d="M0 162H1200" stroke="#436271" stroke-width="4"/>
+ <use href="#tower" x="181"/><use href="#tower" x="579"/>
+ <path stroke="#fcf3c7" stroke-dasharray="1 13" stroke-width="4" d="M0 156H1200"/>
+</svg>

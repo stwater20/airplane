@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" preserveAspectRatio="none">
+ <defs>
+ <linearGradient id="reef" x2="0" y2="1"><stop stop-color="#73ccbb"/><stop offset=".6" stop-color="#139e99"/><stop offset="1" stop-color="#14535a"/></linearGradient>
+ <g id="island">
+  <path fill="#eef0ca" d="M0 0Q128-22 241-3L191 7 34 6Z"/>
+  <path fill="#19817b" d="M20-4Q69-12 88-44L101-42 103-46 128-35 158-38 187-22 221-4 199 1 67 2Z"/>
+  <path fill="#4f9d79" d="M45-11L88-46 119-37 133-26 106-29 79-13 96-25Z"/>
+  <path fill="#18646a" d="M101-2L134-15 171-12 165-6 193-6 167 0Z"/>
+ </g>
+ <g id="palm" fill="#093f45">
+   <path d="M-20 142Q6 77 0 0Q14 72-5 150Z"/>
+   <path id="leaf" d="M0 0Q38-49 84 6L58-3 64 3 39-6 43-2 22-5 25-1Z"/>
+   <use href="#leaf" transform="rotate(-57) scale(.7)"/><use href="#leaf" transform="rotate(36) scale(.89)"/><use href="#leaf" transform="scale(-1 1) rotate(-31)"/><use href="#leaf" transform="scale(-1 1) rotate(25)"/><use href="#leaf" transform="rotate(78) scale(.66)"/>
+ </g>
+ </defs>
+ <path fill="#61aeb1" d="M0 180H1200V400H0Z"/>
+ <path fill="url(#reef)" d="M0 221Q247 200 558 256Q906 278 1200 185V400H0Z"/>
+ <use href="#island" transform="translate(355 183) scale(.68)"/>
+ <use href="#island" transform="translate(510 191) scale(1.1)"/>
+ <use href="#island" transform="translate(123 207) scale(.98)"/>
+ <path d="M0 220Q136 208 247 232T534 246M382 208q138-6 204-3m-374 40 93 4m12 17 337-5m-187-41 144-7" fill="none" stroke="#d5f2d3" stroke-width="2"/>
+ <path fill="#fcdfb0" d="M0 219Q292 251 215 284T565 316L0 391Z"/>
+ <path fill="#0e5655" d="M0 228Q242 260 173 288T460 340L0 400Z"/>
+ <use href="#palm" transform="translate(139 110) rotate(16) scale(1.38)"/><use href="#palm" transform="translate(17 169) rotate(-21) scale(.87)"/>
+ <path fill="#0b4042" d="M0 208Q254 304 403 312T1200 148V400H0Z"/>
+ <path fill="#063738" d="M0 260Q266 342 400 339T1200 215V400H0Z"/>
+ <path fill="#fdfbe6" d="M413 192l-16 33h16Zm3 3 10 30h-10Zm-23 32h36l-5 5h-23Z"/>
+</svg>

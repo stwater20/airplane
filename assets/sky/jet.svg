@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 294">
+  <defs>
+    <linearGradient id="hull" x2="0" y2="1">
+      <stop stop-color="#ffe7be"/><stop offset=".08" stop-color="#fffef2"/><stop offset=".43" stop-color="#fffdf5"/>
+      <stop offset=".62" stop-color="#e3eeea"/><stop offset=".82" stop-color="#afbfc2"/><stop offset="1" stop-color="#64848a"/>
+    </linearGradient>
+    <linearGradient id="wing" x2=".23" y2="1">
+      <stop stop-color="#ffedc8"/><stop offset=".26" stop-color="#faf6e5"/><stop offset=".59" stop-color="#ccd8d5"/><stop offset="1" stop-color="#608489"/>
+    </linearGradient>
+    <linearGradient id="paint" x2=".25" y2="1">
+      <stop stop-color="#33aa93"/><stop offset=".56" stop-color="#006c61"/><stop offset="1" stop-color="#003e40"/>
+    </linearGradient>
+    <linearGradient id="engine" x2="0" y2="1">
+      <stop stop-color="#6dc8b7"/><stop offset=".22" stop-color="#008776"/><stop offset=".52" stop-color="#00675f"/><stop offset=".94" stop-color="#103c43"/><stop offset="1" stop-color="#547576"/>
+    </linearGradient>
+    <linearGradient id="windshield" x2="1" y2="1"><stop stop-color="#54767a"/><stop offset="1" stop-color="#122e3b"/></linearGradient>
+    <g id="engineUnit">
+      <path fill="#25404a" d="M-89-10h42v26h-41l-8-13Z"/><path fill="#83999b" d="M-76-19h35v40h-35Z"/>
+      <path fill="url(#engine)" d="M-71-20Q-45-34 0-32v65Q-45 34-71 22Z"/>
+      <path fill="none" stroke="#89ada5" d="M-51-25v52"/><path d="M-63-19q21-7 56-8" stroke="#ace0cb" stroke-width="2" fill="none"/>
+      <ellipse rx="23" ry="33" fill="url(#hull)"/><ellipse cx="3" rx="20" ry="29" fill="#35555a"/>
+      <ellipse cx="5" cy="1" rx="16" ry="25" fill="#152f37" stroke="#10232a" stroke-width="2"/>
+      <ellipse cx="4" cy="1" rx="11" ry="19" fill="none" stroke="#345055" stroke-width="9" stroke-dasharray="1 2.6"/>
+      <ellipse cx="3" rx="5" ry="7" fill="#608386"/>
+    </g>
+    <pattern id="portholes" width="12" height="10" patternUnits="userSpaceOnUse" y="141">
+      <rect x="3" width="6" y="1" height="8" rx="2.8" fill="#213f48"/>
+    </pattern>
+    <g id="door" fill="none" stroke="#93a8a6">
+      <rect x="-9" y="124" width="18" height="39" rx="5"/><rect x="-3" y="136" width="6" height="7" rx="2" fill="#637f80"/><path d="M3 150h4"/>
+    </g>
+  </defs>
+  <!-- Far wing, engine and stabilizer -->
+  <path fill="#92a9ae" d="M358 127L227 66l-2-19 12 11 212 56Z"/>
+  <path fill="#fff9e4" d="M230 63l9-2 204 50-27 5Z"/>
+  <path fill="#006459" d="M225 47l4-1 19 18-21 2Z"/>
+  <use href="#engineUnit" transform="translate(499 180) scale(.82)"/>
+  <path d="M129 121L76 95l52 13 63 14Z" fill="#426771"/>
+  <path fill="url(#paint)" d="M85 116L48 9 88 12Q95 13 108 30L191 117Z"/>
+  <path fill="#ffae61" d="M48 9l40 3q7 1 12 9L51 17Z"/>
+  <g transform="translate(77 42) scale(.80)">
+   <circle cx="46" cy="12" r="9" fill="#ffaa5f"/>
+  <path fill="#fffcef" d="M1 17c14 0 24 4 29 11C39 23 51 19 64 19 50 24 42 31 35 38 27 48 20 53 7 54c10-5 14-11 14-17C20 30 11 22 1 17Z"/>
+  <path fill="#a8e3d0" d="M0 28c6 0 13 2 16 6 3 4 1 9-7 14 3-8 0-13-9-20Zm27 26c11-11 13-19 29-25-11 9-14 22-29 25Z"/>
+
+  </g>
+  <!-- Pressure hull -->
+  <path fill="url(#hull)" stroke="#cccec1" stroke-width=".8" d="M54 115Q143 109 242 109H650Q700 108 730 134C744 143 773 148 773 162 773 182 709 192 684 192H286Q231 191 188 178L65 135Q38 126 54 115Z"/>
+  <path fill="#fbffff" opacity=".72" d="M149 113Q356 108 643 111Q692 112 715 127Q675 115 624 116L160 117Z"/>
+  <path fill="url(#paint)" d="M52 114L139 111C179 172 244 182 341 185H688Q714 185 736 182Q720 190 687 192H286Q231 191 188 178L65 135Q38 126 52 114Z"/>
+  <path fill="#ee9956" d="M142 111h6q31 46 98 61-73-13-104-61Z"/>
+  <path fill="#294f56" opacity=".27" d="M336 184L432 164l110 12-76 16H328Z"/>
+  <path fill="url(#portholes)" d="M216 141h156v10H216Zm204 0h222v10H420Z"/>
+  <use href="#door" x="200"/><use href="#door" x="383"/><use href="#door" x="405"/><use href="#door" x="657"/>
+  <g fill="url(#windshield)" stroke="#fef9ee" stroke-width="2">
+    <path d="M688 130l18-1 3 12-18 2-4-5Z"/><path d="M706 129l13-1 9 11-19 2Z"/><path d="M719 128l6 1 17 12-14-2Z"/>
+  </g>
+  <path d="M730 151l5 23m-17-28-7 2" stroke="#90aaac" fill="none"/>
+  <text x="435" y="135" font-family="Helvetica Neue,Arial,sans-serif" font-size="21" font-weight="bold" letter-spacing=".3" fill="#005e56">SecTools Airlines</text>
+  <text x="219" y="137" font-family="Arial,sans-serif" font-size="9" fill="#48666b">ST-0123</text>
+  <path fill="#4d696c" d="M539 109l-9-11h5l11 11m-248 0-6-7h3l10 7"/>
+  <path fill="#749095" d="M154 134L9 153l16 6 157-15Z"/>
+  <path fill="url(#wing)" d="M155 129L7 150l18 5 157-14Z"/>
+  <!-- Near wing, flap tracks and turbofan -->
+  <path fill="#496e72" d="M460 180l-76 19 29 7h62Z"/>
+  <use href="#engineUnit" transform="translate(477 215) scale(1.05)"/>
+  <path d="M341 194l-78 53 33-4 82-52Zm-84 32-51 31 33-4 62-41Z" fill="#425f6b"/>
+  <path fill="#607e85" d="M365 166L75 259l20 14 353-80 32-13Z"/>
+  <path fill="url(#wing)" d="M360 164L76 251l18 15 371-84 21-5-65-11Z"/>
+  <path fill="#fff8df" d="M84 257l277-93 74 3-73 2Z"/>
+  <path d="M305 184l83 12m-145 7 59 12m-119 5 41 12m-76-3 30 15m-61 9 262-70" fill="none" stroke="#8b9e9b" stroke-width="1.4"/>
+  <path fill="url(#paint)" d="M75 252L50 213l9-1 29 25 39 10-34 19Z"/>
+  <path fill="#ffae61" d="M50 213l9-1 18 16-19-3Z"/>
+  <circle cx="82" cy="254" r="3" fill="#fffad8"/>
+</svg>

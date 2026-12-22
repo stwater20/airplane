@@ -1,46 +1,130 @@
 #!/usr/bin/env python3
-"""產生推廣頁（SEO 用）與 sitemap.xml。用法：python3 -I scripts/build_pages.py"""
-import json, os
+"""更新首頁與英文大廳、攻略、航線、FAQ 和 sitemap.xml。用法：python3 -I scripts/build_pages.py"""
+import json, os, re
+from pathlib import Path
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SITE = 'https://airplane.sectools.tw'
-TODAY = '2026-12-18'
+TODAY = '2026-12-22'
 
 HREFLANG = (f'<link rel="alternate" hreflang="zh-Hant" href="{SITE}/">\n'
             f'<link rel="alternate" hreflang="en" href="{SITE}/en/">\n'
             f'<link rel="alternate" hreflang="x-default" href="{SITE}/">\n')
 
-NAV = [('/', '開始飛行'), ('/live/', '即時航班'), ('/guide/', '遊戲攻略'), ('/route/', '航線介紹'), ('/faq/', '常見問題'), ('/en/', 'English')]
+NAV = [('/guide/', '遊戲攻略'), ('/route/', '航線介紹'), ('/faq/', '常見問題')]
 
 
-SUPPORT_STYLE = """<style>
-/* SecTools.tw support */
-.st-support { display: flex; justify-content: center; align-items: center; box-sizing: border-box; width: 100%; padding: 16px 0 0; }
-.st-support a.st-coffee {
-  display: inline-flex; align-items: center; justify-content: center;
-  box-sizing: border-box; max-width: 100%; width: fit-content; min-height: 44px;
-  padding: 8px; gap: 6px; border: 0; border-radius: 4px;
-  background: transparent; color: inherit; text-decoration: none; text-transform: none;
-  font: 500 14px/1.4 system-ui, sans-serif; letter-spacing: normal; white-space: nowrap;
-}
-.st-support a.st-coffee svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; }
-.st-support a.st-coffee span { font: inherit; color: inherit; letter-spacing: inherit; }
-.st-support a.st-coffee:hover { background: transparent; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-.st-support a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-@media print { .st-support, a.st-coffee { display: none; } }
-</style>"""
-SUPPORT = '<div class="st-support"><a class="st-coffee" href="https://sectools.tw/en/support" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>Donate</span></a></div>'
+def icon(name, cls='glyph'):
+    return f'<svg class="{cls}" aria-hidden="true"><use href="/assets/airline.svg#{name}"/></svg>'
+
+
+def masthead(path):
+    en = path == '/en/'
+    home = en or path == '/'
+    name = 'SecTools' if en else '資安航空'
+    subtitle = 'AIRLINES' if en else 'SECTOOLS AIRLINES'
+    brand = f'<img src="/assets/mark.svg?v=2" width="50" height="45" alt=""><span>{name}<small>{subtitle}</small></span>'
+    brand = f'<button class="wordmark brandPill">{brand}</button>' if home else f'<a class="wordmark" href="/">{brand}</a>'
+    links = ''.join(f'<a href="{u}"' + (' aria-current="page"' if u == path else '') + f'>{label}</a>' for u, label in NAV)
+    if en:
+        links = '<button data-open="guideEn">How to play</button><button data-open="routesEn">Destinations</button><button data-open="faqEn">FAQ</button>'
+    url, lang, donate, menu = ('/', '繁中', 'Donate', 'Menu') if en else ('/en/', 'English', '贊助', '選單')
+    return f"""<header class="masthead">
+  {brand}
+  <nav class="headLinks" id="headLinks">{links}</nav>
+  <a class="locale" href="{url}">{icon("globe")}{lang}</a>
+  <a class="donate" href="https://sectools.tw/{'en/' if en else ''}support" target="_blank" rel="noopener noreferrer">{icon("cup")}{donate}</a>
+  <button class="navToggle" aria-label="{menu}" aria-controls="headLinks" aria-expanded="false">{icon("menu")}</button>
+</header>"""
+
+
+def panorama():
+    return """<div class="panorama" aria-hidden="true">
+    <i class="sunrise"></i><i class="cloudBank"></i>
+    <i class="mount"></i><i class="coast"></i><i class="landmark"></i>
+    <i class="airliner"></i><i class="grain"></i>
+  </div>"""
+
+
+def terminal(en):
+    def t(zh, eng):
+        return eng if en else zh
+
+    destinations = [('NRT','tokyo','東京','Tokyo'), ('KIX','osaka','大阪','Osaka'), ('OKA','okinawa','沖繩','Okinawa')]
+    cards = ''.join(f'<button class="destCard" data-dest="{code}">{icon(scene,"dIcon")}<b>{t(zh,eng)}</b></button>' for code,scene,zh,eng in destinations)
+    planes = [('narrow','a320','空中巴士 A320','Airbus A320','窄體客機，操控均衡','Balanced narrow-body'),
+              ('wide','b777','波音 777','Boeing 777','廣體客機，飛行平穩','Stable wide-body'),
+              ('biz','business','商務噴射機','Business jet','小巧靈活，轉向迅速','Quick and agile'),
+              ('paper','paper','紙飛機','Paper plane','隱藏機型','Secret aircraft')]
+    fleet = ''.join(f'<button data-plane="{key}" class="{"hidden" if key == "paper" else ""}">{icon(symbol, "profile")}<b>{t(name,title)}</b><small>{t(info,detail)}</small></button>' for key,symbol,name,title,info,detail in planes)
+    def row(box, symbol, title, label):
+        return f'<button class="optionRow" data-open="{box}">{icon(symbol)}{title}<strong id="{label}"></strong>{icon("chevron", "glyph arrow")}</button>'
+
+    return f"""<main id="menu" class="home" data-city="NRT">
+<div class="gate">
+  {panorama()}
+  {masthead('/en/' if en else '/')}
+  <div class="concourse">
+    <div class="poster">
+      <div class="eyebrow"><i></i>TAIPEI　／　JAPAN</div>
+      <h1>{t('飛向日本', 'Fly to Japan')}</h1>
+      <p>{t('從桃園起飛，親手駕駛或自動遊覽。', 'Take the controls or sit back and enjoy the view.')}</p>
+      <button id="previewBtn" aria-pressed="false">{icon("apron")}<span>{t('3D 停機坪','3D preview')}</span></button>
+    </div>
+    <section class="ticket" aria-label="{t('登機證','Boarding pass')}">
+      <div class="stub">
+        <div class="stubHead"><span>{icon('depart','jet')} BOARDING PASS</span><b>ST 123</b></div>
+        <div class="airports" aria-live="polite">
+          <div><strong>TPE</strong><small>{t('台灣桃園','Taipei Taoyuan')}</small></div>
+          <div class="flightPath"><span id="flightDistance"></span><i>{icon('aircraft','jet')}</i></div>
+          <div><strong id="arrivalCode">NRT</strong><small id="arrivalName">{t('東京成田','Tokyo Narita')}</small></div>
+        </div>
+        <p class="fiction">{t("虛構航班｜僅供遊戲模擬","Fictional flight · Simulation only")}</p>
+      </div>
+      <div class="booking">
+        <div class="bookingTitle"><b>{t('目的地','Destination')}</b><span>{icon("clock")}<span id="destInfo"></span></span></div>
+        <div class="destCards" role="group" aria-label="{t('目的地','Destination')}">{cards}</div>
+        {row("fleet","sideview",t("選擇機型","Aircraft"),"aircraftLabel")}
+        {row("modes","yoke",t("飛行模式","Flight mode"),"modeLabel")}
+        {row("journey","route",t("航線任務","Itinerary"),"chapterLabel")}
+        {row("preferences","sliders",t("飛行設定","Settings"),"conditions")}
+        <button id="startBtn"><span>{t("開始飛行","Start flight")}</span>{icon("forward")}</button>
+        {'<small class="localeNote">In-flight menus are in Traditional Chinese.</small>' if en else ''}
+      </div>
+    </section>
+    <div class="lounge">
+      <button data-open="challenge">{icon("daily")}<b>{t("今日挑戰","Daily flight")}</b><small id="dailySummary"></small></button>
+      <button data-open="hangar">{icon("hangar")}<b>{t("機庫與扭蛋","Hangar")}</b><small><span class="coinBal">0</span> {t("金幣","coins")}</small></button>
+      <button data-open="passport">{icon("passport")}<b>{t("旅行護照","Passport")}</b><small id="distanceSummary"></small></button>
+    </div>
+  </div>
+  <footer class="ground">
+    <span>{icon("trophy")} {t("最佳分數","Best score")} <b class="bestVal">0</b></span>
+    <button data-open="about">{t("製作與資料來源","Credits")}</button>
+    <a target="_blank" rel="noopener" href="https://gacha-sho.sectools.tw/">{t("資安航空扭蛋","Airlines Gacha")} {icon("out")}</a>
+  </footer>
+</div>
+</main>
+<dialog id="fleet" aria-labelledby="fleetTitle">
+  <button class="dismiss" aria-label="{t("關閉","Close")}">×</button>
+  <h2 id="fleetTitle">{t("選擇機型","Aircraft")}</h2><div class="options">{fleet}</div>
+</dialog>
+<dialog id="about" aria-label="{t("製作與資料來源","Credits")}">
+  <button class="dismiss" aria-label="{t("關閉","Close")}">×</button>
+  <h2>SecTools Airlines</h2>
+  <p>{t("設計與維護","Made by")} <a href="https://sectools.tw/tools">sectools.tw</a></p>
+  <p>{t("地形","Terrain")} · USGS SRTM / GMTED2010, NOAA ETOPO1 (Mapzen / AWS Terrain Tiles)<br>{t("地表影像","Imagery")} · NASA Blue Marble (NASA GIBS)</p>
+  <p>{t("本遊戲與 NASA、USGS、NOAA 無關，亦未獲其背書。僅供娛樂，不可用於真實飛航。","This game is unaffiliated with NASA, USGS and NOAA. For entertainment only. Never use it for navigation.")}</p>
+</dialog>"""
+
 
 def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行'):
     url = SITE + path
-    cur = ' aria-current="page"'
-    nav = ''.join(f'<a href="{h}"{cur if h == path else ""}>{t}</a>' for h, t in NAV)
     crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': '飛向日本', 'item': SITE + '/'},
         {'@type': 'ListItem', 'position': 2, 'name': h1, 'item': url}]}
     lds = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in [crumbs] + ld)
     # 只有首頁與 /en/ 互為翻譯；攻略、航線、FAQ 沒有英文版，不能宣告 hreflang，否則會與 canonical 互相矛盾
-    alternates = HREFLANG if path == '/en/' else ''
     html = f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -51,37 +135,43 @@ def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行
 <meta name="author" content="sectools.tw">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="{url}">
-{alternates}<meta property="og:type" content="article">
+<meta property="og:type" content="article">
 <meta property="og:site_name" content="sectools.tw">
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#102e30">
-<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css?v={TODAY}-4">
-{lds}{SUPPORT_STYLE if lang == 'en' else ''}</head>
-<body>
-<nav class="nav"><div class="in"><a class="brand" href="/"><img src="/assets/mark.svg" width="22" height="22" alt="">資安航空</a>{nav}</div></nav>
+<meta name="theme-color" content="#d0e6da">
+<link rel="icon" href="/assets/mark.svg?v=2" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/terminal.css?v=2">
+<link rel="stylesheet" href="/assets/site.css?v={TODAY}">
+<script defer src="/js/navigation.js?v=2"></script>
+{lds}</head>
+<body class="manual">
+<div class="cover">
+{panorama()}
+{masthead(path)}
 <header class="hero">
-  <div class="eyebrow">{eyebrow}</div>
+  <div class="eyebrow"><i></i>{eyebrow}</div>
   <h1>{h1}</h1>
   <p>{lead}</p>
-  <a class="cta" href="/">{cta}</a>
+  <small>虛構航班｜僅供遊戲模擬</small>
+  <a class="cta" href="/">{cta}{icon("forward")}</a>
 </header>
+</div>
 <main>
 {body}
 <section class="card" style="text-align:center">
-  <h2>{'Ready for takeoff?' if lang == 'en' else '準備好起飛了嗎？'}</h2>
-  <p class="muted">{'Free, no download, works on phones and computers.' if lang == 'en' else '免費、免下載，手機和電腦瀏覽器直接玩。'}</p>
+  <h2>準備好起飛了嗎？</h2>
+  <p class="muted">免費、免下載，手機和電腦瀏覽器直接玩。</p>
   <a class="cta" href="/">{cta}</a>
 </section>
 </main>
 <footer>
-  <p>{'Made and maintained by' if lang == 'en' else '由'} <a href="https://sectools.tw/tools">sectools.tw</a>{'' if lang == 'en' else ' 製作與維護'}・<a href="https://gacha-sho.sectools.tw/">{'SecTools Airlines Gacha' if lang == 'en' else '資安航空扭蛋'}</a></p>
-  <p>{'Terrain' if lang == 'en' else '地形'}：USGS SRTM / GMTED2010、NOAA ETOPO1（Mapzen / AWS Terrain Tiles）・{'Imagery' if lang == 'en' else '地表影像'}：NASA Blue Marble（NASA GIBS）。{'Not affiliated with or endorsed by NASA, USGS or NOAA.' if lang == 'en' else '本遊戲與 NASA、USGS、NOAA 無關，亦未獲其背書。'}</p>
-  <p>{'A game for entertainment only — not for real-world navigation.' if lang == 'en' else '本遊戲僅供娛樂，不可用於真實飛航。'}</p>
-{SUPPORT if lang == 'en' else ''}</footer>
+  <p>由 <a href="https://sectools.tw/tools">sectools.tw</a> 製作與維護・<a href="https://gacha-sho.sectools.tw/">資安航空扭蛋</a></p>
+  <p>地形來自 USGS SRTM / GMTED2010、NOAA ETOPO1（Mapzen / AWS Terrain Tiles），地表影像來自 NASA Blue Marble（NASA GIBS）。本遊戲與 NASA、USGS、NOAA 無關，亦未獲其背書。</p>
+  <p>本遊戲僅供娛樂，不可用於真實飛航。</p>
+</footer>
 </body>
 </html>
 """
@@ -102,7 +192,7 @@ urls = [SITE + '/']
 # ── 遊戲攻略 ──
 guide_steps = [
     ('選擇目的地與機型', '從桃園出發，選東京、大阪或沖繩。展開「飛行設定」，可選隨景點變換的「沿途光影」，也可指定日出、白天、夕陽或夜晚，也可以決定要從登機開始，或直接上跑道。'),
-    ('選擇飛行模式', '點機型下方的模式按鈕。想玩穿環，選「輕鬆飛行」。想專心看風景，選「自動觀光」，飛機會自行起飛、穿環和降落。想隱藏介面、聽風聲與音樂，選「療癒飛行」，機組會沿途替你拍照。想親自控制油門和起落架，選「專業模式」，展開操作指南查看各項按鍵。'),
+    ('選擇飛行模式', '點「飛行模式」。想玩穿環，選「輕鬆飛行」。想專心看風景，選「自動觀光」，飛機會自行起飛、穿環和降落。想隱藏介面、聽風聲與音樂，選「療癒飛行」，機組會沿途替你拍照。想親自控制油門和起落架，選「專業模式」，展開操作指南查看各項按鍵。'),
     ('對準圓環', '輕鬆飛行會自動起飛。爬升與進場各有 8 個圓環，先沿金幣的方向飛，接近圓環時把手指往起點收，避免轉過頭。'),
     ('拍下沿途風景', '主線有三站，支線有四站。巡航時會自動切到地標跟拍視角。每站有 14 秒，按下拍照可得 100 分，等指針進入金色區域再拍可得 300 分。每站計分一次。'),
     ('平穩落地', '進場最後 120 公尺會自動對正跑道。落地後，點選旅途相片就能下載。回到「旅行護照」還能查看里程、紀念章與攝影圖鑑。'),
@@ -118,7 +208,7 @@ guide_body += '''<section class="card"><h2>飛行與觀景操作</h2><table>
 <tr><th>拍照</th><td>按相機或 <kbd>F</kbd>。觀景時若在其他視角，先按「回到地標視角」，再按一次拍照。</td></tr>
 </table></section>
 <section class="card"><h2>航線任務</h2>
-<p>在機型下方點「航線任務」選擇行程。飛行途中按暫停可查看進度，落地時結算獎勵。</p>
+<p>點「航線任務」選擇行程。飛行途中按暫停可查看進度，落地時結算獎勵。</p>
 <h3>穿越雨幕 · 250 分</h3><p>選動態天氣或雨天。爬升遇到陣雨時，提前對準第 4 環，在亂流中小幅修正方向並穿過藍環。</p>
 <h3>航線探索 · 300 分</h3><p>同一趟飛行中，每一站都要拍下照片。支線多一站，別忘了留意空服員的提示。</p>
 <h3>低空飛越 · 250 分</h3><p>進場的最後三環，至少穿過兩環，並在穿環時讓機翼左右傾斜不超過 10°。</p></section>
@@ -142,6 +232,11 @@ urls.append(page('/guide/', 'zh-Hant', '飛向日本遊戲攻略｜自動觀光�
 # ── 航線介紹 ──
 route_body = '''<section class="card"><h2>三條觀景航線</h2>
 <p>輕鬆飛行、自動觀光與療癒飛行都會飛過台北 101。接下來的景點由目的地和支線決定，每站都有一次拍照加分的機會。</p>
+<div class="routeChoice">
+  <a href="/?dest=NRT"><svg class="dIcon" aria-hidden="true"><use href="/assets/airline.svg#tokyo"/></svg>飛往東京</a>
+  <a href="/?dest=KIX"><svg class="dIcon" aria-hidden="true"><use href="/assets/airline.svg#osaka"/></svg>飛往大阪</a>
+  <a href="/?dest=OKA"><svg class="dIcon" aria-hidden="true"><use href="/assets/airline.svg#okinawa"/></svg>飛往沖繩</a>
+</div>
 <h3>東京成田 · NRT</h3><p>從台北 101 轉往富士山。等雪頂移到機身上方再按快門，入夜後從東京的街廓間找到晴空塔。「隅田川花見」支線在入夜前飛過櫻堤與紅橋。直線約 2,180 公里。</p>
 <h3>大阪關西 · KIX</h3><p>飛過台北 101 後，看屋久島的山稜延伸入海。飛越明石海峽大橋時，試著把兩座橋塔一起收進畫面。「神戶港夜航」支線會接著飛往點燈的港灣。直線約 1,720 公里。</p>
 <h3>沖繩那霸 · OKA</h3><p>從台北 101 飛向慶良間群島，選「東北角追日」支線還會先經過龜山島。接著沿沖繩西海岸觀察淺灘與深海的色差。切換機翼視角，可以看到海岸線從機翼下方掠過。直線約 650 公里。</p>
@@ -150,7 +245,7 @@ route_body = '''<section class="card"><h2>三條觀景航線</h2>
 <tr><th>出發</th><td>臺灣桃園國際機場（TPE / RCTP），遊戲使用 05R 跑道起飛</td></tr>
 <tr><th>抵達</th><td>東京成田國際機場（NRT / RJAA），遊戲使用 34L 跑道 ILS 進場</td></tr>
 <tr><th>直線距離</th><td>約 2,180 公里（約 1,180 海里）</td></tr>
-<tr><th>實際航班時間</th><td>一般約 3 小時左右（依風向與航路而定）</td></tr>
+<tr><th>航程時間參考</th><td>約 3 小時，依風向與航路而定，僅作為遊戲背景資料</td></tr>
 <tr><th>遊戲時間</th><td>自動觀光約 4 分鐘，輕鬆飛行約 5 分鐘，登機與滑行另計</td></tr>
 </table></section>
 <section class="card"><h2>地形與場景</h2><p>山脈與海岸使用公開高程資料與 NASA Blue Marble 地表影像。市區建築、橋梁、雪線和淺灘由遊戲繪製，地標大小與場景細節經過調整，方便玩家在小螢幕辨識。</p></section>
@@ -169,16 +264,17 @@ urls.append(page('/route/', 'zh-Hant', '桃園飛東京成田、大阪關西、�
 
 # ── 常見問題 ──
 qas = [
+    ('這是真實航班嗎？', '這是虛構航班，僅供遊戲模擬。登機證、飛行時間與航線安排都屬於遊戲內容，無法用來訂位、登機或查詢實際班機。'),
     ('「飛向日本」要錢嗎？需要下載嗎？', '完全免費，不需要下載或註冊，用手機或電腦的瀏覽器打開 airplane.sectools.tw 就能玩。'),
     ('手機怎麼操作？', '直拿與橫拿都可以。拖曳即可轉向，也能在設定改成方向按鈕，或使用支援的手機傾斜操控。'),
-    ('只想看風景，可以全程自動嗎？', '點機型下方的「輕鬆飛行」，選「自動觀光」可以自己切換鏡頭、拍照或接手操控。選「療癒飛行」會自動運鏡與拍照。輕觸畫面或按 I 可恢復介面，按 O 關閉自動穿環。'),
+    ('只想看風景，可以全程自動嗎？', '點「飛行模式」，選「自動觀光」可以自己切換鏡頭、拍照或接手操控。選「療癒飛行」會自動運鏡與拍照。輕觸畫面或按 I 可恢復介面，按 O 關閉自動穿環。'),
     ('一局要玩多久？', '從跑道開始，自動觀光約 4 分鐘，輕鬆飛行約 5 分鐘。可在飛行設定選擇是否加上登機與滑行。專業模式依實際操作而定。'),
     ('可以飛哪些航線？', '三條航線都從桃園出發，分別飛往東京成田、大阪關西與沖繩那霸。'),
     ('如何保留照片？', '觀景時按下拍照，結算時點選相片即可下載。「旅行護照」裡的「攝影圖鑑」會在本機瀏覽器保存各景點最新一張照片，沒有上傳到伺服器。若瀏覽器不允許儲存，請在結算時直接下載。'),
     ('為什麼有分數卻沒破紀錄？', '使用自動觀光、療癒飛行、途中開啟自動穿環，或從跳關選單切換階段，都可以賺金幣，但不會更新個人或今日最佳成績。輕鬆飛行內建的自動起降不影響紀錄。'),
     ('遊戲裡的地形是真的嗎？', '山脈與海岸參考 USGS、NOAA 的公開高程資料與 NASA Blue Marble 影像。城市和地標為遊戲場景，觀景航段會直接切換到拍照地點。'),
     ('資安航空是真的航空公司嗎？', '不是。「資安航空 SecTools Airlines」是 sectools.tw 為這款遊戲設計的虛構航空公司，與任何真實航空公司無關。'),
-    ('怎麼解鎖支線？', '飛抵目的地就能累計里程，滿 650、1,700、3,500 公里會依序開放沖繩、大阪、東京的觀景支線。點機型下方的「航線任務」切換行程。使用跳關選單不累計里程。'),
+    ('怎麼解鎖支線？', '飛抵目的地就能累計里程，滿 650、1,700、3,500 公里會依序開放沖繩、大阪、東京的觀景支線。點「航線任務」切換行程。使用跳關選單不累計里程。'),
     ('進度會保存嗎？', '里程、紀念章、金幣、塗裝、成就與最佳分數會存在你這台裝置的瀏覽器中。換裝置或清除瀏覽器資料後會重新開始。'),
     ('沒有聲音或語音廣播怎麼辦？', '請確認手機沒有開靜音，並在遊戲內開啟語音與音樂按鈕。語音使用裝置內建的英文語音，聲音會因裝置而異。'),
     ('這是誰做的？', '由 sectools.tw 製作與維護，也歡迎試試同系列的「資安航空扭蛋」gacha-sho.sectools.tw。'),
@@ -189,24 +285,103 @@ urls.append(page('/faq/', 'zh-Hant', '常見問題：免費嗎？手機能玩嗎
                  '常見問題', '資安航空・服務台', '關於費用、手機操作、遊戲時間、真實地形與資料保存的常見問題。', faq_body, [faq_ld(qas)]))
 
 # ── English ──
-en_body = '''<section class="card"><h2>Choose your flight</h2>
-<p>Take off from Taiwan Taoyuan and fly to Tokyo Narita, Osaka Kansai or Okinawa Naha. The game interface is in Traditional Chinese.</p>
+en_body = '''<section class="card"><h2>How to play</h2>
+<p>Take off from Taiwan Taoyuan and fly to Tokyo Narita, Osaka Kansai or Okinawa Naha. In-flight menus are in Traditional Chinese. Choose a mode on your boarding pass, then press Start flight.</p>
 <h3>Casual flight · 輕鬆飛行</h3><p>Takeoff and landing are automatic. Drag or use the arrow keys to fly through eight rings on the climb and eight more on approach. Aim for the center to score a PERFECT. Chain hits for up to a ×5 multiplier.</p>
 <h3>Sightseeing · 自動觀光</h3><p>The plane flies itself from takeoff to landing in about four minutes. Press O to toggle automatic guidance. Steer during a ring section to take over. Assisted flights earn coins but do not set records.</p>
 <h3>Cinematic flight · 療癒飛行</h3><p>Watch the landscape with music, ambient sounds and automatic shots. Tap the screen or press I to restore the controls. The plane stays on autopilot until you take over.</p>
 <h3>Professional · 專業模式</h3><p>Manage the throttle, gear, flaps and autopilot along a full route. Use a keyboard and open the controls guide in the mode menu.</p></section>
-<section class="card"><h2>Photo stops and scenic detours</h2><p>Casual and sightseeing flights include three short flybys. Start at Taipei 101, then pass Mount Fuji and Tokyo Skytree, Yakushima and the Akashi Kaikyo Bridge, or the Kerama Islands and the west coast of Okinawa.</p>
-<p>Press C to change views. In the landmark view, tap the camera or press F for 100 points per stop. Wait for the gold zone to earn 300 instead. Your passport (旅行護照) keeps the latest photo of each stop in this browser. Download favorites before clearing site data.</p><p>Landing earns a city stamp and mileage, including on automated flights. The stage jump menu disables both rewards. At 650, 1,700 and 3,500 km, choose 航線任務 to add a fourth stop on the Okinawa, Osaka and Tokyo routes respectively.</p></section>'''
-urls.append(page('/en/', 'en', 'Fly to Japan | Free 3D Flight Game | SecTools Airlines',
-                 'Fly from Taipei to Tokyo, Osaka or Okinawa in a browser. Try automatic sightseeing, fly through rings and take photos of the scenery.',
-                 'Fly to Japan', 'SecTools Airlines', 'From Taipei to Tokyo, Osaka or Okinawa. Play in your browser on mobile or desktop.',
-                 en_body, [{'@context': 'https://schema.org', '@type': 'VideoGame', 'name': 'Fly to Japan', 'url': SITE + '/', 'inLanguage': 'zh-Hant',
-                            'genre': ['Simulation', 'Casual'], 'gamePlatform': ['Web browser', 'iOS', 'Android'],
-                            'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'},
-                            'author': {'@type': 'Organization', 'name': 'sectools.tw', 'url': 'https://sectools.tw/'}}],
-                 cta='Play now'))
+<section class="card"><h2>Destinations</h2><p>Casual and sightseeing flights include three short flybys. Start at Taipei 101, then pass Mount Fuji and Tokyo Skytree, Yakushima and the Akashi Kaikyo Bridge, or the Kerama Islands and the west coast of Okinawa.</p>
+<p>Press C to change views. In the landmark view, tap the camera or press F for 100 points per stop. Wait for the gold zone to earn 300 instead. Your passport (旅行護照) keeps the latest photo of each stop in this browser. Download favorites before clearing site data.</p><p>Landing earns a city stamp and mileage, including on automated flights. The stage jump menu disables both rewards. At 650, 1,700 and 3,500 km, choose Itinerary to add a fourth stop on the Okinawa, Osaka and Tokyo routes respectively.</p></section>'''
+game = Path(ROOT, 'index.html')
+zh = game.read_text(encoding='utf-8')
+def insert_terminal(html, en):
+    fragment = '\n'.join(line for line in terminal(en).splitlines() if line.strip())
+    return re.sub(r'<!-- terminal -->.*?<!-- /terminal -->',
+                  lambda match: '<!-- terminal -->\n' + fragment + '\n<!-- /terminal -->', html, flags=re.S)
 
-urls.insert(1, SITE + '/live/')   # 即時航班地圖（手寫頁面，不由本腳本產生）
+zh = insert_terminal(zh, False)
+game.write_text(zh, encoding='utf-8')
+# 英文版共用遊戲 DOM、存檔與模組，從根目錄讀取遊戲的相對資源。
+def english_game(source):
+    title = 'Fly to Japan | Free 3D flight simulator | SecTools Airlines'
+    description = 'Fly a fictional flight from Taipei to Tokyo, Osaka or Okinawa. Take the controls or watch the scenery on autopilot in this free browser game.'
+    url = SITE + '/en/'
+    ld = {'@context': 'https://schema.org', '@type': 'VideoGame', 'name': 'Fly to Japan',
+          'url': url, 'inLanguage': ['en', 'zh-Hant'], 'description': description,
+          'genre': ['Simulation', 'Casual'], 'gamePlatform': ['Web browser', 'iOS', 'Android'],
+          'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'},
+          'author': {'@type': 'Organization', 'name': 'sectools.tw', 'url': 'https://sectools.tw/'}}
+    html = insert_terminal(source, True).replace('lang="zh-Hant">', 'lang="en">', 1)
+    head = f"""<base href="/">
+<title>{title}</title>
+<meta name="theme-color" content="#d0e6da">
+<meta name="description" content="{description}">
+<meta name="author" content="sectools.tw">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="{url}">
+{HREFLANG}<meta property="og:type" content="website">
+<meta property="og:site_name" content="SecTools Airlines">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="{url}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{description}">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{json.dumps(ld)}</script>
+"""
+    html = html[:html.index('<title>')] + head + html[html.index('<link rel="icon"'):]
+    html = html.replace('https://sectools.tw/support', 'https://sectools.tw/en/support').replace('小額贊助','Donate')
+    guide, routes = en_body.split('</section>\n')
+    faq = """<h2>Flight FAQ</h2>
+<h3>How long is a flight?</h3><p>Allow about five minutes for casual play or four for sightseeing. Boarding and taxiing add time. Professional mode follows the full route.</p>
+<h3>Is this a real flight?</h3><p>No. SecTools Airlines and its flights are fictional. This is a free browser game for entertainment only.</p>
+<h3>Can I play on my phone?</h3><p>Yes. Drag to steer, or choose buttons in Settings. For professional mode, use a keyboard.</p>
+<h3>Where is my progress saved?</h3><p>Coins, mileage and photos stay in this browser. Download your photos before clearing site data.</p>"""
+    dialogs = ''.join(f'<dialog id="{key}" aria-label="{label}"><button class="dismiss" aria-label="Close">×</button>{body}</dialog>\n'
+                      for key,label,body in [('guideEn','How to play',guide+'</section>'),
+                          ('routesEn','Destinations',routes), ('faqEn','FAQ',faq)])
+    html = html.replace('<!-- /terminal -->', dialogs)
+    html = re.sub(r'<details class="settings">.*?</details>', """<details class="settings">
+      <summary>Professional controls</summary>
+      <p>Hold R for full thrust. At 150 kt, pull up with S or ↓. Retract the gear with G and the flaps with Z. Above 400 ft, press K, U and N for autopilot, autothrottle and navigation.</p>
+      <p>Use T and Y to change time speed. On approach set ALT to 3,000 and SPD to 180, then press L for ILS.</p>
+      <p>W A S D · steer<br>R / F · thrust<br>Z / X · flaps<br>Space / H · brakes / spoilers<br>C / M / P · camera / map / pause</p>
+    </details>""", html, flags=re.S)
+    translations = {
+        '飛行設定':'Flight settings', '飛行時段':'Time of day', '沿途光影':'Scenic', '白天':'Day', '日出':'Dawn',
+        '夕陽':'Sunset', '夜晚':'Night', '隨機':'Random', '天氣':'Weather', '動態':'Dynamic', '晴天':'Clear', '雨天':'Rain',
+        '沿途光影會隨觀景航段轉換時段，專業模式則維持白天。動態天氣在爬升途中帶來一場陣雨。':'Scenic lighting changes at each landmark. Professional mode stays in daylight with this option. Dynamic weather brings a shower on the climb.',
+        '輕鬆模式操控':'Casual controls','操控方式':'Controls','拖曳操控':'Drag','按鈕操控':'Buttons',
+        '起飛流程':'Departure','登機與滑行':'Board and taxi','直接起飛':'Start on runway',
+        '療癒飛行、自動觀光、今日挑戰與專業模式從跑道出發。':'Only casual flights include boarding. All other flights start on the runway.',
+        '航線任務':'Itinerary','本趟任務':'Flight missions','旅行護照':'Passport','升級進度':'Rank progress','護照頁面':'Passport pages',
+        '飛行紀錄':'Logbook','攝影圖鑑':'Photo album','城市紀念章':'City stamps','觀景支線與任務':'Detours and missions',
+        '飛抵目的地，累計里程解鎖支線。從大廳的「航線任務」選擇行程。打勾代表已完成的任務。':'Land at your destination to earn miles and unlock detours. Choose one under Itinerary. Checkmarks indicate completed missions.',
+        '旅途相片':'Your photos','每個景點保留最新一張照片。點選照片可放大與下載。':'The most recent photo of each stop is saved. Select a photo to view or download it.',
+        '下載照片':'Download photo','飛行模式':'Flight mode','輕鬆飛行':'Casual',
+        '自動起降。拖曳或用方向鍵穿過圓環，巡航時拍照加分。':'Takeoff and landing are automatic. Drag or use the arrow keys to fly through rings. Photograph landmarks for extra points.',
+        '自動觀光':'Sightseeing','從跑道出發，自動穿環、賞景與降落。隨時可接手，保留金幣，分數不列入紀錄。':'Fly and land on autopilot. Take over at any time. You earn coins but cannot set a record.',
+        '療癒飛行':'Cinematic','全程自動，電影運鏡與輕音樂。隱藏介面，沿途自動拍照。輕觸畫面或按 I 可恢復介面。':'Watch the scenery with music and automatic photography. Tap or press I to restore the controls.',
+        '專業模式':'Professional','自行操控油門、襟翼和起落架，建議使用鍵盤。':'Manage the throttle, flaps and landing gear. A keyboard is recommended.',
+        '今日挑戰':'Daily flight','每天一條指定航線，使用 A320 挑戰相同的圓環排列與天氣。自動飛行和跳關不計入最佳分數。':'Fly an A320 on a new course each day. Using autopilot or skipping stages disqualifies the score.',
+        '開始挑戰':'Start challenge','準備飛行中…':'Preparing for departure…','正在載入 3D 場景':'Loading the 3D world','重新載入':'Reload',
+        '機庫與扭蛋':'Hangar','用飛行賺到的金幣轉扭蛋，收集限定塗裝。金幣':'Spend coins to collect liveries. Coins',
+        '已收集':'Collected','轉一次扭蛋':'Draw a livery','資安航空標準塗裝':'SecTools standard livery',
+        '成就':'Achievements','資安航空扭蛋 ↗':'Airlines Gacha ↗','完成':'Done','關閉':'Close'
+    }
+    # 僅翻譯大廳選單中的完整文字節點。飛行中保留原版遊戲。
+    def localize(match):
+        return re.sub(r'(?<=>)[^<>]+(?=<)|(?<=aria-label=")[^"]+(?=")',
+                      lambda m: translations.get(m[0].strip(), m[0]), match[0])
+    html = re.sub(r'<dialog id="(?:preferences|journey|passport|print|modes|challenge|loading|hangar)".*?</dialog>', localize, html, flags=re.S)
+    html = html.replace('・ 已收集', '· Collected')
+    html = re.sub(r'<noscript>.*?</noscript>', '<noscript>Please enable JavaScript to play Fly to Japan.</noscript>', html)
+    return html
+
+
+Path(ROOT, 'en', 'index.html').write_text(english_game(zh), encoding='utf-8')
+
+urls.append(SITE + '/en/')
 with open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8') as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
     for u in urls:

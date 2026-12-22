@@ -1,16 +1,21 @@
-import { CHAPTERS } from './journeys.js?v=20261220042122';
-import { openPassport, showItinerary } from './passport.js?v=20261220042122';
-import { DESTS } from './geo.js?v=20261220042122';
-import { progress, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261220042122';
-import { GameAudio } from './audio.js?v=20261220042122';
+import { t, chapterText, badgeText, paintName } from './terminal-text.js?v=20261222120311';
+import { CHAPTERS } from './journeys.js?v=20261222120311';
+import { openPassport, showItinerary } from './passport.js?v=20261222120311';
+import { DESTS } from './geo.js?v=20261222120311';
+import { progress, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261222120311';
+import { GameAudio } from './audio.js?v=20261222120311';
 
 const $ = (id) => document.getElementById(id);
 const menu = $('menu');
 const data = progress.data;
+const initialRoute = new URLSearchParams(location.search).get('dest');
+if (Object.hasOwn(DESTS, initialRoute)) data.dest = initialRoute;
 export const audio = new GameAudio();
 let mode = 'casual';
-let preview;
-const updatePreview = () => preview?.(data.plane, data.tod, data.weather);
+let game;
+const updatePreview = () => {
+  if (menu.classList.contains('apron')) game?.previewStand(data.plane, data.tod, data.weather);
+};
 data.branches ||= {};
 const hasBranch = () => mode !== 'pro' && !!data.branches[data.dest] && data.passport.km >= CHAPTERS[data.dest].km;
 
@@ -32,34 +37,40 @@ function choose(key, value) {
   else data[key] = selected.dataset[key];
   if (key === 'dest' || key === 'mode') {
     const dest = DESTS[data.dest];
-    $('chapterLabel').textContent = hasBranch() ? CHAPTERS[data.dest].extra : '航線任務';
+    if (menu.dataset.city !== dest.code) {
+      menu.dataset.city = dest.code;
+      if (!menu.classList.contains('apron') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        for (const layer of menu.querySelectorAll('.mount, .coast, .landmark, .sunrise')) {
+          layer.animate?.([{ opacity:0, translate:'0 12px' }, { opacity:1, translate:'0 0' }],
+            { duration:640, easing:'cubic-bezier(.18,.7,.25,1)' });
+        }
+      }
+    }
+    $('chapterLabel').textContent = mode === 'pro' ? t('完整航路', 'Full route') :
+      hasBranch() ? chapterText(data.dest, CHAPTERS[data.dest]).extra : t('經典航線', 'Classic route');
     $('arrivalCode').textContent = dest.code;
-    $('arrivalName').textContent = dest.zh;
-    $('destInfo').textContent = dest.timeZh;
+    $('arrivalName').textContent = t(dest.zh, dest.city);
+    const minutes = mode === 'casual' ? 5 : 4;
+    $('destInfo').textContent = mode === 'pro' ? t('可加速飛行', 'Time warp available') :
+      t(`遊戲約 ${minutes} 分鐘`, `~${minutes} min of play`);
     $('flightDistance').textContent = dest.km.toLocaleString() + ' km';
   }
   if (key === 'plane') {
-    $('aircraftLabel').textContent = { narrow:'A320', wide:'B777', biz:'商務噴射機', paper:'紙飛機' }[data.plane];
+    $('aircraftLabel').textContent = selected.querySelector('b').textContent;
     updatePreview();
   }
   if (key === 'mode') {
     $('modeLabel').textContent = selected.querySelector('b').textContent;
-    $('startBtn').querySelector('span').textContent = { casual:'開始飛行', auto:'開始自動觀光', cinema:'開始療癒飛行', pro:'開始專業模式' }[mode];
+    $('startBtn').querySelector('span').textContent = t(
+      { casual:'開始飛行', auto:'開始自動觀光', cinema:'開始療癒飛行', pro:'開始專業模式' }[mode],
+      { casual:'Start flight', auto:'Start sightseeing', cinema:'Start cinematic flight', pro:'Start professional flight' }[mode]);
   }
   if (key === 'tod' || key === 'weather' || key === 'mode') {
     updatePreview();
     const label = (k) => document.querySelector(`[data-${k}][aria-pressed=true]`)?.textContent;
-    const time = mode === 'pro' && data.tod === 'story' ? '白天' : label('tod');
-    $('conditions').textContent = time + '・' + label('weather');
+    const time = mode === 'pro' && data.tod === 'story' ? t('白天','Day') : label('tod');
+    $('conditions').textContent = time + t('・',' · ') + label('weather');
   }
-}
-
-const panel = menu.querySelector('.homePanel');
-if (matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches) {
-  panel.addEventListener('pointermove', event => {
-    const box = panel.getBoundingClientRect();
-    panel.style.setProperty('--glint', Math.round(100 * (event.clientX - box.left) / box.width) + '%');
-  });
 }
 
 const showPaper = () => document.querySelector('[data-plane="paper"]').classList.remove('hidden');
@@ -72,7 +83,7 @@ document.querySelector('.brandPill').onclick = () => {
   if (taps === 7) {
     data.secret = [...new Set([...(data.secret || []), 'paper'])];
     showPaper(); choose('plane', 'paper'); progress.save(); achieve('paper');
-    toast('隱藏機型解鎖！紙飛機已就緒');
+    toast(t('隱藏機型解鎖！紙飛機已就緒','Paper plane unlocked!'));
   }
 };
 
@@ -80,7 +91,7 @@ for (const key of ['dest', 'plane', 'mode', 'tod', 'weather', 'ctrl', 'intro']) 
   choose(key, key === 'intro' ? data.intro ?? (data.flights ? 'runway' : 'gate') : data[key]);
   document.querySelectorAll(`[data-${key}]`).forEach((b) => b.onclick = () => {
     choose(key, b.dataset[key]); progress.save();
-    if (key === 'mode') b.closest('dialog').close();
+    if (key === 'mode' || key === 'plane') b.closest('dialog').close();
   });
 }
 
@@ -103,10 +114,10 @@ document.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => {
     });
   } else if (box.id === 'challenge') {
     const plan = dailyPlan();
-    const light = {day:'白天', dawn:'日出', night:'夜晚'}[plan.tod];
-    $('dailyRoute').textContent = `桃園 → ${DESTS[plan.dest].zh} · ${light} · ${plan.weather === 'rain' ? '雨天' : '晴天'}`;
+    const light = {day:t('白天','Day'), dawn:t('日出','Dawn'), night:t('夜晚','Night')}[plan.tod];
+    $('dailyRoute').textContent = `${t('桃園', 'Taipei')} → ${t(DESTS[plan.dest].zh, DESTS[plan.dest].city)} · ${light} · ${plan.weather === 'rain' ? t('雨天','Rain') : t('晴天','Clear')}`;
     const best = data.daily?.date === todayKey() ? data.daily.best : 0;
-    $('dailyInfo').textContent = '今天最佳 ' + best.toLocaleString() + ' 分';
+    $('dailyInfo').textContent = t('今天最佳 ', "Today's best · ") + best.toLocaleString();
   } else if (box.id === 'hangar') {
     refreshCoins();
     $('spinOut').replaceChildren();
@@ -121,21 +132,35 @@ document.querySelectorAll('dialog:not(#loading)').forEach((box) => box.addEventL
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) box.close();
 }));
 
-$('preferences').addEventListener('toggle', () => {
-  if ($('preferences').open) $('preferences').scrollIntoView({ block:'nearest' });
-});
 $('distanceSummary').textContent = data.passport.km.toLocaleString() + ' km';
-$('dailySummary').textContent = data.daily?.date === todayKey() ? '最佳 ' + data.daily.best.toLocaleString() : '每日指定航線';
+$('dailySummary').textContent = data.daily?.date === todayKey() ? t('最佳 ','Best ') + data.daily.best.toLocaleString() : t('每日指定航線','New each day');
 
-// 首頁與遊戲共用同一個 3D 場景。模組下載期間選單仍可使用。
-const sceneReady = import('./main.js?v=20261220042122').then(game => {
-  preview = game.previewStand;
-  updatePreview();
+// 開啟停機坪或起飛時才載入 Three.js。兩個入口共用同一個場景。
+async function loadScene() {
+  game ??= await import('./main.js?v=20261222120311');
   return game;
-}).catch(error => {
-  console.error(error);
-  return null;
-});
+}
+const previewBtn = $('previewBtn');
+previewBtn.onclick = async () => {
+  previewBtn.disabled = true;
+  const caption = previewBtn.querySelector('span');
+  try {
+    if (!game) {
+      caption.textContent = t('載入中…','Loading…');
+      await loadScene();
+    }
+    const active = menu.classList.toggle('apron');
+    previewBtn.setAttribute('aria-pressed', String(active));
+    caption.textContent = active ? t('回到插畫','Illustration') : t('3D 停機坪','3D preview');
+    updatePreview();
+  } catch (error) {
+    console.error(error);
+    caption.textContent = t('3D 停機坪','3D preview');
+    toast(t('請確認網路連線和 WebGL 支援。', 'Check your connection and WebGL support.'));
+  } finally {
+    previewBtn.disabled = false;
+  }
+};
 
 async function launch(daily) {
   const plan = daily ? dailyPlan() : { dest:data.dest, plane:data.plane, mode, tod:data.tod, weather:data.weather, branch:hasBranch() };
@@ -145,16 +170,15 @@ async function launch(daily) {
   try {
     audio.init();
     if (plan.mode !== 'pro' && window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance(''));
-    const game = await sceneReady;
-    if (!game) throw new Error('3D 場景未就緒');
+    await loadScene();
     game.startGame(plan);
     loading.close();
     menu.classList.add('hidden');
   } catch (err) {
     console.error(err);
     audio.suspend();
-    $('loadTitle').textContent = '無法啟動飛行';
-    $('loadInfo').textContent = '請確認網路連線，並使用支援 WebGL 的瀏覽器再試一次。';
+    $('loadTitle').textContent = t('無法啟動飛行','Unable to start your flight');
+    $('loadInfo').textContent = t('請確認網路連線，並使用支援 WebGL 的瀏覽器再試一次。','Check your connection and use a browser with WebGL support.');
     $('retry').classList.remove('hidden');
   }
 }
@@ -169,7 +193,7 @@ addEventListener('keydown', (e) => {
 
 export function achieve(id) {
   const a = progress.unlock(id);
-  if (a) { setTimeout(() => toast(`成就解鎖 · ${a.name}`), 400); audio.chime(); }
+  if (a) { setTimeout(() => toast(t('成就解鎖 · ','Unlocked · ') + badgeText(a).name), 400); audio.chime(); }
 }
 
 let toastTimer;
@@ -191,18 +215,18 @@ export function refreshCoins() {
   grid.innerHTML = LIVERIES.map((l) => {
     const own = progress.data.owned.includes(l.id), sel = progress.data.livery === l.id;
     return `<button class="liv ${own ? '' : 'locked'} ${sel ? 'sel' : ''}" data-liv="${l.id}" ${own ? '' : 'disabled'}>
-      <i style="background:#${l.color.toString(16).padStart(6, '0')}"></i><span>${own ? l.name : '？？？'}</span><em style="color:${RARITY_COL[l.rarity]}">${l.rarity}</em></button>`;
+      <i style="background:#${l.color.toString(16).padStart(6, '0')}"></i><span>${own ? paintName(l) : '？？？'}</span><em style="color:${RARITY_COL[l.rarity]}">${l.rarity}</em></button>`;
   }).join('');
   document.getElementById('ownCount').textContent = `${progress.data.owned.length}/${LIVERIES.length}`;
   document.getElementById('achCount').textContent = `${progress.data.ach.length}/${ACHIEVEMENTS.length}`;
-  document.getElementById('achList').innerHTML = ACHIEVEMENTS.map((a) => {
+  document.getElementById('achList').innerHTML = ACHIEVEMENTS.map(badgeText).map((a) => {
     const got = progress.data.ach.includes(a.id);
     const badge = got ? (a.secret ? 'trophy' : 'earned') : (a.secret ? 'secret' : 'locked');
-    return `<div class="${got ? '' : 'lock'}"><svg class="glyph" role="img" aria-label="${got ? '已解鎖' : '未解鎖'}"><use href="assets/airline.svg#${badge}"/></svg><span>${got || !a.secret ? a.name : '隱藏成就'}<small>${got || !a.secret ? a.desc : '自己去找找看吧'}</small></span></div>`;
+    return `<div class="${got ? '' : 'lock'}"><svg class="glyph" role="img" aria-label="${got ? t('已解鎖','Unlocked') : t('未解鎖','Locked')}"><use href="assets/airline.svg#${badge}"/></svg><span>${got || !a.secret ? a.name : t('隱藏成就','Secret')}<small>${got || !a.secret ? a.desc : t('自己去找找看吧','Explore to unlock')}</small></span></div>`;
   }).join('');
   const spin = document.getElementById('spinBtn');
   spin.disabled = progress.data.coins < GACHA_COST;
-  spin.textContent = progress.data.coins < GACHA_COST ? `金幣不足（需要 ${GACHA_COST}）` : `轉一次扭蛋（${GACHA_COST} 金幣）`;
+  spin.textContent = progress.data.coins < GACHA_COST ? t(`金幣不足（需要 ${GACHA_COST}）`, `Requires ${GACHA_COST} coins`) : t(`轉一次扭蛋（${GACHA_COST} 金幣）`,`Draw a livery · ${GACHA_COST} coins`);
 }
 $('companyLivery').onclick = () => {
   progress.select('company'); refreshCoins(); updatePreview();
@@ -221,8 +245,8 @@ document.getElementById('spinBtn').addEventListener('click', () => {
   out.innerHTML = '<div class="ball"></div>';
   setTimeout(() => {
     out.className = 'capsule open';
-    out.innerHTML = `<div class="prize" style="--c:#${r.got.color.toString(16).padStart(6, '0')}"><i></i><b>${r.got.name}</b>
-      <em style="color:${RARITY_COL[r.got.rarity]}">${r.got.rarity}</em><small>${r.dup ? '已擁有，退還 100 金幣' : '新塗裝已套用！'}</small></div>`;
+    out.innerHTML = `<div class="prize" style="--c:#${r.got.color.toString(16).padStart(6, '0')}"><i></i><b>${paintName(r.got)}</b>
+      <em style="color:${RARITY_COL[r.got.rarity]}">${r.got.rarity}</em><small>${r.dup ? t('已擁有，退還 100 金幣','Duplicate · 100 coins returned') : t('新塗裝已套用！','New livery applied!')}</small></div>`;
     audio.chime(); updatePreview();
     if (progress.data.owned.length >= 4) achieve('collector');
     if (r.got.id === 'gold') achieve('ssr');

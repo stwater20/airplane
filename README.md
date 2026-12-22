@@ -1,12 +1,12 @@
 # 飛向日本｜資安航空
 
-瀏覽器 3D 飛行遊戲（Three.js）。從桃園出發，飛往東京成田、大阪關西或沖繩那霸。
+瀏覽器 3D 飛行遊戲（Three.js）。所有航班皆為虛構，僅供遊戲模擬。從桃園出發，飛往東京成田、大阪關西或沖繩那霸。
 
 [線上遊玩](https://airplane.sectools.tw/) · [操作說明](guide/index.html) · [插畫素材與提示詞](assets/art/README.md)
 
 ## 選擇航班
 
-在停機坪預覽機型和塗裝，切換目的地可查看機場代碼、航程與航班時間。標準塗裝為深綠色，已儲存的塗裝會保留。從「機庫與扭蛋」可隨時切換標準塗裝，不影響八款收藏塗裝的抽取機率。
+在[中文首頁](https://airplane.sectools.tw/)或[英文大廳](https://airplane.sectools.tw/en/)切換目的地，插畫與登機證會一起更新。點「3D 停機坪」可預覽機型和塗裝。遊戲飛行介面為繁體中文。標準塗裝為深綠色，已儲存的塗裝會保留。從「機庫與扭蛋」可隨時切換標準塗裝，不影響八款收藏塗裝的抽取機率。
 
 ## 輕鬆飛行與自動觀光
 
@@ -77,7 +77,7 @@ python3 -m http.server 8000
 
 然後開啟 [本機預覽](http://localhost:8000/)。首頁的 3D 停機坪與遊戲共用 Three.js 場景。
 
-修改攻略或航線頁時，編輯 `scripts/build_pages.py` 並執行 `python3 -I scripts/build_pages.py`。更新遊戲模組後，執行 `sh scripts/bump-version.sh` 同步靜態與動態匯入的版本戳記。
+大廳、導覽與說明頁共用 `scripts/build_pages.py` 裡的範本。執行 `python3 -I scripts/build_pages.py` 會更新首頁標記區塊，並從中文版產生英文頁、各說明頁與網站地圖。更新遊戲模組後，執行 `sh scripts/bump-version.sh` 同步靜態與動態匯入的版本戳記並重新產生頁面。
 
 執行 `node --test scripts/journeys.test.mjs` 可檢查主支線景點、沿途光影、升級門檻與舊存檔轉換，無需安裝額外套件。
 

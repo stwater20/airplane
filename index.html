@@ -2,12 +2,12 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>飛向日本：桃園飛東京、大阪、沖繩 3D 飛行模擬小遊戲｜資安航空 SecTools Airlines（sectools.tw）</title>
-<meta name="theme-color" content="#102e30">
+<meta name="theme-color" content="#d0e6da">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="免費線上 3D 飛行模擬小遊戲：從臺灣桃園機場（TPE）飛往東京成田、大阪關西或沖繩那霸。手機、電腦瀏覽器直接玩，穿越金色圓環、巡航拍照或全程自動觀光。由 sectools.tw 製作與維護。">
+<meta name="description" content="免費線上 3D 飛行模擬小遊戲，所有航班皆為虛構。從臺灣桃園機場（TPE）飛往東京成田、大阪關西或沖繩那霸。手機、電腦瀏覽器直接玩，穿越金色圓環、巡航拍照或全程自動觀光。由 sectools.tw 製作與維護。">
 <meta name="keywords" content="飛行模擬, 飛行遊戲, 線上遊戲, 免費小遊戲, 手機遊戲, 桃園機場, 成田機場, 東京, 開飛機, flight simulator, sectools">
 <meta name="author" content="sectools.tw">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -31,7 +31,7 @@
   "name": "飛向日本：桃園飛東京、大阪、沖繩 3D 飛行模擬",
   "alternateName": "SecTools Airlines Flight Simulator",
   "url": "https://airplane.sectools.tw/",
-  "description": "免費線上 3D 飛行模擬小遊戲，從桃園飛往東京、大阪或沖繩，體驗穿環、拍照與自動觀光，手機與電腦瀏覽器皆可遊玩。",
+  "description": "免費線上 3D 飛行模擬小遊戲，所有航班皆為虛構。從桃園飛往東京、大阪或沖繩，體驗穿環、拍照與自動觀光，手機與電腦瀏覽器皆可遊玩。",
   "inLanguage": "zh-Hant",
   "genre": ["Simulation", "Casual"],
   "gamePlatform": ["Web browser", "iOS", "Android"],
@@ -42,7 +42,7 @@
   "publisher": { "@type": "Organization", "name": "sectools.tw", "url": "https://sectools.tw/" }
 }
 </script>
-<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="icon" href="assets/mark.svg?v=2" type="image/svg+xml">
 <style>
   :root {
     --accent: #00796d; --green: #30d158; --orange: #ff9f0a; --yellow: #ffd60a; --pink: #ff375f; --indigo: #5e5ce6; --teal: #84e6d5;
@@ -250,65 +250,6 @@
   .prize i { width: 64px; height: 64px; border-radius: 50%; background: var(--c); box-shadow: 0 0 30px var(--c); }
   .prize em { font-style: normal; font-weight: 800; } .prize small { color: var(--label2); }
 
-  /* ───── 首頁：即時 3D 背景＋玻璃面板 ───── */
-  .home { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px;
-    padding: calc(24px + var(--st)) 20px calc(24px + var(--sb)); overflow-y: auto;
-    background: linear-gradient(180deg, rgba(6,32,36,0.34) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.35) 100%); }
-  .home.hidden { display: none !important; }
-  .gl { position: relative; background: linear-gradient(160deg, rgba(54,78,81,.71), rgba(13,31,36,.81));
-    -webkit-backdrop-filter: blur(26px) saturate(85%); backdrop-filter: blur(26px) saturate(85%);
-    border: 1px solid rgba(255,255,255,0.22); box-shadow: 0 30px 80px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.35); }
-  .gl::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    background: radial-gradient(120% 60% at var(--glint,20%) 0%, rgba(239,255,255,0.11), transparent 60%); }
-  .homeHero { text-align: center; margin-bottom: auto; padding-top: 4vh; animation: rise .8s cubic-bezier(.2,.9,.3,1) both; }
-  .brandPill { cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; font-size: 13px; font-weight: 600;
-    background: rgba(255,255,255,0.14); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.22); }
-  .homeTitle { margin: 14px 0 6px; font: 800 clamp(48px, 12vw, 92px)/1 var(--sf); letter-spacing: -0.04em;
-    background: linear-gradient(180deg, #ffffff 30%, rgba(255,255,255,0.9)); -webkit-background-clip: text; background-clip: text; color: transparent;
-    text-shadow: 0 10px 40px rgba(0,40,90,0.35); }
-  .homeSub { margin: 0; font-size: clamp(15px, 2.4vw, 19px); color: rgba(255,255,255,0.88); text-shadow: 0 2px 12px rgba(0,0,0,0.45); }
-  .homePanel { width: 100%; max-width: 480px; border-radius: 32px; padding: 20px 18px 16px; animation: rise .7s .1s cubic-bezier(.2,.9,.3,1) both; }
-  .destCards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .destCard { position: relative; border: 1px solid rgba(255,255,255,0.16); border-radius: 20px; padding: 12px 6px 10px; cursor: pointer; color: #fff;
-    background: rgba(255,255,255,0.08); display: flex; flex-direction: column; align-items: center; gap: 2px; transition: transform .2s, background .2s, border-color .2s, box-shadow .2s; }
-  .destCard b { font-size: 15px; } .destCard small { font-size: 11px; color: rgba(255,255,255,0.65); }
-  .destCard.on { background: linear-gradient(160deg, rgba(0,119,107,0.55), rgba(0,82,76,0.74)); border-color: #8ce9d5;
-    box-shadow: 0 8px 24px rgba(0,119,107,0.35), inset 0 1px 0 rgba(255,255,255,0.4); transform: translateY(-2px); }
-  .destCard:active { transform: scale(0.97); }
-  .planeCards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
-  .planeCard { border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 8px 4px; cursor: pointer; color: #fff; background: rgba(255,255,255,0.06);
-    display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 12px; transition: background .2s, border-color .2s; }
-  .planeCard b { font-size: 13px; } .planeCard small { font-size: 10px; color: rgba(255,255,255,0.6); }
-  .planeCard.on { background: rgba(255,255,255,0.22); border-color: rgba(255,255,255,0.6); }
-  .destLine { text-align: center; font-size: 12px; color: rgba(255,255,255,0.7); margin: 10px 0 0; min-height: 16px; }
-  .startBig { position: relative; overflow: hidden; width: 100%; margin-top: 12px; border: 0; border-radius: 20px; padding: 17px; cursor: pointer;
-    font: 700 19px var(--sf); color: #fff; letter-spacing: 0.02em;
-    background: linear-gradient(112deg, #008675, #00695f); box-shadow: 0 12px 30px rgba(0,119,107,0.45), inset 0 1px 0 rgba(255,255,255,0.45); transition: transform .15s; }
-  .startBig:active { transform: scale(0.98); }
-  .startBig span { position: relative; z-index: 1; }
-  .startBig .shine { position: absolute; top: 0; left: -60%; width: 40%; height: 100%; transform: skewX(-20deg);
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.16), transparent); animation: shine 7.5s ease-in-out infinite; }
-  @keyframes shine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
-  .twoTiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-  .tileBtn { border: 1px solid rgba(255,255,255,0.16); border-radius: 20px; padding: 12px; text-align: left; cursor: pointer; color: #fff;
-    background: rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 2px; }
-  .tileBtn b { font-size: 15px; } .tileBtn small { font-size: 11px; color: rgba(255,255,255,0.65); }
-  .settings { margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 10px; }
-  .settings summary { text-align: left; font-size: 14px; color: rgba(255,255,255,0.8); }
-  .homeLinks { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin-top: 14px; font-size: 13px; }
-  .homeLinks a { color: #b1efe1; text-decoration: none; }
-  .homeCredit { text-align: center; font-size: 10px; color: rgba(255,255,255,0.45); margin: 10px 0 0; line-height: 1.5; }
-  .homeCredit a { color: rgba(255,255,255,0.7); }
-  @media (min-width: 900px) {
-    .home { flex-direction: row; align-items: center; justify-content: space-between; padding: 40px 6vw; }
-    .homeHero { text-align: left; margin: 0; padding: 0; max-width: 520px; }
-    .homePanel { max-width: 440px; }
-  }
-  @media (max-width: 599px) {
-    .home { padding: calc(16px + var(--st)) 0 0; gap: 10px; }
-    .homePanel { max-width: none; border-radius: 30px 30px 0 0; padding-bottom: calc(18px + var(--sb)); }
-    .homePanel .grabber { display: block; }
-  }
   #result .sheet { text-align: center; }
   #result h2 { font: 700 26px var(--sf); margin: 6px 0 8px; }
   #result p { color: var(--label2); line-height: 1.6; margin: 0; font-size: 15px; }
@@ -339,7 +280,9 @@
   }
   @media (max-width: 700px) { #fcu { top: 8px; right: 8px; transform: scale(.8); transform-origin: top right; } }
 </style>
-<link rel="stylesheet" href="assets/flight.css?v=20261220042122">
+<link rel="stylesheet" href="assets/flight.css?v=20261222120311">
+<link rel="stylesheet" href="/assets/terminal.css?v=2">
+<script defer src="/js/navigation.js?v=2"></script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -484,45 +427,76 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 <div id="fade"></div><div id="flash"></div>
 <div id="credits">地形：USGS SRTM/GMTED2010、NOAA ETOPO1（Mapzen/AWS Terrain Tiles）・地表影像：NASA Blue Marble（NASA GIBS）</div>
 
-<main id="menu" class="home">
-  <div class="homeHero">
-    <button class="brandPill"><img src="assets/mark.svg" width="24" height="24" alt="">資安航空 SecTools Airlines</button>
-    <h1 class="homeTitle">飛向日本</h1>
-    <p class="homeSub">從桃園起飛，前往東京、大阪或沖繩。</p>
+<!-- terminal -->
+<main id="menu" class="home" data-city="NRT">
+<div class="gate">
+  <div class="panorama" aria-hidden="true">
+    <i class="sunrise"></i><i class="cloudBank"></i>
+    <i class="mount"></i><i class="coast"></i><i class="landmark"></i>
+    <i class="airliner"></i><i class="grain"></i>
   </div>
-  <div class="homePanel gl">
-    <div class="grabber"></div>
-    <section class="boardingPass" aria-label="航班資訊">
-      <div class="flightNumber"><span>資安航空　123 號班機</span><span id="aircraftLabel"></span></div>
-      <div class="airports" aria-live="polite">
-        <div><strong>TPE</strong><small>台灣桃園</small></div>
-        <div class="elapsed"><span id="destInfo"></span><i aria-hidden="true"><svg class="jet" aria-hidden="true"><use href="assets/airline.svg#aircraft"/></svg></i><span id="flightDistance"></span></div>
-        <div><strong id="arrivalCode"></strong><small id="arrivalName"></small></div>
+  <header class="masthead">
+  <button class="wordmark brandPill"><img src="/assets/mark.svg?v=2" width="50" height="45" alt=""><span>資安航空<small>SECTOOLS AIRLINES</small></span></button>
+  <nav class="headLinks" id="headLinks"><a href="/guide/">遊戲攻略</a><a href="/route/">航線介紹</a><a href="/faq/">常見問題</a></nav>
+  <a class="locale" href="/en/"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#globe"/></svg>English</a>
+  <a class="donate" href="https://sectools.tw/support" target="_blank" rel="noopener noreferrer"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#cup"/></svg>贊助</a>
+  <button class="navToggle" aria-label="選單" aria-controls="headLinks" aria-expanded="false"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#menu"/></svg></button>
+</header>
+  <div class="concourse">
+    <div class="poster">
+      <div class="eyebrow"><i></i>TAIPEI　／　JAPAN</div>
+      <h1>飛向日本</h1>
+      <p>從桃園起飛，親手駕駛或自動遊覽。</p>
+      <button id="previewBtn" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#apron"/></svg><span>3D 停機坪</span></button>
+    </div>
+    <section class="ticket" aria-label="登機證">
+      <div class="stub">
+        <div class="stubHead"><span><svg class="jet" aria-hidden="true"><use href="/assets/airline.svg#depart"/></svg> BOARDING PASS</span><b>ST 123</b></div>
+        <div class="airports" aria-live="polite">
+          <div><strong>TPE</strong><small>台灣桃園</small></div>
+          <div class="flightPath"><span id="flightDistance"></span><i><svg class="jet" aria-hidden="true"><use href="/assets/airline.svg#aircraft"/></svg></i></div>
+          <div><strong id="arrivalCode">NRT</strong><small id="arrivalName">東京成田</small></div>
+        </div>
+        <p class="fiction">虛構航班｜僅供遊戲模擬</p>
+      </div>
+      <div class="booking">
+        <div class="bookingTitle"><b>目的地</b><span><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#clock"/></svg><span id="destInfo"></span></span></div>
+        <div class="destCards" role="group" aria-label="目的地"><button class="destCard" data-dest="NRT"><svg class="dIcon" aria-hidden="true"><use href="/assets/airline.svg#tokyo"/></svg><b>東京</b></button><button class="destCard" data-dest="KIX"><svg class="dIcon" aria-hidden="true"><use href="/assets/airline.svg#osaka"/></svg><b>大阪</b></button><button class="destCard" data-dest="OKA"><svg class="dIcon" aria-hidden="true"><use href="/assets/airline.svg#okinawa"/></svg><b>沖繩</b></button></div>
+        <button class="optionRow" data-open="fleet"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#sideview"/></svg>選擇機型<strong id="aircraftLabel"></strong><svg class="glyph arrow" aria-hidden="true"><use href="/assets/airline.svg#chevron"/></svg></button>
+        <button class="optionRow" data-open="modes"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#yoke"/></svg>飛行模式<strong id="modeLabel"></strong><svg class="glyph arrow" aria-hidden="true"><use href="/assets/airline.svg#chevron"/></svg></button>
+        <button class="optionRow" data-open="journey"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#route"/></svg>航線任務<strong id="chapterLabel"></strong><svg class="glyph arrow" aria-hidden="true"><use href="/assets/airline.svg#chevron"/></svg></button>
+        <button class="optionRow" data-open="preferences"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#sliders"/></svg>飛行設定<strong id="conditions"></strong><svg class="glyph arrow" aria-hidden="true"><use href="/assets/airline.svg#chevron"/></svg></button>
+        <button id="startBtn"><span>開始飛行</span><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></button>
       </div>
     </section>
-    <div class="destCards" role="group" aria-label="目的地">
-      <button class="destCard" data-dest="NRT"><svg class="dIcon" aria-hidden="true"><use href="assets/airline.svg#tokyo"/></svg><b>東京成田</b></button>
-      <button class="destCard" data-dest="KIX"><svg class="dIcon" aria-hidden="true"><use href="assets/airline.svg#osaka"/></svg><b>大阪關西</b></button>
-      <button class="destCard" data-dest="OKA"><svg class="dIcon" aria-hidden="true"><use href="assets/airline.svg#okinawa"/></svg><b>沖繩那霸</b></button>
+    <div class="lounge">
+      <button data-open="challenge"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#daily"/></svg><b>今日挑戰</b><small id="dailySummary"></small></button>
+      <button data-open="hangar"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#hangar"/></svg><b>機庫與扭蛋</b><small><span class="coinBal">0</span> 金幣</small></button>
+      <button data-open="passport"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#passport"/></svg><b>旅行護照</b><small id="distanceSummary"></small></button>
     </div>
-    <div class="planeCards" role="group" aria-label="機型">
-      <button class="planeCard" data-plane="narrow"><svg class="profile" aria-hidden="true"><use href="assets/airline.svg#a320"/></svg><b>窄體客機</b><small>A320 型・均衡</small></button>
-      <button class="planeCard" data-plane="wide"><svg class="profile" aria-hidden="true"><use href="assets/airline.svg#b777"/></svg><b>廣體客機</b><small>777 型・大又穩</small></button>
-      <button class="planeCard" data-plane="biz"><svg class="profile" aria-hidden="true"><use href="assets/airline.svg#business"/></svg><b>商務噴射機</b><small>小巧・最靈活</small></button>
-      <button class="planeCard hidden" data-plane="paper"><svg class="profile" aria-hidden="true"><use href="assets/airline.svg#paper"/></svg><b>紙飛機</b><small>隱藏機型</small></button>
-    </div>
-    <div class="flightOptions">
-      <button class="picker" data-open="modes" title="飛行模式"><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#yoke"/></svg><span id="modeLabel">輕鬆飛行</span><svg class="glyph arrow" aria-hidden="true"><use href="assets/airline.svg#chevron"/></svg></button>
-      <button data-open="journey"><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#route"/></svg><span id="chapterLabel">航線任務</span><svg class="glyph arrow" aria-hidden="true"><use href="assets/airline.svg#chevron"/></svg></button>
-    </div>
-    <button class="startBig" id="startBtn"><svg class="jet" aria-hidden="true"><use href="assets/airline.svg#depart"/></svg><span>開始飛行</span><i class="shine"></i></button>
-    <div class="twoTiles">
-      <button class="tileBtn" data-open="challenge"><svg class="glyph tIc" aria-hidden="true"><use href="assets/airline.svg#daily"/></svg><b>今日挑戰</b><small id="dailySummary"></small></button>
-      <button class="tileBtn" data-open="hangar"><svg class="glyph tIc" aria-hidden="true"><use href="assets/airline.svg#hangar"/></svg><b>機庫與扭蛋</b><small><span class="coinBal">0</span> 金幣</small></button>
-      <button class="tileBtn" data-open="passport"><svg class="glyph tIc" aria-hidden="true"><use href="assets/airline.svg#passport"/></svg><b>旅行護照</b><small id="distanceSummary"></small></button>
-    </div>
-    <details id="preferences" class="settings">
-      <summary><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#settings"/></svg> 飛行設定 <span id="conditions"></span></summary>
+  </div>
+  <footer class="ground">
+    <span><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#trophy"/></svg> 最佳分數 <b class="bestVal">0</b></span>
+    <button data-open="about">製作與資料來源</button>
+    <a target="_blank" rel="noopener" href="https://gacha-sho.sectools.tw/">資安航空扭蛋 <svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#out"/></svg></a>
+  </footer>
+</div>
+</main>
+<dialog id="fleet" aria-labelledby="fleetTitle">
+  <button class="dismiss" aria-label="關閉">×</button>
+  <h2 id="fleetTitle">選擇機型</h2><div class="options"><button data-plane="narrow" class=""><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#a320"/></svg><b>空中巴士 A320</b><small>窄體客機，操控均衡</small></button><button data-plane="wide" class=""><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#b777"/></svg><b>波音 777</b><small>廣體客機，飛行平穩</small></button><button data-plane="biz" class=""><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#business"/></svg><b>商務噴射機</b><small>小巧靈活，轉向迅速</small></button><button data-plane="paper" class="hidden"><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#paper"/></svg><b>紙飛機</b><small>隱藏機型</small></button></div>
+</dialog>
+<dialog id="about" aria-label="製作與資料來源">
+  <button class="dismiss" aria-label="關閉">×</button>
+  <h2>SecTools Airlines</h2>
+  <p>設計與維護 <a href="https://sectools.tw/tools">sectools.tw</a></p>
+  <p>地形 · USGS SRTM / GMTED2010, NOAA ETOPO1 (Mapzen / AWS Terrain Tiles)<br>地表影像 · NASA Blue Marble (NASA GIBS)</p>
+  <p>本遊戲與 NASA、USGS、NOAA 無關，亦未獲其背書。僅供娛樂，不可用於真實飛航。</p>
+</dialog>
+<!-- /terminal -->
+<dialog id="preferences" aria-labelledby="settingsTitle">
+  <button class="dismiss" aria-label="關閉">×</button>
+  <h2 id="settingsTitle">飛行設定</h2>
       <h3>飛行時段</h3>
       <div class="seg" role="group" aria-label="飛行時段">
         <button data-tod="story">沿途光影</button><button data-tod="day">白天</button><button data-tod="dawn">日出</button><button data-tod="sunset">夕陽</button><button data-tod="night">夜晚</button><button data-tod="random">隨機</button>
@@ -541,15 +515,8 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
         <button data-intro="gate">登機與滑行</button><button data-intro="runway">直接起飛</button>
       </div>
       <p>療癒飛行、自動觀光、今日挑戰與專業模式從跑道出發。</p>
-    </details>
-    <div class="record"><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#trophy"/></svg> 最佳分數 <b class="bestVal">0</b></div>
-    <div class="homeLinks">
-      <a href="/live/">即時航班地圖</a><a href="/guide/">遊戲攻略</a><a href="/route/">航線介紹</a><a href="/faq/">常見問題</a><a href="/en/">English</a>
-      <a href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener">資安航空扭蛋</a>
-    </div>
-    <p class="homeCredit">由 <a href="https://sectools.tw/tools" target="_blank" rel="noopener">sectools.tw</a> 製作與維護・地形 USGS / NOAA・地表影像 NASA Blue Marble。本遊戲與 NASA、USGS、NOAA 無關，亦未獲其背書。</p>
-  </div>
-</main>
+  <button class="btn primary dismiss">完成</button>
+</dialog>
 
 <dialog id="journey" aria-labelledby="journeyTitle">
   <button class="dismiss" aria-label="關閉">×</button>
@@ -666,6 +633,6 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <button class="btn gray" id="hangarClose">完成</button>
 </dialog>
 
-<script type="module" src="js/lobby.js?v=20261220042122"></script>
+<script type="module" src="js/lobby.js?v=20261222120311"></script>
 </body>
 </html>

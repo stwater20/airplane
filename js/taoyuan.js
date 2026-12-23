@@ -1,10 +1,9 @@
-// 桃園機場特色：水門禮、地勤揮手道別、機場招牌、塔台、首航布條、觀音海岸風機、機場捷運
+// 桃園機場特色：地勤揮手道別、機場招牌、塔台、首航布條、觀音海岸風機、機場捷運
 import * as THREE from 'three';
-import { runways, RUNWAY_Y } from './world.js?v=20261223102439';
-import { buildAircraftModel, GEAR_H } from './aircraft.js?v=20261223102439';
-import { toWorld } from './geo.js?v=20261223102439';
+import { runways, RUNWAY_Y } from './world.js?v=20261223105313';
+import { buildAircraftModel, GEAR_H } from './aircraft.js?v=20261223105313';
+import { toWorld } from './geo.js?v=20261223105313';
 
-const G = 9.81;
 
 function textTexture(lines, w, h, bg, fg, font) {
   const c = document.createElement('canvas');
@@ -71,35 +70,6 @@ export class Taoyuan {
       post.position.copy(banner.position).addScaledVector(dir, d).setY(10);
       scene.add(post);
     }
-
-    // ── 水門禮：兩台消防車噴出水拱 ──
-    this.salute = [];
-    const truckMat = new THREE.MeshLambertMaterial({ color: 0xd7261e });
-    const sS = s0 + 320;
-    for (const side of [-1, 1]) {
-      const lat = side * (rw.halfWid + 36);
-      const truck = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.4, 12), truckMat); body.position.y = 2.3; truck.add(body);
-      const cabin = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 3), new THREE.MeshLambertMaterial({ color: 0xf2f2f2 })); cabin.position.set(0, 2.2, -6.5); truck.add(cabin);
-      const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 2.5, 6), new THREE.MeshLambertMaterial({ color: 0x666666 }));
-      turret.position.set(0, 5, -3); turret.rotation.x = Math.PI / 2; truck.add(turret);
-      truck.position.copy(at(sS, lat, RUNWAY_Y));
-      truck.rotation.y = yaw + (side > 0 ? Math.PI / 2 : -Math.PI / 2);
-      scene.add(truck);
-      const nozzle = at(sS, lat * 0.93, RUNWAY_Y + 5.5);
-      // 拋物線：在跑道中線上方約 34m 交會
-      const h = 30, tUp = Math.sqrt(2 * h / G);
-      const v = right.clone().multiplyScalar(-side * Math.abs(lat) / tUp).setY(G * tUp);
-      this.salute.push({ nozzle, v });
-    }
-    const NP = 700;
-    this.waterGeo = new THREE.BufferGeometry();
-    this.waterGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NP * 2 * 3), 3));
-    this.water = new THREE.Points(this.waterGeo, new THREE.PointsMaterial({ color: 0xeaf7ff, size: 3.6, transparent: true, opacity: 0.8, depthWrite: false }));
-    this.water.frustumCulled = false;
-    scene.add(this.water);
-    this.drops = [];
-    for (let k = 0; k < 2; k++) for (let i = 0; i < NP; i++) this.drops.push({ k, age: Math.random() * 6, p: new THREE.Vector3(), v: new THREE.Vector3() });
 
     // ── 地勤人員揮手道別 ──
     this.wavers = [];
@@ -228,35 +198,10 @@ export class Taoyuan {
     }
   }
 
-  update(dt, showSalute) {
+  update(dt) {
     this.t += dt;
     if (this.sock) { this.sock.rotation.set(0, -0.9 + Math.sin(this.t * 0.7) * 0.15, -0.08 + Math.sin(this.t * 3.1) * 0.05); }
     if (this.radar) this.radar.rotation.y += dt * 1.6;
-    // 水門禮
-    this.water.visible = showSalute;
-    if (showSalute) {
-      const pos = this.waterGeo.attributes.position.array;
-      this.drops.forEach((d, i) => {
-        d.age += dt;
-        const s = this.salute[d.k];
-        if (d.age > 6 || d.p.y < RUNWAY_Y) {
-          d.age = 0;
-          d.p.copy(s.nozzle);
-          d.v.copy(s.v).multiplyScalar(0.93 + Math.random() * 0.12);
-          d.v.x += (Math.random() - 0.5) * 1.5; d.v.z += (Math.random() - 0.5) * 1.5;
-          // 第一次發射時隨機提前一段時間，讓水柱一開始就是完整的拱形而不是一團
-          if (!d.started) {
-            d.started = true;
-            const t0 = Math.random() * 4.8;
-            d.p.addScaledVector(d.v, t0); d.p.y -= 0.5 * G * t0 * t0; d.v.y -= G * t0;
-          }
-        }
-        d.v.y -= G * dt;
-        d.p.addScaledVector(d.v, dt);
-        pos.set([d.p.x, d.p.y, d.p.z], i * 3);
-      });
-      this.waterGeo.attributes.position.needsUpdate = true;
-    }
     // 地勤揮手
     for (const w of this.wavers) w.arm.rotation.z = Math.PI * 0.85 + Math.sin(this.t * 5 + w.phase) * 0.45;
     // 風機

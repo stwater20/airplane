@@ -1,7 +1,7 @@
 // 真實地形：USGS/NOAA 高程（公有領域）＋ NASA Blue Marble 地表顏色，近距離疊加程序細節
 // 圖磚由 scripts/build_tiles.py 產生，放在 tiles/
 import * as THREE from 'three';
-import { toWorld, toLonLat, AIRPORTS } from './geo.js?v=20261223102439';
+import { toWorld, toLonLat, AIRPORTS } from './geo.js?v=20261223105313';
 
 const BASE = 'tiles/';
 const REFINE_DIST = 69000;      // 鏡頭距離小於此值時改用高解析度（z11）

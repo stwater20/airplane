@@ -397,3 +397,11 @@ body { margin:0; container-type:inline-size; background:#faf8ef; color:var(--ink
   html { scroll-behavior:auto; }
   .fleet *,.fleet *::before,.fleet *::after { animation:none!important; transition:none!important; }
 }
+
+/* 對齊與換行 */
+.fleet :is(h1,h2,h3) { text-wrap:balance; }
+.fleet :is(p,li,td,small) { text-wrap:pretty; }
+.fleet th { text-wrap:balance; }
+@media (max-width:640px) { .fleet .versus th { font-size:13px; } }
+.spec th:not(:lang(en)),.ops tbody th { white-space:nowrap; }
+@media (max-width:374px) { .ops tbody th { white-space:normal; } .flap { font-size:13px; } }

@@ -1,26 +1,26 @@
-import { cityName, missionText, stopName, t as tr } from './terminal-text.js?v=20261223102439';
+import { cityName, missionText, stopName, t as tr } from './terminal-text.js?v=20261223105313';
 import * as THREE from 'three';
-import { buildWorld, runways, terrainHeight } from './world.js?v=20261223102439';
-import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261223102439';
-import { Autopilot } from './autopilot.js?v=20261223102439';
-import { HUD } from './hud.js?v=20261223102439';
-import { arrivalReport } from './passport.js?v=20261223102439';
-import { storePhoto } from './album.js?v=20261223102439';
-import { MISSIONS, lightAt } from './journeys.js?v=20261223102439';
-import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261223102439';
-import { Casual } from './casual.js?v=20261223102439';
-import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261223102439';
-import { SpeedFX } from './effects.js?v=20261223102439';
-import { Taoyuan } from './taoyuan.js?v=20261223102439';
-import { DESTS } from './geo.js?v=20261223102439';
-import { Boarding } from './boarding.js?v=20261223102439';
-import { progress, todayKey } from './progress.js?v=20261223102439';
-import { Terrain } from './terrain.js?v=20261223102439';
-import { Cockpit } from './cockpit.js?v=20261223102439';
-import { EasterEggs } from './eastereggs.js?v=20261223102439';
-import { landmarks } from './landmarks.js?v=20261223102439';
-import { Scenery } from './scenery.js?v=20261223102439';
-import { Traffic } from './traffic.js?v=20261223102439';
+import { buildWorld, runways, terrainHeight } from './world.js?v=20261223105313';
+import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261223105313';
+import { Autopilot } from './autopilot.js?v=20261223105313';
+import { HUD } from './hud.js?v=20261223105313';
+import { arrivalReport } from './passport.js?v=20261223105313';
+import { storePhoto } from './album.js?v=20261223105313';
+import { MISSIONS, lightAt } from './journeys.js?v=20261223105313';
+import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261223105313';
+import { Casual } from './casual.js?v=20261223105313';
+import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261223105313';
+import { SpeedFX } from './effects.js?v=20261223105313';
+import { Taoyuan } from './taoyuan.js?v=20261223105313';
+import { DESTS } from './geo.js?v=20261223105313';
+import { Boarding } from './boarding.js?v=20261223105313';
+import { progress, todayKey } from './progress.js?v=20261223105313';
+import { Terrain } from './terrain.js?v=20261223105313';
+import { Cockpit } from './cockpit.js?v=20261223105313';
+import { EasterEggs } from './eastereggs.js?v=20261223105313';
+import { landmarks } from './landmarks.js?v=20261223105313';
+import { Scenery } from './scenery.js?v=20261223105313';
+import { Traffic } from './traffic.js?v=20261223105313';
 const HOME = tr('https://airplane.sectools.tw/', 'https://airplane.sectools.tw/en/');   // 分享用網址
 // 介面圖示用 SVG（不用 emoji／內建符號）
 const STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
@@ -327,7 +327,7 @@ function pause(on) {
       const m = missionText(id, mission);
       const done = casual.completed.has(id);
       const detail = id === 'explore' ? sim.photoStops.size+'/'+casual.stops.length : id === 'low' ? Math.min(2,casual.lowHits)+'/2' : '';
-      return `<p><b>${done ? CHECK_SVG : RING_SVG} ${m.title} ${done?tr('完成', '· Done'):detail}</b>${tr('　', ' ')}${m.hint}</p>`;
+      return `<div class="task"><b>${done ? CHECK_SVG : RING_SVG}${m.title}</b><em>${done ? tr('完成', 'Done') : detail}</em><small>${m.hint}</small></div>`;
     }).join('') : '';
     pauseSheet.showModal();
     window.speechSynthesis?.pause(); sim.audio.suspend();
@@ -575,7 +575,7 @@ document.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click',
   if (c === 'photo') takePhoto(!!casual.tour && !sim.photoStops.has(casual.tour.name));
   if (c === 'auto') {
     setAuto(!sim.autoFly);
-    toast(sim.autoFly ? tr('自動穿環已開啟，本局不列入紀錄', 'Autopilot on. This flight will not set a record') : tr('自動飛行關閉', 'Autopilot off'));
+    toast(sim.autoFly ? tr('自動飛行已開啟，本趟不列入紀錄', 'Autopilot on. This flight will not set a record') : tr('自動飛行已關閉', 'Autopilot off'));
   }
   if (c === 'jump') document.getElementById('jumpSheet').classList.toggle('hidden');
   if (c === 'pause' || c === 'resume') pause(c === 'pause');
@@ -657,9 +657,9 @@ function showResult() {
     document.getElementById('rStars').innerHTML = `
       <div class="stars">${[1, 2, 3].map((i) => `<span class="${i <= stars ? 'on' : ''}" style="animation-delay:${i * 0.18}s">${STAR_SVG}</span>`).join('')}</div>`;
     document.getElementById('rExtra').innerHTML = `
-      ${sim.daily ? `<div class="badge">${tr('今日挑戰', 'Daily flight')}${dailyBest ? tr(' 新紀錄！', ': new best!') : `${tr('・今天最佳', " · Today's best")} ${(progress.data.daily?.date === todayKey() ? progress.data.daily.best : 0).toLocaleString()}`}</div>` : best ? `<div class="badge">${tr('新紀錄！', 'New record!')}</div>` : `<div class="muted">${tr('最佳紀錄', 'Best score')} ${progress.data.best.toLocaleString()}</div>`}
+      ${sim.daily ? `<div class="badge">${tr('今日挑戰', 'Daily flight')}${dailyBest ? tr(' 新紀錄！', ': new best!') : `${tr('・今天最佳', " · Today's best")} ${(progress.data.daily?.date === todayKey() ? progress.data.daily.best : 0).toLocaleString()}`}</div>` : best ? `<div class="badge">${tr('新紀錄！', 'New record!')}</div>` : progress.data.best ? `<div class="muted">${tr('最佳紀錄', 'Best score')} ${progress.data.best.toLocaleString()}</div>` : ''}
       <div class="stats">
-        <div><b>${casual.hits}/${casual.total}</b><span>${tr('圓環', 'Rings')}</span></div>
+        <div><b>${casual.hits}/${casual.total}</b><span>${tr('穿環', 'Rings')}</span></div>
         <div><b>${casual.perfects}</b><span>PERFECT</span></div>
         <div><b>×${casual.bestCombo || 0}</b><span>${tr('最高連擊', 'Best combo')}</span></div>
         <div><b>${Math.round(casual.comfort)}%</b><span>${tr('滿意度', 'Comfort')}</span></div>
@@ -974,7 +974,7 @@ function frame(now = 0) {
     if (ap.msg) { if (!sim.casual) toast(ap.msg); ap.msg = ''; }
   }
   if (ac.crashed || ac.landed) showResult();
-  if (!sim.paused) taoyuan.update(Math.min(0.1, dt * (sim.started ? Math.min(sim.timeScale, 4) : 1)), !sim.started || (sim.casual && ['briefing', 'takeoff'].includes(casual.stage)) || (!sim.casual && ac.onGround && !ac.touchdown));
+  if (!sim.paused) taoyuan.update(Math.min(0.1, dt * (sim.started ? Math.min(sim.timeScale, 4) : 1)));
   if (!sim.paused) traffic.update(Math.min(1, dt * (sim.started ? sim.timeScale : 1)));
   env.update(clock.elapsedTime, sim.paused ? 0 : dt);
   if (sim.started && !sim.paused) eggs.update(dt * Math.min(sim.timeScale, 4), ac, env, casual.stage);

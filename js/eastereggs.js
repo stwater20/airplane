@@ -1,9 +1,9 @@
 // 彩蛋：地標（台北 101、東京晴空塔）、巨型資安航空扭蛋、夜晚 UFO
-import { t as tr } from './terminal-text.js?v=20261223102439';
+import { t as tr } from './terminal-text.js?v=20261223105313';
 import * as THREE from 'three';
-import { toWorld } from './geo.js?v=20261223102439';
-import { runways, RUNWAY_Y } from './world.js?v=20261223102439';
-import { GEAR_H } from './aircraft.js?v=20261223102439';
+import { toWorld } from './geo.js?v=20261223105313';
+import { runways, RUNWAY_Y } from './world.js?v=20261223105313';
+import { GEAR_H } from './aircraft.js?v=20261223105313';
 
 const lam = (c, extra = {}) => new THREE.MeshLambertMaterial({ color: c, ...extra });
 

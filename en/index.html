@@ -99,11 +99,11 @@
   #skipBtn { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(150px + var(--sb)); border: 0; border-radius: 999px; padding: 13px 22px;
     font-size: 16px; font-weight: 600; color: #fff; background: rgba(0,119,107,0.92); -webkit-backdrop-filter: var(--sat); backdrop-filter: var(--sat);
     box-shadow: 0 8px 24px rgba(0,119,107,0.35); cursor: pointer; }
-  body.casual.playing[data-stage="cruise"] #skipBtn, body.casual.playing[data-stage="briefing"] #skipBtn, body.casual.playing[data-stage="boarding"] #skipBtn, body.casual.playing[data-stage="taxi"] #skipBtn { display: block; }
-  body[data-stage="taxi"] #skipBtn::after { content: 'Skip taxi ›'; }
-  body[data-stage="boarding"] #skipBtn::after { content: 'Skip boarding ›'; }
-  body[data-stage="cruise"] #skipBtn::after { content: 'Skip sightseeing ›'; }
-  body[data-stage="briefing"] #skipBtn::after { content: 'Skip briefing ›'; }
+  body.casual.playing[data-stage="cruise"] #skipBtn, body.casual.playing[data-stage="briefing"] #skipBtn, body.casual.playing[data-stage="boarding"] #skipBtn, body.casual.playing[data-stage="taxi"] #skipBtn { display: inline-flex; align-items: center; gap: 6px; }
+  body[data-stage="taxi"] #skipBtn::before { content: 'Skip taxi'; }
+  body[data-stage="boarding"] #skipBtn::before { content: 'Skip boarding'; }
+  body[data-stage="cruise"] #skipBtn::before { content: 'Skip sightseeing'; }
+  body[data-stage="briefing"] #skipBtn::before { content: 'Skip briefing'; }
 
   #credits { position: fixed; right: 8px; bottom: calc(2px + var(--sb)); font-size: 9px; color: rgba(255,255,255,0.55); pointer-events: none; text-shadow: 0 1px 2px rgba(0,0,0,0.6); max-width: 60vw; text-align: right; z-index: 0; }
   @media (max-width: 599px) { #credits { max-width: calc(100vw - 16px); font-size: 8px; bottom: calc(60px + var(--sb)); } }
@@ -191,8 +191,6 @@
   details { margin-top: 14px; }
   summary { cursor: pointer; color: var(--label2); font-size: 14px; list-style: none; text-align: center; }
   summary::-webkit-details-marker { display: none; }
-  summary::after { content: ' ›'; }
-  details[open] summary::after { content: ' ⌄'; }
   ol { margin: 12px 0 0; padding-left: 20px; font-size: 13px; line-height: 1.7; color: var(--label2); }
   .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; font-size: 12px; margin-top: 10px; color: var(--label2); }
   .keys div { display: flex; justify-content: space-between; gap: 6px; padding: 3px 0; border-bottom: 0.5px solid var(--sep); }
@@ -259,8 +257,8 @@
   }
   @media (max-width: 700px) { #fcu { top: 8px; right: 8px; transform: scale(.8); transform-origin: top right; } }
 </style>
-<link rel="stylesheet" href="assets/flight.css?v=20261223102439">
-<link rel="stylesheet" href="/assets/terminal.css?v=2">
+<link rel="stylesheet" href="assets/flight.css?v=20261223105313">
+<link rel="stylesheet" href="/assets/terminal.css?v=3">
 <script defer src="/js/navigation.js?v=2"></script>
 <script type="importmap">
 { "imports": {
@@ -342,7 +340,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <button id="capture" data-c="capture"><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#camera"/></svg><span id="shootLabel"></span></button>
   <div class="timer"><div id="windowBar"></div></div>
 </div>
-<button id="flightPause" class="glass" data-c="pause" aria-label="Pause">Ⅱ</button>
+<button id="flightPause" class="glass" data-c="pause" aria-label="Pause"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
 <dialog id="filmConfirm" aria-labelledby="filmTitle">
   <h2 id="filmTitle">Switch to cinematic flight?</h2>
   <p>The plane flies itself, hides the controls and takes photos. You keep your coins and miles, but this flight will not set a record. Tap the screen or press I to show the controls again.</p>
@@ -462,33 +460,33 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 </div>
 </main>
 <dialog id="fleet" aria-labelledby="fleetTitle">
-  <button class="dismiss" aria-label="Close">×</button>
+  <button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2 id="fleetTitle">Aircraft</h2><div class="options"><button data-plane="narrow" class=""><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#a320"/></svg><b>Airbus A320</b><small>Balanced narrow-body</small></button><button data-plane="wide" class=""><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#b777"/></svg><b>Boeing 777</b><small>Stable wide-body</small></button><button data-plane="biz" class=""><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#business"/></svg><b>Business jet</b><small>Quick and agile</small></button><button data-plane="paper" class="hidden"><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#paper"/></svg><b>Paper plane</b><small>Secret aircraft</small></button></div>
   <p><a href="/en/fleet/">Meet 14 aircraft in the fleet guide</a></p>
 </dialog>
 <dialog id="about" aria-label="Credits">
-  <button class="dismiss" aria-label="Close">×</button>
+  <button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2>SecTools Airlines</h2>
   <p>Made by <a href="https://sectools.tw/tools">sectools.tw</a></p>
   <p>Terrain · USGS SRTM / GMTED2010, NOAA ETOPO1 (Mapzen / AWS Terrain Tiles)<br>Imagery · NASA Blue Marble (NASA GIBS)</p>
   <p>This game is unaffiliated with NASA, USGS and NOAA. For entertainment only. Never use it for navigation.</p>
 </dialog>
-<dialog id="guideEn" aria-label="How to play"><button class="dismiss" aria-label="Close">×</button><section class="card"><h2>How to play</h2>
+<dialog id="guideEn" aria-label="How to play"><button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button><section class="card"><h2>How to play</h2>
 <p>Take off from Taiwan Taoyuan and fly to Tokyo Narita, Osaka Kansai or Okinawa Naha. Choose a mode on your boarding pass, then press Start flight.</p>
 <h3>Casual flight</h3><p>Takeoff and landing are automatic. Drag or use the arrow keys to fly through eight rings on the climb and eight more on approach. Aim for the center to score a PERFECT. Chain hits for up to a ×5 multiplier.</p>
 <h3>Sightseeing</h3><p>The plane flies itself from takeoff to landing in about four minutes. Press O to toggle automatic guidance. Steer during a ring section to take over. Assisted flights earn coins but do not set records.</p>
 <h3>Cinematic flight</h3><p>Watch the landscape with music, ambient sounds and automatic shots. Tap the screen or press I to restore the controls. The plane stays on autopilot until you take over.</p>
 <h3>Professional</h3><p>Manage the throttle, gear, flaps and autopilot along a full route. Use a keyboard and open the controls guide in the mode menu.</p></section></dialog>
-<dialog id="routesEn" aria-label="Destinations"><button class="dismiss" aria-label="Close">×</button><section class="card"><h2>Destinations</h2><p>Casual and sightseeing flights include three short flybys. Start at Taipei 101, then pass Mount Fuji and Tokyo Skytree, Yakushima and the Akashi Kaikyo Bridge, or the Kerama Islands and the west coast of Okinawa.</p>
+<dialog id="routesEn" aria-label="Destinations"><button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button><section class="card"><h2>Destinations</h2><p>Casual and sightseeing flights include three short flybys. Start at Taipei 101, then pass Mount Fuji and Tokyo Skytree, Yakushima and the Akashi Kaikyo Bridge, or the Kerama Islands and the west coast of Okinawa.</p>
 <p>Press C to change views. In the landmark view, tap the camera or press F for 100 points per stop. Wait for the gold zone to earn 300 instead. Your passport keeps the latest photo of each stop in this browser. Download favorites before clearing site data.</p><p>Landing earns a city stamp and mileage, including on automated flights. The stage jump menu disables both rewards. At 650, 1,700 and 3,500 km, choose Itinerary to add a fourth stop on the Okinawa, Osaka and Tokyo routes respectively.</p></section></dialog>
-<dialog id="faqEn" aria-label="FAQ"><button class="dismiss" aria-label="Close">×</button><h2>Flight FAQ</h2>
+<dialog id="faqEn" aria-label="FAQ"><button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button><h2>Flight FAQ</h2>
 <h3>How long is a flight?</h3><p>Allow about five minutes for casual play or four for sightseeing. Boarding and taxiing add time. Professional mode follows the full route.</p>
 <h3>Is this a real flight?</h3><p>No. SecTools Airlines and its flights are fictional. This is a free browser game for entertainment only.</p>
 <h3>Can I play on my phone?</h3><p>Yes. Drag to steer, or choose buttons in Settings. For professional mode, use a keyboard.</p>
 <h3>Where is my progress saved?</h3><p>Coins, mileage and photos stay in this browser. Download your photos before clearing site data.</p></dialog>
 
 <dialog id="preferences" aria-labelledby="settingsTitle">
-  <button class="dismiss" aria-label="Close">×</button>
+  <button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2 id="settingsTitle">Flight settings</h2>
       <h3>Time of day</h3>
       <div class="seg" role="group" aria-label="Time of day">
@@ -512,7 +510,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 </dialog>
 
 <dialog id="journey" aria-labelledby="journeyTitle">
-  <button class="dismiss" aria-label="Close">×</button>
+  <button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2 id="journeyTitle">Itinerary</h2>
   <div class="introCrew"><i class="portrait attendant"></i><p id="routeIntro"></p></div>
   <div class="options" id="journeyChoices"></div>
@@ -520,7 +518,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <h3>Flight missions</h3><div id="missionBrief"></div>
 </dialog>
 <dialog id="passport" aria-labelledby="passportTitle">
-  <button class="dismiss" aria-label="Close">×</button>
+  <button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2 id="passportTitle">Passport</h2>
   <div class="rankPanel">
     <i class="portrait captain"></i>
@@ -545,12 +543,12 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <small id="saveStatus"></small>
 </dialog>
 <dialog id="print" aria-labelledby="printTitle">
-  <button class="dismiss" aria-label="Close">×</button>
+  <button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2 id="printTitle"></h2><img id="printPhoto" alt="">
   <p id="printGuide"></p><a class="btn primary" id="printDownload" download>Download photo</a>
 </dialog>
 <dialog id="modes" aria-labelledby="modeTitle">
-  <button class="dismiss" aria-label="Close">×</button>
+  <button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2 id="modeTitle">Flight mode</h2>
   <div class="options">
     <button data-mode="casual"><b>Casual</b><small>Takeoff and landing are automatic. Drag or use the arrow keys to fly through rings. Photograph landmarks for extra points.</small></button>
@@ -566,7 +564,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     </details>
 </dialog>
 <dialog id="challenge" aria-labelledby="challengeTitle">
-  <button class="dismiss" aria-label="Close">×</button>
+  <button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2 id="challengeTitle">Daily flight</h2>
   <div id="dailyRoute"></div>
   <p>Fly an A320 on a new course each day. Using autopilot or skipping stages disqualifies the score.</p>
@@ -591,7 +589,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <button class="btn primary" id="againBtn">Fly again</button>
     <div class="twin"><button class="btn gray" id="shareBtn">Share</button><button class="btn gray" data-open="hangar">Hangar</button></div>
     <button class="btn gray" data-open="passport">View passport</button>
-    <a class="btn gacha" href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener">Draw a capsule at Airlines Gacha ›</a>
+    <a class="btn gacha" href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener"><span>Draw a capsule at Airlines Gacha</span><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     <button class="btn gray" data-c="menu">Main menu</button>
     <div class="links"><a href="https://sectools.tw/tools" target="_blank" rel="noopener">Enjoyed it? See more from sectools.tw</a></div>
 <div class="st-support"><a class="st-coffee" href="https://sectools.tw/en/support" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>Donate</span></a></div>
@@ -600,20 +598,20 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 
 <noscript>Please enable JavaScript to play Fly to Japan.</noscript>
 <dialog id="hangar" aria-label="Hangar">
-    <div class="grabber"></div>
-    <button class="dismiss" aria-label="Close">×</button>
+    <button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
     <h2>Hangar</h2>
-    <p class="subtitle">Spend coins to collect liveries. Coins <b class="coinBal">0</b> · Collected <b id="ownCount">1/8</b></p>
+    <p class="subtitle">Spend the coins you earn in flight to collect liveries.</p>
+    <div class="purse"><span>Coins <b class="coinBal">0</b></span><span>Collected <b id="ownCount">1/8</b></span></div>
     <div id="spinOut"></div>
     <button class="btn primary" id="spinBtn">Draw a livery</button>
     <button id="companyLivery" aria-pressed="false">SecTools standard livery</button>
     <div id="livGrid"></div>
     <p class="sectionTitle">Achievements <span id="achCount"></span></p>
     <div id="achList"></div>
-    <a class="btn gacha" href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener">Airlines Gacha ↗</a>
+    <a class="btn gacha" href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener"><span>Airlines Gacha</span><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
     <button class="btn gray" id="hangarClose">Done</button>
 </dialog>
 
-<script type="module" src="js/lobby.js?v=20261223102439"></script>
+<script type="module" src="js/lobby.js?v=20261223105313"></script>
 </body>
 </html>

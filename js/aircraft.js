@@ -1,6 +1,6 @@
-import { t as tr } from './terminal-text.js?v=20261223102439';
+import { t as tr } from './terminal-text.js?v=20261223105313';
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261223102439';
+import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261223105313';
 
 // 單位：SI。機身座標：-Z 前、+Y 上、+X 右
 const G = 9.81;

@@ -1,7 +1,7 @@
 // 主線三個觀景點，支線四個。座標為遊戲取景中心。
 import * as THREE from 'three';
-import { toWorld, TOURS } from './geo.js?v=20261223102439';
-import { airDensity } from './aircraft.js?v=20261223102439';
+import { toWorld, TOURS } from './geo.js?v=20261223105313';
+import { airDensity } from './aircraft.js?v=20261223105313';
 
 export const SCENIC_FOV = 50;
 export const SHOT_SECONDS = 14;

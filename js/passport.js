@@ -1,8 +1,8 @@
-import { t, chapterText, guideText, missionText, stopName, ranks } from './terminal-text.js?v=20261223102439';
-import { DESTS } from './geo.js?v=20261223102439';
-import { progress } from './progress.js?v=20261223102439';
-import { CHAPTERS, GUIDES, MISSIONS, itinerary, rank } from './journeys.js?v=20261223102439';
-import { readPhotos } from './album.js?v=20261223102439';
+import { t, chapterText, guideText, missionText, stopName, ranks } from './terminal-text.js?v=20261223105313';
+import { DESTS } from './geo.js?v=20261223105313';
+import { progress } from './progress.js?v=20261223105313';
+import { CHAPTERS, GUIDES, MISSIONS, itinerary, rank } from './journeys.js?v=20261223105313';
+import { readPhotos } from './album.js?v=20261223105313';
 
 const $ = id => document.getElementById(id);
 const CHECK = '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -40,8 +40,8 @@ export function showItinerary(dest, branch, pro, choose) {
     btn.onclick = () => { choose(extra); $('journey').close(); };
     $('journeyChoices').append(btn);
   }
-  $('journeyNote').textContent = pro ? t('專業模式沿完整航路飛行。切換至觀景或輕鬆模式即可選擇支線。','Professional flights follow the full route. Switch to a different mode to select a detour.') : t('選擇上方航線後即可出發。今日挑戰固定使用主線。','Choose an itinerary above. Daily flights follow the classic route.');
-  $('missionBrief').innerHTML = Object.values(tasksById).map(m=>`<p><b>${m.title} · +${m.points}</b>　${m.hint}</p>`).join('');
+  $('journeyNote').textContent = pro ? t('專業模式沿完整航路飛行。改選自動觀光或輕鬆飛行即可選擇支線。','Professional flights follow the full route. Switch to a different mode to select a detour.') : t('選擇上方航線後即可出發。今日挑戰固定使用主線。','Choose an itinerary above. Daily flights follow the classic route.');
+  $('missionBrief').innerHTML = Object.values(tasksById).map(m=>`<div class="task"><b>${m.title}</b><em>+${m.points}</em><small>${m.hint}</small></div>`).join('');
 }
 
 function renderPassport() {
@@ -57,7 +57,7 @@ function renderPassport() {
     const label=done ? t('已完成','Completed') : book.km>=c.km ? t('已解鎖','Available') : c.km.toLocaleString()+t(' km 解鎖',' km');
     const tasks=book.missions[code] || [];
     return `<div><b>${code}　${c.extra}</b><span>${label}</span>
-      <small>${Object.entries(tasksById).map(([id,m])=>(tasks.includes(id) ? CHECK : RING) + m.title).join('　')}</small></div>`;
+      <small>${Object.entries(tasksById).map(([id,m])=>(tasks.includes(id) ? CHECK : RING) + m.title).map(item=>`<span>${item}</span>`).join('')}</small></div>`;
   }).join('');
   $('saveStatus').textContent = progress.stored ? t('里程與圖鑑保存在此瀏覽器。清除網站資料會移除收藏。','Mileage and photos are saved in this browser. Clearing site data removes them.') : t('此瀏覽器無法儲存進度，本次資料僅保留到離開頁面。','Browser storage unavailable. Progress will be lost when you leave.');
 }
@@ -124,7 +124,7 @@ export function arrivalReport(sim, completed) {
   }).join('') : '';
   panel.innerHTML=`<div class="arrivalLine"><b>${ap.dest}${t('　入境紀念章',' arrival stamp')}</b><strong>+${distance.toLocaleString()} km</strong></div>
     <small>Lv.${r.level}　${t(r.name,ranks[r.level-1])}　·　${t('累計 '+book.km.toLocaleString()+' km',book.km.toLocaleString()+' km in total')}</small>
-    ${message.length ? '<p>'+message.join('　·　')+'</p>':''}
+    ${message.length ? '<p class="unlocks">'+message.map(line=>`<span>${line}</span>`).join('')+'</p>':''}
     <div class="missionScores">${tasks}</div>`;
   if (!progress.stored) panel.append(t('本機儲存空間無法使用。','Browser storage is unavailable.'));
 }

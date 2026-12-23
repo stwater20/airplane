@@ -120,11 +120,11 @@
   #skipBtn { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(150px + var(--sb)); border: 0; border-radius: 999px; padding: 13px 22px;
     font-size: 16px; font-weight: 600; color: #fff; background: rgba(0,119,107,0.92); -webkit-backdrop-filter: var(--sat); backdrop-filter: var(--sat);
     box-shadow: 0 8px 24px rgba(0,119,107,0.35); cursor: pointer; }
-  body.casual.playing[data-stage="cruise"] #skipBtn, body.casual.playing[data-stage="briefing"] #skipBtn, body.casual.playing[data-stage="boarding"] #skipBtn, body.casual.playing[data-stage="taxi"] #skipBtn { display: block; }
-  body[data-stage="taxi"] #skipBtn::after { content: '跳過滑行 ›'; }
-  body[data-stage="boarding"] #skipBtn::after { content: '跳過登機 ›'; }
-  body[data-stage="cruise"] #skipBtn::after { content: '略過觀景 ›'; }
-  body[data-stage="briefing"] #skipBtn::after { content: '跳過安全示範 ›'; }
+  body.casual.playing[data-stage="cruise"] #skipBtn, body.casual.playing[data-stage="briefing"] #skipBtn, body.casual.playing[data-stage="boarding"] #skipBtn, body.casual.playing[data-stage="taxi"] #skipBtn { display: inline-flex; align-items: center; gap: 6px; }
+  body[data-stage="taxi"] #skipBtn::before { content: '跳過滑行'; }
+  body[data-stage="boarding"] #skipBtn::before { content: '跳過登機'; }
+  body[data-stage="cruise"] #skipBtn::before { content: '略過觀景'; }
+  body[data-stage="briefing"] #skipBtn::before { content: '跳過安全示範'; }
 
   #credits { position: fixed; right: 8px; bottom: calc(2px + var(--sb)); font-size: 9px; color: rgba(255,255,255,0.55); pointer-events: none; text-shadow: 0 1px 2px rgba(0,0,0,0.6); max-width: 60vw; text-align: right; z-index: 0; }
   @media (max-width: 599px) { #credits { max-width: calc(100vw - 16px); font-size: 8px; bottom: calc(60px + var(--sb)); } }
@@ -212,8 +212,6 @@
   details { margin-top: 14px; }
   summary { cursor: pointer; color: var(--label2); font-size: 14px; list-style: none; text-align: center; }
   summary::-webkit-details-marker { display: none; }
-  summary::after { content: ' ›'; }
-  details[open] summary::after { content: ' ⌄'; }
   ol { margin: 12px 0 0; padding-left: 20px; font-size: 13px; line-height: 1.7; color: var(--label2); }
   .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; font-size: 12px; margin-top: 10px; color: var(--label2); }
   .keys div { display: flex; justify-content: space-between; gap: 6px; padding: 3px 0; border-bottom: 0.5px solid var(--sep); }
@@ -280,8 +278,8 @@
   }
   @media (max-width: 700px) { #fcu { top: 8px; right: 8px; transform: scale(.8); transform-origin: top right; } }
 </style>
-<link rel="stylesheet" href="assets/flight.css?v=20261223102439">
-<link rel="stylesheet" href="/assets/terminal.css?v=2">
+<link rel="stylesheet" href="assets/flight.css?v=20261223105313">
+<link rel="stylesheet" href="/assets/terminal.css?v=3">
 <script defer src="/js/navigation.js?v=2"></script>
 <script type="importmap">
 { "imports": {
@@ -316,12 +314,12 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 <div id="chud">
   <div class="cap glass">
     <div class="big"><span class="star"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg></span><span id="hPts">0</span></div>
-    <div class="sub" id="hRings">圓環 0 / 0</div>
+    <div class="sub" id="hRings">穿環 0 / 0</div>
   </div>
   <div class="center">
     <div class="island" id="hStage">準備中</div>
     <div class="pills">
-    <div class="belt" id="hComfortWrap"><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#passenger"/></svg><span id="hComfort">乘客 100%</span></div>
+    <div class="belt" id="hComfortWrap"><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#passenger"/></svg><span id="hComfort">滿意度 100%</span></div>
     <div class="belt" id="hBelt">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.2"/><path d="M8 21v-7a4 4 0 0 1 8 0v7"/><path d="M7 11l10 5"/></svg>
       <span>繫好安全帶</span>
@@ -363,10 +361,10 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <button id="capture" data-c="capture"><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#camera"/></svg><span id="shootLabel"></span></button>
   <div class="timer"><div id="windowBar"></div></div>
 </div>
-<button id="flightPause" class="glass" data-c="pause" aria-label="暫停">Ⅱ</button>
+<button id="flightPause" class="glass" data-c="pause" aria-label="暫停"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
 <dialog id="filmConfirm" aria-labelledby="filmTitle">
   <h2 id="filmTitle">切換療癒飛行</h2>
-  <p>飛機會接手操控、隱藏介面並自動拍照。保留金幣與里程，本局不列入最佳紀錄。輕觸畫面或按 I 可恢復介面。</p>
+  <p>飛機會接手操控、隱藏介面並自動拍照。保留金幣與里程，本趟不列入最佳紀錄。輕觸畫面或按 I 可恢復介面。</p>
   <button id="filmStart" class="btn primary">開啟療癒飛行</button>
   <button class="btn gray dismiss">保留目前模式</button>
 </dialog>
@@ -483,12 +481,12 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 </div>
 </main>
 <dialog id="fleet" aria-labelledby="fleetTitle">
-  <button class="dismiss" aria-label="關閉">×</button>
+  <button class="dismiss" aria-label="關閉"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2 id="fleetTitle">選擇機型</h2><div class="options"><button data-plane="narrow" class=""><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#a320"/></svg><b>空中巴士 A320</b><small>窄體客機，操控均衡</small></button><button data-plane="wide" class=""><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#b777"/></svg><b>波音 777</b><small>廣體客機，飛行平穩</small></button><button data-plane="biz" class=""><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#business"/></svg><b>商務噴射機</b><small>小巧靈活，轉向迅速</small></button><button data-plane="paper" class="hidden"><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#paper"/></svg><b>紙飛機</b><small>隱藏機型</small></button></div>
   <p><a href="/fleet/">看機隊圖鑑，認識 14 種飛機</a></p>
 </dialog>
 <dialog id="about" aria-label="製作與資料來源">
-  <button class="dismiss" aria-label="關閉">×</button>
+  <button class="dismiss" aria-label="關閉"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2>SecTools Airlines</h2>
   <p>設計與維護 <a href="https://sectools.tw/tools">sectools.tw</a></p>
   <p>地形 · USGS SRTM / GMTED2010, NOAA ETOPO1 (Mapzen / AWS Terrain Tiles)<br>地表影像 · NASA Blue Marble (NASA GIBS)</p>
@@ -496,7 +494,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 </dialog>
 <!-- /terminal -->
 <dialog id="preferences" aria-labelledby="settingsTitle">
-  <button class="dismiss" aria-label="關閉">×</button>
+  <button class="dismiss" aria-label="關閉"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2 id="settingsTitle">飛行設定</h2>
       <h3>飛行時段</h3>
       <div class="seg" role="group" aria-label="飛行時段">
@@ -507,7 +505,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
         <button data-weather="dynamic">動態</button><button data-weather="clear">晴天</button><button data-weather="rain">雨天</button><button data-weather="random">隨機</button>
       </div>
       <p>沿途光影會隨觀景航段轉換時段，專業模式則維持白天。動態天氣在爬升途中帶來一場陣雨。</p>
-      <h3>輕鬆模式操控</h3>
+      <h3>輕鬆飛行操控</h3>
       <div class="seg" role="group" aria-label="操控方式">
         <button data-ctrl="drag">拖曳操控</button><button data-ctrl="buttons">按鈕操控</button>
       </div>
@@ -520,7 +518,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 </dialog>
 
 <dialog id="journey" aria-labelledby="journeyTitle">
-  <button class="dismiss" aria-label="關閉">×</button>
+  <button class="dismiss" aria-label="關閉"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2 id="journeyTitle">航線任務</h2>
   <div class="introCrew"><i class="portrait attendant"></i><p id="routeIntro"></p></div>
   <div class="options" id="journeyChoices"></div>
@@ -528,7 +526,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <h3>本趟任務</h3><div id="missionBrief"></div>
 </dialog>
 <dialog id="passport" aria-labelledby="passportTitle">
-  <button class="dismiss" aria-label="關閉">×</button>
+  <button class="dismiss" aria-label="關閉"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2 id="passportTitle">旅行護照</h2>
   <div class="rankPanel">
     <i class="portrait captain"></i>
@@ -553,12 +551,12 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <small id="saveStatus"></small>
 </dialog>
 <dialog id="print" aria-labelledby="printTitle">
-  <button class="dismiss" aria-label="關閉">×</button>
+  <button class="dismiss" aria-label="關閉"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2 id="printTitle"></h2><img id="printPhoto" alt="">
   <p id="printGuide"></p><a class="btn primary" id="printDownload" download>下載照片</a>
 </dialog>
 <dialog id="modes" aria-labelledby="modeTitle">
-  <button class="dismiss" aria-label="關閉">×</button>
+  <button class="dismiss" aria-label="關閉"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2 id="modeTitle">飛行模式</h2>
   <div class="options">
     <button data-mode="casual"><b>輕鬆飛行</b><small>自動起降。拖曳或用方向鍵穿過圓環，巡航時拍照加分。</small></button>
@@ -586,7 +584,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   </details>
 </dialog>
 <dialog id="challenge" aria-labelledby="challengeTitle">
-  <button class="dismiss" aria-label="關閉">×</button>
+  <button class="dismiss" aria-label="關閉"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2 id="challengeTitle">今日挑戰</h2>
   <div id="dailyRoute"></div>
   <p>每天一條指定航線，使用 A320 挑戰相同的圓環排列與天氣。自動飛行和跳關不計入最佳分數。</p>
@@ -611,7 +609,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <button class="btn primary" id="againBtn">再飛一次</button>
     <div class="twin"><button class="btn gray" id="shareBtn">分享成績</button><button class="btn gray" data-open="hangar">機庫・扭蛋</button></div>
     <button class="btn gray" data-open="passport">查看旅行護照</button>
-    <a class="btn gacha" href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener">降落後來轉一顆資安航空扭蛋 ›</a>
+    <a class="btn gacha" href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener"><span>降落後來轉一顆資安航空扭蛋</span><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     <button class="btn gray" data-c="menu">回主選單</button>
     <div class="links"><a href="https://sectools.tw/tools" target="_blank" rel="noopener">喜歡嗎？看看 sectools.tw 的更多作品</a></div>
 <div class="st-support"><a class="st-coffee" href="https://sectools.tw/support" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>小額贊助</span></a></div>
@@ -620,20 +618,20 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 
 <noscript><p style="padding:20px;color:#fff">飛向日本：桃園飛東京、大阪、沖繩 3D 飛行模擬小遊戲，由 sectools.tw 製作與維護。請開啟 JavaScript 以遊玩。<a href="/guide/">遊戲攻略</a>・<a href="/route/">航線介紹</a>・<a href="/faq/">常見問題</a></p></noscript>
 <dialog id="hangar" aria-label="機庫與扭蛋">
-    <div class="grabber"></div>
-    <button class="dismiss" aria-label="關閉">×</button>
+    <button class="dismiss" aria-label="關閉"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
     <h2>機庫與扭蛋</h2>
-    <p class="subtitle">用飛行賺到的金幣轉扭蛋，收集限定塗裝。金幣 <b class="coinBal">0</b> ・ 已收集 <b id="ownCount">1/8</b></p>
+    <p class="subtitle">用飛行賺到的金幣轉扭蛋，收集限定塗裝。</p>
+    <div class="purse"><span>金幣 <b class="coinBal">0</b></span><span>已收集 <b id="ownCount">1/8</b></span></div>
     <div id="spinOut"></div>
     <button class="btn primary" id="spinBtn">轉一次扭蛋</button>
     <button id="companyLivery" aria-pressed="false">資安航空標準塗裝</button>
     <div id="livGrid"></div>
     <p class="sectionTitle">成就 <span id="achCount"></span></p>
     <div id="achList"></div>
-    <a class="btn gacha" href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener">資安航空扭蛋 ↗</a>
+    <a class="btn gacha" href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener"><span>資安航空扭蛋</span><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
     <button class="btn gray" id="hangarClose">完成</button>
 </dialog>
 
-<script type="module" src="js/lobby.js?v=20261223102439"></script>
+<script type="module" src="js/lobby.js?v=20261223105313"></script>
 </body>
 </html>

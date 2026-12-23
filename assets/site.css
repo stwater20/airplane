@@ -33,7 +33,9 @@ p { margin:8px 0; }
 .card .muted { color:#5c7066; }
 table { width:100%; border-collapse:collapse; }
 th,td { border-bottom:1px solid var(--rule); text-align:left; vertical-align:top; padding:15px 0; }
-th { width:23%; padding-right:16px; }
+th { width:23%; padding-right:16px; white-space:nowrap; }
+h1,h2,h3 { text-wrap:balance; }
+p,li,td { text-wrap:pretty; }
 kbd { padding:3px 7px; border-radius:4px; border:1px solid var(--rule); background:white; color:var(--jade); }
 .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:25px; }
 .tile { padding-left:18px; border-left:3px solid #e6ad76; }

@@ -106,12 +106,12 @@ def terminal(en):
 </div>
 </main>
 <dialog id="fleet" aria-labelledby="fleetTitle">
-  <button class="dismiss" aria-label="{t("關閉","Close")}">×</button>
+  <button class="dismiss" aria-label="{t("關閉","Close")}"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2 id="fleetTitle">{t("選擇機型","Aircraft")}</h2><div class="options">{fleet}</div>
   <p>{t('<a href="/fleet/">看機隊圖鑑，認識 14 種飛機</a>', '<a href="/en/fleet/">Meet 14 aircraft in the fleet guide</a>')}</p>
 </dialog>
 <dialog id="about" aria-label="{t("製作與資料來源","Credits")}">
-  <button class="dismiss" aria-label="{t("關閉","Close")}">×</button>
+  <button class="dismiss" aria-label="{t("關閉","Close")}"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2>SecTools Airlines</h2>
   <p>{t("設計與維護","Made by")} <a href="https://sectools.tw/tools">sectools.tw</a></p>
   <p>{t("地形","Terrain")} · USGS SRTM / GMTED2010, NOAA ETOPO1 (Mapzen / AWS Terrain Tiles)<br>{t("地表影像","Imagery")} · NASA Blue Marble (NASA GIBS)</p>
@@ -144,8 +144,8 @@ def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#d0e6da">
 <link rel="icon" href="/assets/mark.svg?v=2" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/terminal.css?v=2">
-<link rel="stylesheet" href="/assets/site.css?v={TODAY}">
+<link rel="stylesheet" href="/assets/terminal.css?v=3">
+<link rel="stylesheet" href="/assets/site.css?v={TODAY}-3">
 <script defer src="/js/navigation.js?v=2"></script>
 {lds}</head>
 <body class="manual">
@@ -251,7 +251,7 @@ route_body = '''<section class="card"><h2>三條觀景航線</h2>
 </table></section>
 <section class="card"><h2>地形與場景</h2><p>山脈與海岸使用公開高程資料與 NASA Blue Marble 地表影像。市區建築、橋梁、雪線和淺灘由遊戲繪製，地標大小與場景細節經過調整，方便玩家在小螢幕辨識。</p></section>
 <section class="card"><h2>四座機場</h2>
-<h3>臺灣桃園國際機場</h3><p>台灣最主要的國際機場，有兩條平行跑道（05L/23R、05R/23L）。遊戲裡會看到停機坪上的飛機、空橋、地勤車輛、消防車水門禮，以及在跑道旁揮手道別的地勤人員。</p>
+<h3>臺灣桃園國際機場</h3><p>台灣最主要的國際機場，有兩條平行跑道（05L/23R、05R/23L）。遊戲裡會看到停機坪上的飛機、空橋、地勤車輛，以及在跑道旁揮手道別的地勤人員。</p>
 <h3>東京成田國際機場</h3><p>位於千葉縣，是東京的主要國際門戶之一。遊戲中從南方經房總半島對準 34L 跑道，以 ILS 儀器進場降落。</p>
 <h3>大阪關西國際機場</h3><p>建在大阪灣的海上人工島，跑道四面環海。遊戲中從西南方的海面進場 06R 跑道。</p>
 <h3>沖繩那霸機場</h3><p>沖繩的主要機場，緊鄰海岸。遊戲中從北方沿海岸進場 18 號跑道。</p></section>'''
@@ -338,7 +338,7 @@ def english_game(source):
 <h3>Is this a real flight?</h3><p>No. SecTools Airlines and its flights are fictional. This is a free browser game for entertainment only.</p>
 <h3>Can I play on my phone?</h3><p>Yes. Drag to steer, or choose buttons in Settings. For professional mode, use a keyboard.</p>
 <h3>Where is my progress saved?</h3><p>Coins, mileage and photos stay in this browser. Download your photos before clearing site data.</p>"""
-    dialogs = ''.join(f'<dialog id="{key}" aria-label="{label}"><button class="dismiss" aria-label="Close">×</button>{body}</dialog>\n'
+    dialogs = ''.join(f'<dialog id="{key}" aria-label="{label}"><button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>{body}</dialog>\n'
                       for key,label,body in [('guideEn','How to play',guide+'</section>'),
                           ('routesEn','Destinations',routes), ('faqEn','FAQ',faq)])
     html = html.replace('<!-- /terminal -->', dialogs)
@@ -352,7 +352,7 @@ def english_game(source):
         '飛行設定':'Flight settings', '飛行時段':'Time of day', '沿途光影':'Scenic', '白天':'Day', '日出':'Dawn',
         '夕陽':'Sunset', '夜晚':'Night', '隨機':'Random', '天氣':'Weather', '動態':'Dynamic', '晴天':'Clear', '雨天':'Rain',
         '沿途光影會隨觀景航段轉換時段，專業模式則維持白天。動態天氣在爬升途中帶來一場陣雨。':'Scenic lighting changes at each landmark. Professional mode stays in daylight with this option. Dynamic weather brings a shower on the climb.',
-        '輕鬆模式操控':'Casual controls','操控方式':'Controls','拖曳操控':'Drag','按鈕操控':'Buttons',
+        '輕鬆飛行操控':'Casual controls','操控方式':'Controls','拖曳操控':'Drag','按鈕操控':'Buttons',
         '起飛流程':'Departure','登機與滑行':'Board and taxi','直接起飛':'Start on runway',
         '療癒飛行、自動觀光、今日挑戰與專業模式從跑道出發。':'Only casual flights include boarding. All other flights start on the runway.',
         '航線任務':'Itinerary','本趟任務':'Flight missions','旅行護照':'Passport','升級進度':'Rank progress','護照頁面':'Passport pages',
@@ -366,15 +366,15 @@ def english_game(source):
         '專業模式':'Professional','自行操控油門、襟翼和起落架，建議使用鍵盤。':'Manage the throttle, flaps and landing gear. A keyboard is recommended.',
         '今日挑戰':'Daily flight','每天一條指定航線，使用 A320 挑戰相同的圓環排列與天氣。自動飛行和跳關不計入最佳分數。':'Fly an A320 on a new course each day. Using autopilot or skipping stages disqualifies the score.',
         '開始挑戰':'Start challenge','準備飛行中…':'Preparing for departure…','正在載入 3D 場景':'Loading the 3D world','重新載入':'Reload',
-        '機庫與扭蛋':'Hangar','用飛行賺到的金幣轉扭蛋，收集限定塗裝。金幣':'Spend coins to collect liveries. Coins',
+        '機庫與扭蛋':'Hangar','用飛行賺到的金幣轉扭蛋，收集限定塗裝。':'Spend the coins you earn in flight to collect liveries.','金幣':'Coins',
         '已收集':'Collected','轉一次扭蛋':'Draw a livery','資安航空標準塗裝':'SecTools standard livery',
-        '成就':'Achievements','資安航空扭蛋 ↗':'Airlines Gacha ↗','完成':'Done','關閉':'Close',
+        '成就':'Achievements','資安航空扭蛋':'Airlines Gacha','完成':'Done','關閉':'Close',
         # 飛行中的介面
-        '圓環 0 / 0':'Rings 0 / 0','準備中':'Getting ready','乘客 100%':'Comfort 100%','繫好安全帶':'Seatbelt','時速':'Speed','高度 0 ft':'Alt 0 m',
+        '穿環 0 / 0':'Rings 0 / 0','準備中':'Getting ready','滿意度 100%':'Comfort 100%','繫好安全帶':'Seatbelt','時速':'Speed','高度 0 ft':'Alt 0 m',
         '暫停':'Pause','切換視角':'Change view','語音廣播':'Voice','背景音樂':'Music','自動飛行':'Autopilot','跳到階段':'Skip to a stage','拍照':'Take a photo',
         '療癒飛行（I）':'Cinematic (I)','傾斜手機操控':'Tilt control','空服員・小晴':'Xiaoqing, cabin crew','輕觸畫面或按 I 恢復介面':'Tap the screen or press I to show the controls',
         '切換療癒飛行':'Switch to cinematic flight?','開啟療癒飛行':'Start cinematic flight','保留目前模式':'Keep this mode',
-        '飛機會接手操控、隱藏介面並自動拍照。保留金幣與里程，本局不列入最佳紀錄。輕觸畫面或按 I 可恢復介面。':'The plane flies itself, hides the controls and takes photos. You keep your coins and miles, but this flight will not set a record. Tap the screen or press I to show the controls again.',
+        '飛機會接手操控、隱藏介面並自動拍照。保留金幣與里程，本趟不列入最佳紀錄。輕觸畫面或按 I 可恢復介面。':'The plane flies itself, hides the controls and takes photos. You keep your coins and miles, but this flight will not set a record. Tap the screen or press I to show the controls again.',
         '飛行暫停':'Flight paused','繼續飛行':'Resume','結束並回到大廳':'End flight',
         '跳關不計最佳成績、里程與紀念章':'Skipping gives up records, miles and stamps','起飛':'Takeoff','爬升圓環':'Climb','巡航拍照':'Photo stops','進場降落':'Approach',
         '方向按鈕':'Direction buttons','爬升':'Climb','左轉':'Turn left','右轉':'Turn right','下降':'Descend',
@@ -383,7 +383,7 @@ def english_game(source):
         '鍵盤操作':'Keyboard','轉向／爬升下降':'Turn, climb, descend','或':'or','滑鼠':'Mouse','按住拖曳＝搖桿':'Hold and drag to steer','跳過登機／滑行':'Skip boarding or taxi',
         '視角・暫停':'View, pause','自動飛行・跳階段':'Autopilot, skip stage','拍照・語音・音樂':'Photo, voice, music','按':'Press','顯示／隱藏':'to show or hide',
         '地形：USGS SRTM/GMTED2010、NOAA ETOPO1（Mapzen/AWS Terrain Tiles）・地表影像：NASA Blue Marble（NASA GIBS）':'Terrain: USGS SRTM/GMTED2010, NOAA ETOPO1 (Mapzen/AWS Terrain Tiles) · Imagery: NASA Blue Marble (NASA GIBS)',
-        '再飛一次':'Fly again','分享成績':'Share','機庫・扭蛋':'Hangar','查看旅行護照':'View passport','降落後來轉一顆資安航空扭蛋 ›':'Draw a capsule at Airlines Gacha ›','回主選單':'Main menu',
+        '再飛一次':'Fly again','分享成績':'Share','機庫・扭蛋':'Hangar','查看旅行護照':'View passport','降落後來轉一顆資安航空扭蛋':'Draw a capsule at Airlines Gacha','回主選單':'Main menu',
         '喜歡嗎？看看 sectools.tw 的更多作品':'Enjoyed it? See more from sectools.tw',
     }
     # 只翻譯完整的文字節點與標籤，前後空白保留。
@@ -391,10 +391,9 @@ def english_game(source):
         return re.sub(r'(?<=>)[^<>]+(?=<)|(?<=aria-label=")[^"]+(?=")|(?<=title=")[^"]+(?=")',
                       lambda m: m[0].replace(m[0].strip(), translations.get(m[0].strip(), m[0].strip())) if m[0].strip() else m[0], match[0])
     html = re.sub(r'<body>.*</body>', localize, html, flags=re.S)
-    for zh_text, en_text in (('跳過滑行 ›', 'Skip taxi ›'), ('跳過登機 ›', 'Skip boarding ›'), ('略過觀景 ›', 'Skip sightseeing ›'), ('跳過安全示範 ›', 'Skip briefing ›')):
+    for zh_text, en_text in (('跳過滑行', 'Skip taxi'), ('跳過登機', 'Skip boarding'), ('略過觀景', 'Skip sightseeing'), ('跳過安全示範', 'Skip briefing')):
         assert zh_text in html
         html = html.replace(zh_text, en_text)
-    html = html.replace('・ 已收集', '· Collected')
     html = re.sub(r'<noscript>.*?</noscript>', '<noscript>Please enable JavaScript to play Fly to Japan.</noscript>', html)
     return html
 

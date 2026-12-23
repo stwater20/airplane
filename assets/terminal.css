@@ -161,7 +161,7 @@
 .apron #previewBtn { background:#fff9e6dc; }
 
 /* 大廳選單 */
-body:not(.playing) dialog { background:#0c3937ef; border-radius:20px; border-color:#daf4da40; padding:26px; }
+body:not(.playing) dialog { background:#0c3937ef; border-radius:20px; border-color:#daf4da40; --dt:26px; --dx:26px; padding:var(--dt) var(--dx) 26px; }
 body:not(.playing) dialog::backdrop { background:#0c322e70; }
 body:not(.playing) dialog h2 { font-size:24px; font-weight:600; }
 body:not(.playing) dialog .options button { border-radius:11px; padding:15px; }
@@ -269,7 +269,7 @@ body:not(.playing) dialog :is(a:not(.btn),h3) { color:#b2ede0; }
   .lounge small { font-size:12px; }
   .ground { flex-wrap:wrap; gap:8px; padding:10px 0; font-size:11px; }
   .ground>* { min-height:32px; gap:4px; }
-  body:not(.playing) dialog { padding:21px 16px; }
+  body:not(.playing) dialog { --dt:22px; --dx:16px; padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
   #fleet .profile { width:84px; }
 }
 @media (prefers-reduced-motion:reduce) {
@@ -443,3 +443,8 @@ body:not(.playing) dialog :is(a:not(.btn),h3) { color:#b2ede0; }
   :lang(en) .destCard { gap:1px; font-size:12px; }
   :lang(en) .dIcon { width:30%; }
 }
+
+/* 觸控範圍與行高：圖形尺寸不變，只放大可點的區域。 */
+#previewBtn,.ground button { position:relative; }
+#previewBtn::after,.ground button::after { content:""; position:absolute; inset:-6px -4px; }
+.lounge small,.lounge small * { line-height:20px; }

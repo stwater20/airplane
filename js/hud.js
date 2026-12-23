@@ -1,8 +1,8 @@
-import { t as tr } from './terminal-text.js?v=20261223102439';
-import { COASTLINES, ROUTE, toLonLat } from './geo.js?v=20261223102439';
-import { FLAP_NAMES, GEAR_H } from './aircraft.js?v=20261223102439';
-import { terrainHeight } from './world.js?v=20261223102439';
-import { wrap180 } from './autopilot.js?v=20261223102439';
+import { t as tr } from './terminal-text.js?v=20261223105313';
+import { COASTLINES, ROUTE, toLonLat } from './geo.js?v=20261223105313';
+import { FLAP_NAMES, GEAR_H } from './aircraft.js?v=20261223105313';
+import { terrainHeight } from './world.js?v=20261223105313';
+import { wrap180 } from './autopilot.js?v=20261223105313';
 
 const R2D = 180 / Math.PI;
 const GREEN = '#3dff8a', CYAN = '#4fe3ff', MAG = '#ff5cf0', AMBER = '#ffb52e', WHITE = '#f4f7fb';

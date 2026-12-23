@@ -1,11 +1,11 @@
 // 輕鬆模式：自動起飛／巡航／降落，玩家只需拖曳讓飛機穿過金色圓環
-import { en, guideText, missionText, stopName, t as tr } from './terminal-text.js?v=20261223110750';
+import { en, guideText, missionText, stopName, t as tr } from './terminal-text.js?v=20261223111858';
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight } from './world.js?v=20261223110750';
-import { GUIDES, MISSIONS, itinerary, lightAt } from './journeys.js?v=20261223110750';
-import { DESTS } from './geo.js?v=20261223110750';
-import { SHOT_SECONDS, flyPast } from './tour.js?v=20261223110750';
-import { GEAR_H, PLANE_TYPES } from './aircraft.js?v=20261223110750';
+import { RUNWAY_Y, terrainHeight } from './world.js?v=20261223111858';
+import { GUIDES, MISSIONS, itinerary, lightAt } from './journeys.js?v=20261223111858';
+import { DESTS } from './geo.js?v=20261223111858';
+import { SHOT_SECONDS, flyPast } from './tour.js?v=20261223111858';
+import { GEAR_H, PLANE_TYPES } from './aircraft.js?v=20261223111858';
 
 const D2R = Math.PI / 180, KT = 0.514444, FT = 0.3048;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

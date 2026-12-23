@@ -17,6 +17,14 @@
 - 在「航線任務」選行程。爬升時在雨中平穩穿過第 4 環可得 250 分，全程各站拍照可得 300 分，進場最後三環有兩次以 10° 內的坡度通過可得 250 分。
 - 今日挑戰依台灣日期指定航線、時段、天氣和 A320 機型。
 
+## 即時航班
+
+[/live/](https://airplane.sectools.tw/live/) 顯示台灣上空的飛機，資料來自 [adsb.lol](https://www.adsb.lol/)（ODbL 1.0），經 Cloudflare Worker 代理。設定步驟見 [worker/README.md](worker/README.md)。Worker 尚未接上時，頁面會顯示標明日期的示範快照，選單也不會出現入口（`scripts/build_pages.py` 的 `LIVE_READY`）。
+
+- `scripts/build_live.py` 產生中英文頁面，`js/live.js` 負責地圖、起降看板、排行與航班卡，樣式在 `assets/live.css`。
+- 起降狀態由位置、航向與升降率推估，不是機場公告的時刻。
+- 底圖為 OpenFreeMap，載入後改成本站配色。地圖程式庫為 MapLibre GL JS 4.7.1（BSD-3-Clause），以 SRI 驗證內容。
+
 ## 冬季與聖誕夜航
 
 天氣可選「下雪」，三條航線和專業模式都適用。積雪由 `js/snow.js` 的共用覆雪量控制，只改材質著色，不增加模型。

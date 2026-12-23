@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live flights over Taiwan | Aircraft map and airport boards | SecTools Airlines</title>
+<meta name="description" content="A free live flight map of Taiwan. See aircraft positions, altitude, speed and heading, plus arrivals and departures around Taoyuan, Songshan, Kaohsiung and Taichung.">
+<meta name="author" content="sectools.tw">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://airplane.sectools.tw/en/live/">
+<link rel="alternate" hreflang="zh-Hant" href="https://airplane.sectools.tw/live/">
+<link rel="alternate" hreflang="en" href="https://airplane.sectools.tw/en/live/">
+<link rel="alternate" hreflang="x-default" href="https://airplane.sectools.tw/live/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SecTools Airlines">
+<meta property="og:url" content="https://airplane.sectools.tw/en/live/">
+<meta property="og:title" content="Live flights over Taiwan | Aircraft map and airport boards | SecTools Airlines">
+<meta property="og:description" content="A free live flight map of Taiwan. See aircraft positions, altitude, speed and heading, plus arrivals and departures around Taoyuan, Songshan, Kaohsiung and Taichung.">
+<meta property="og:image" content="https://airplane.sectools.tw/assets/fleet/og/en/fleet.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c9e5d9">
+<link rel="icon" href="/assets/mark.svg?v=2" type="image/svg+xml">
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="anonymous">
+<link rel="stylesheet" href="/assets/terminal.css?v=4">
+<link rel="stylesheet" href="/assets/live.css?v=2026-12-23-1">
+<script defer src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
+<script defer src="/js/navigation.js?v=2"></script>
+<script type="module" src="/js/live.js?v=2026-12-23-1"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Live flights over Taiwan", "url": "https://airplane.sectools.tw/en/live/", "applicationCategory": "TravelApplication", "operatingSystem": "Web", "inLanguage": "en", "isAccessibleForFree": true, "publisher": {"@type": "Organization", "name": "sectools.tw", "url": "https://sectools.tw/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How often does it update?", "acceptedAnswer": {"@type": "Answer", "text": "The server fetches new data about every 90 seconds. Between updates, aircraft move by their last known speed and heading, so actual positions can differ slightly."}}, {"@type": "Question", "name": "Why can’t I find some aircraft?", "acceptedAnswer": {"@type": "Answer", "text": "The map covers about 460 km around Taiwan and relies on receivers run by volunteers. Aircraft outside that area, flying too low or not broadcasting ADS-B will not appear. Aircraft whose owners asked not to be shown are also left out."}}, {"@type": "Question", "name": "Can I use it to time an airport pickup?", "acceptedAnswer": {"@type": "Answer", "text": "It is not recommended. Status here is estimated, so check the airport or airline for actual times. Do not use this map for navigation."}}]}</script>
+</head>
+<body class="manual live">
+<svg hidden><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8"/><path d="M5 12v7.5h14V12"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M4 7h3.5l8 10H20M4 17h3.5l2-2.5M13.500 9.500L15.500 7H20"/><path d="M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500"/></symbol></svg>
+<div class="bar"><header class="masthead">
+  <a class="wordmark" href="/en/"><img src="/assets/mark.svg?v=2" width="50" height="45" alt=""><span>SecTools<small>AIRLINES</small></span></a>
+  <nav class="headLinks" id="headLinks"><a href="/en/fleet/">Fleet guide</a><a href="/en/">Fly to Japan</a></nav>
+  <a class="locale" href="/live/"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#globe"/></svg>繁中</a>
+  <a class="donate" href="https://sectools.tw/en/support" target="_blank" rel="noopener noreferrer"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#cup"/></svg>Donate</a>
+  <button class="navToggle" aria-label="Menu" aria-controls="headLinks" aria-expanded="false"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#menu"/></svg></button>
+</header></div>
+<main>
+<div id="map" role="region" aria-label="Map of flights over Taiwan"></div>
+<aside id="panel">
+  <header>
+    <button id="grab" aria-expanded="false" aria-controls="sheet" aria-label="Expand or collapse the panel"></button>
+    <h1>Live flights over Taiwan</h1>
+    <p id="status" data-kind="wait" role="status"><i></i><span>Connecting</span></p>
+  </header>
+  <div class="tabs" role="tablist" aria-label="Flight data"><button role="tab" data-tab="sum" id="tab-sum" aria-controls="t-sum" aria-selected="true">Overview</button><button role="tab" data-tab="board" id="tab-board" aria-controls="t-board" aria-selected="false">Airports</button><button role="tab" data-tab="rank" id="tab-rank" aria-controls="t-rank" aria-selected="false">Records</button><button role="tab" data-tab="air" id="tab-air" aria-controls="t-air" aria-selected="false">Airlines</button></div>
+  <div class="scroll" id="sheet">
+    <form id="search" role="search"><svg class="glyph" aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Flight, registration or airline" aria-label="Search flights"></form>
+    <div id="found" hidden></div>
+    <section id="t-sum" role="tabpanel" aria-labelledby="tab-sum">
+      <dl class="stats"><div><dt>Airborne</dt><dd id="sAir">–</dd></div><div><dt>Below 10,000 ft</dt><dd id="sLow">–</dd></div><div><dt>Taiwanese airlines</dt><dd id="sHome">–</dd></div><div><dt>On the ground</dt><dd id="sGround">–</dd></div></dl>
+      <button class="wide" id="random"><svg class="glyph" aria-hidden="true"><use href="#i-shuffle"/></svg>Follow a random flight</button>
+      <div class="scale"><span>Low</span><i></i><span>High</span></div>
+      <p class="note">Darker aircraft are higher, and orange marks your selection. The dashed line shows the coverage area.</p>
+      <nav class="more"><a href="/en/"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#depart"/></svg><span>Fly to Japan yourself<small>A 3D flight game, about five minutes</small></span></a><a href="/en/fleet/"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#aircraft"/></svg><span>Fleet guide<small>Size, range and spotting tips for 14 aircraft</small></span></a><a href="https://train.sectools.tw/live/"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#route"/></svg><span>Live trains in Taiwan<small>TRA, high-speed rail and metro positions</small></span></a></nav>
+      <h2>About this map</h2>
+      <details><summary>How often does it update?</summary><p>The server fetches new data about every 90 seconds. Between updates, aircraft move by their last known speed and heading, so actual positions can differ slightly.</p></details><details><summary>Why can’t I find some aircraft?</summary><p>The map covers about 460 km around Taiwan and relies on receivers run by volunteers. Aircraft outside that area, flying too low or not broadcasting ADS-B will not appear. Aircraft whose owners asked not to be shown are also left out.</p></details><details><summary>Can I use it to time an airport pickup?</summary><p>It is not recommended. Status here is estimated, so check the airport or airline for actual times. Do not use this map for navigation.</p></details>
+      <p class="note">Flight data © <a href="https://www.adsb.lol/" rel="noopener">adsb.lol</a> contributors, licensed under <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">ODbL 1.0</a>. Base map by <a href="https://openfreemap.org/" rel="noopener">OpenFreeMap</a>. Made and maintained by <a href="https://sectools.tw/tools">sectools.tw</a>. Not affiliated with the airlines or airports shown.</p>
+    </section>
+    <section id="t-board" role="tabpanel" aria-labelledby="tab-board" hidden></section>
+    <section id="t-rank" role="tabpanel" aria-labelledby="tab-rank" hidden></section>
+    <section id="t-air" role="tabpanel" aria-labelledby="tab-air" hidden></section>
+  </div>
+</aside>
+<aside id="card" aria-label="Flight details" hidden></aside>
+</main>
+<noscript><p>Please enable JavaScript to see live flights.</p></noscript>
+</body>
+</html>

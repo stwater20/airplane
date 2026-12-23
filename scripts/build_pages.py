@@ -11,7 +11,12 @@ HREFLANG = (f'<link rel="alternate" hreflang="zh-Hant" href="{SITE}/">\n'
             f'<link rel="alternate" hreflang="en" href="{SITE}/en/">\n'
             f'<link rel="alternate" hreflang="x-default" href="{SITE}/">\n')
 
+# 即時航班：Cloudflare Worker 接上 /api/live 之後改成 True，才會出現在選單與網站地圖
+LIVE_READY = False
+
 NAV = [('/fleet/', '機隊圖鑑'), ('/guide/', '遊戲攻略'), ('/route/', '航線介紹'), ('/faq/', '常見問題')]
+if LIVE_READY:
+    NAV.insert(1, ('/live/', '即時航班'))
 
 
 def icon(name, cls='glyph'):
@@ -27,9 +32,10 @@ def masthead(path):
     brand = f'<button class="wordmark brandPill">{brand}</button>' if home else f'<a class="wordmark" href="{"/en/" if en else "/"}">{brand}</a>'
     links = ''.join(f'<a href="{u}"' + (' aria-current="page"' if u == path or u == '/fleet/' and path.startswith(u) else '') + f'>{label}</a>' for u, label in NAV)
     if en:
-        guide = '<a href="/en/fleet/"' + ('' if home else ' aria-current="page"') + '>Fleet guide</a>'
+        here = lambda u: ' aria-current="page"' if path.startswith(u) else ''
+        guide = f'<a href="/en/fleet/"{here("/en/fleet/")}>Fleet guide</a>' + (f'<a href="/en/live/"{here("/en/live/")}>Live flights</a>' if LIVE_READY else '')
         links = guide + ('<button data-open="guideEn">How to play</button><button data-open="routesEn">Destinations</button><button data-open="faqEn">FAQ</button>' if home else '<a href="/en/">Fly to Japan</a>')
-    url, lang, donate, menu = (path[3:], '繁中', 'Donate', 'Menu') if en else ('/en' + path if path.startswith('/fleet/') else '/en/', 'English', '贊助', '選單')
+    url, lang, donate, menu = (path[3:], '繁中', 'Donate', 'Menu') if en else ('/en' + path if path.startswith(('/fleet/', '/live/')) else '/en/', 'English', '贊助', '選單')
     return f"""<header class="masthead">
   {brand}
   <nav class="headLinks" id="headLinks">{links}</nav>
@@ -453,7 +459,10 @@ urls.append(SITE + '/en/')
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_fleet import build as build_fleet
-urls += build_fleet({'ROOT': ROOT, 'SITE': SITE, 'TODAY': TODAY, 'icon': icon, 'masthead': masthead})
+from build_live import build as build_live
+env = {'ROOT': ROOT, 'SITE': SITE, 'TODAY': TODAY, 'icon': icon, 'masthead': masthead}
+urls += build_fleet(env)
+urls += build_live(env, LIVE_READY)
 
 with open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8') as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n')

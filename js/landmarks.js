@@ -1,7 +1,7 @@
 // 觀景航段的近景。每個街區與橋體以實例繪製，遠離鏡頭時整組剔除。
 import * as THREE from 'three';
-import { snowy } from './snow.js?v=20261223110750';
-import { toWorld } from './geo.js?v=20261223110750';
+import { snowy } from './snow.js?v=20261223111858';
+import { toWorld } from './geo.js?v=20261223111858';
 
 function blocks(parts, material) {
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(), material, parts.length);

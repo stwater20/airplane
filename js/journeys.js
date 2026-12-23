@@ -1,5 +1,5 @@
 // 只有觀景航段走支線，跑道和專業航路共用原有設定。
-import { TOURS } from './geo.js?v=20261223110750';
+import { TOURS } from './geo.js?v=20261223111858';
 
 export const CHAPTERS = {
   NRT: {

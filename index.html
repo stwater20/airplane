@@ -164,7 +164,7 @@
   @media (max-height: 499px) and (min-width: 600px) { #dpad { left: 16px; bottom: calc(70px + var(--sb)); transform: scale(0.85); transform-origin: bottom left; } }
   body:not(.playing) #credits { display: none; }
   #toast { position: fixed; top: 42%; left: 50%; transform: translate(-50%, 8px) scale(.96); padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 500;
-    opacity: 0; transition: .3s cubic-bezier(.2,.9,.3,1.2); pointer-events: none; white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis; }
+    opacity: 0; transition: opacity .3s, transform .3s cubic-bezier(.2,.9,.3,1.2); pointer-events: none; white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis; }
   #toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
   body.pro #toast { top: calc(120px + var(--st)); }
   #kbHelp { display: none; position: fixed; right: 16px; bottom: calc(96px + var(--sb)); width: 300px; padding: 14px 16px; border-radius: 18px; font-size: 12.5px;
@@ -278,8 +278,8 @@
   }
   @media (max-width: 700px) { #fcu { top: 8px; right: 8px; transform: scale(.8); transform-origin: top right; } }
 </style>
-<link rel="stylesheet" href="assets/flight.css?v=20261223105313">
-<link rel="stylesheet" href="/assets/terminal.css?v=3">
+<link rel="stylesheet" href="assets/flight.css?v=20261223110750">
+<link rel="stylesheet" href="/assets/terminal.css?v=4">
 <script defer src="/js/navigation.js?v=2"></script>
 <script type="importmap">
 { "imports": {
@@ -445,7 +445,10 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
       <div class="eyebrow"><i></i>TAIPEI　／　JAPAN</div>
       <h1>飛向日本</h1>
       <p>從桃園起飛，親手駕駛或自動遊覽。</p>
-      <button id="previewBtn" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#apron"/></svg><span>3D 停機坪</span></button>
+      <div class="quick">
+        <button id="previewBtn" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#apron"/></svg><span>3D 停機坪</span></button>
+        <button id="winterBtn" data-open="winter" hidden><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8M9.4 4.4 12 6.6l2.6-2.2M9.4 19.6 12 17.4l2.6 2.2M3.9 10.6l3.2-1-.7-3.3M20.1 13.4l-3.2 1 .7 3.3M20.1 10.6l-3.2-1 .7-3.3M3.9 13.4l3.2 1-.7 3.3"/></svg><span>聖誕夜航</span></button>
+      </div>
     </div>
     <section class="ticket" aria-label="登機證">
       <div class="stub">
@@ -485,6 +488,19 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <h2 id="fleetTitle">選擇機型</h2><div class="options"><button data-plane="narrow" class=""><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#a320"/></svg><b>空中巴士 A320</b><small>窄體客機，操控均衡</small></button><button data-plane="wide" class=""><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#b777"/></svg><b>波音 777</b><small>廣體客機，飛行平穩</small></button><button data-plane="biz" class=""><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#business"/></svg><b>商務噴射機</b><small>小巧靈活，轉向迅速</small></button><button data-plane="paper" class="hidden"><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#paper"/></svg><b>紙飛機</b><small>隱藏機型</small></button></div>
   <p><a href="/fleet/">看機隊圖鑑，認識 14 種飛機</a></p>
 </dialog>
+<dialog id="winter" aria-labelledby="winterTitle">
+  <img class="scene" src="/assets/winter/sleigh.jpg" width="1200" height="600" loading="lazy" alt="夕陽下的雪地上空，資安航空客機追上由馴鹿拉著的雪橇">
+  <button class="dismiss" aria-label="關閉"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
+  <h2 id="winterTitle">聖誕夜航</h2>
+  <p>桃園難得下雪。傍晚起飛，跟著禮物穿過圓環，入夜後降落在點著燈的東京成田。</p>
+  <dl>
+    <dt>任務</dt><dd>爬升時連續穿過 3 環，追上前方的雪橇。</dd>
+    <dt>獎勵</dt><dd><i class="paint"></i>完成航班，獲得限定塗裝「聖誕紅」。</dd>
+    <dt>期間</dt><dd>每年 12 月 1 日至 1 月 10 日</dd>
+  </dl>
+  <p id="winterNote"></p>
+  <button class="btn primary" id="winterStart">出發</button>
+</dialog>
 <dialog id="about" aria-label="製作與資料來源">
   <button class="dismiss" aria-label="關閉"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2>SecTools Airlines</h2>
@@ -502,7 +518,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
       </div>
       <h3>天氣</h3>
       <div class="seg" role="group" aria-label="天氣">
-        <button data-weather="dynamic">動態</button><button data-weather="clear">晴天</button><button data-weather="rain">雨天</button><button data-weather="random">隨機</button>
+        <button data-weather="dynamic">動態</button><button data-weather="clear">晴天</button><button data-weather="rain">雨天</button><button data-weather="snow">下雪</button><button data-weather="random">隨機</button>
       </div>
       <p>沿途光影會隨觀景航段轉換時段，專業模式則維持白天。動態天氣在爬升途中帶來一場陣雨。</p>
       <h3>輕鬆飛行操控</h3>
@@ -625,6 +641,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <div id="spinOut"></div>
     <button class="btn primary" id="spinBtn">轉一次扭蛋</button>
     <button id="companyLivery" aria-pressed="false">資安航空標準塗裝</button>
+    <button id="winterLivery" aria-pressed="false" hidden>聖誕紅</button>
     <div id="livGrid"></div>
     <p class="sectionTitle">成就 <span id="achCount"></span></p>
     <div id="achList"></div>
@@ -632,6 +649,6 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <button class="btn gray" id="hangarClose">完成</button>
 </dialog>
 
-<script type="module" src="js/lobby.js?v=20261223105313"></script>
+<script type="module" src="js/lobby.js?v=20261223110750"></script>
 </body>
 </html>

@@ -70,7 +70,10 @@ def terminal(en):
       <div class="eyebrow"><i></i>TAIPEI　／　JAPAN</div>
       <h1>{t('飛向日本', 'Fly to Japan')}</h1>
       <p>{t('從桃園起飛，親手駕駛或自動遊覽。', 'Take the controls or sit back and enjoy the view.')}</p>
-      <button id="previewBtn" aria-pressed="false">{icon("apron")}<span>{t('3D 停機坪','3D preview')}</span></button>
+      <div class="quick">
+        <button id="previewBtn" aria-pressed="false">{icon("apron")}<span>{t('3D 停機坪','3D preview')}</span></button>
+        <button id="winterBtn" data-open="winter" hidden><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8M9.4 4.4 12 6.6l2.6-2.2M9.4 19.6 12 17.4l2.6 2.2M3.9 10.6l3.2-1-.7-3.3M20.1 13.4l-3.2 1 .7 3.3M20.1 10.6l-3.2-1 .7-3.3M3.9 13.4l3.2 1-.7 3.3"/></svg><span>{t('聖誕夜航','Christmas flight')}</span></button>
+      </div>
     </div>
     <section class="ticket" aria-label="{t('登機證','Boarding pass')}">
       <div class="stub">
@@ -110,6 +113,19 @@ def terminal(en):
   <h2 id="fleetTitle">{t("選擇機型","Aircraft")}</h2><div class="options">{fleet}</div>
   <p>{t('<a href="/fleet/">看機隊圖鑑，認識 14 種飛機</a>', '<a href="/en/fleet/">Meet 14 aircraft in the fleet guide</a>')}</p>
 </dialog>
+<dialog id="winter" aria-labelledby="winterTitle">
+  <img class="scene" src="/assets/winter/sleigh.jpg" width="1200" height="600" loading="lazy" alt="{t('夕陽下的雪地上空，資安航空客機追上由馴鹿拉著的雪橇','An airliner catches up with a reindeer sleigh over snowy ground at sunset')}">
+  <button class="dismiss" aria-label="{t("關閉","Close")}"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
+  <h2 id="winterTitle">{t("聖誕夜航","Christmas flight")}</h2>
+  <p>{t("桃園難得下雪。傍晚起飛，跟著禮物穿過圓環，入夜後降落在點著燈的東京成田。","It is snowing in Taoyuan for once. Take off at sunset, follow the gifts through the rings, and land among the lights of Tokyo Narita.")}</p>
+  <dl>
+    <dt>{t("任務","Mission")}</dt><dd>{t("爬升時連續穿過 3 環，追上前方的雪橇。","Fly through 3 rings in a row while climbing to catch the sleigh ahead.")}</dd>
+    <dt>{t("獎勵","Reward")}</dt><dd><i class="paint"></i>{t("完成航班，獲得限定塗裝「聖誕紅」。","Finish the flight to receive the Christmas red livery.")}</dd>
+    <dt>{t("期間","Dates")}</dt><dd>{t("每年 12 月 1 日至 1 月 10 日","December 1 to January 10, every year")}</dd>
+  </dl>
+  <p id="winterNote"></p>
+  <button class="btn primary" id="winterStart">{t("出發","Take off")}</button>
+</dialog>
 <dialog id="about" aria-label="{t("製作與資料來源","Credits")}">
   <button class="dismiss" aria-label="{t("關閉","Close")}"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2>SecTools Airlines</h2>
@@ -119,8 +135,9 @@ def terminal(en):
 </dialog>"""
 
 
-def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行'):
+def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行', href='/', image=''):
     url = SITE + path
+    share = f'<meta property="og:image" content="{SITE}{image}">\n<meta name="twitter:card" content="summary_large_image">' if image else '<meta name="twitter:card" content="summary">'
     crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': '飛向日本', 'item': SITE + '/'},
         {'@type': 'ListItem', 'position': 2, 'name': h1, 'item': url}]}
@@ -141,11 +158,11 @@ def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
-<meta name="twitter:card" content="summary">
+{share}
 <meta name="theme-color" content="#d0e6da">
 <link rel="icon" href="/assets/mark.svg?v=2" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/terminal.css?v=3">
-<link rel="stylesheet" href="/assets/site.css?v={TODAY}-3">
+<link rel="stylesheet" href="/assets/terminal.css?v=4">
+<link rel="stylesheet" href="/assets/site.css?v={TODAY}-4">
 <script defer src="/js/navigation.js?v=2"></script>
 {lds}</head>
 <body class="manual">
@@ -157,7 +174,7 @@ def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行
   <h1>{h1}</h1>
   <p>{lead}</p>
   <small>虛構航班｜僅供遊戲模擬</small>
-  <a class="cta" href="/">{cta}{icon("forward")}</a>
+  <a class="cta" href="{href}">{cta}{icon("forward")}</a>
 </header>
 </div>
 <main>
@@ -165,7 +182,7 @@ def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行
 <section class="card" style="text-align:center">
   <h2>準備好起飛了嗎？</h2>
   <p class="muted">免費、免下載，手機和電腦瀏覽器直接玩。</p>
-  <a class="cta" href="/">{cta}</a>
+  <a class="cta" href="{href}">{cta}</a>
 </section>
 </main>
 <footer>
@@ -211,6 +228,7 @@ guide_body += '''<section class="card"><h2>飛行與觀景操作</h2><table>
 <section class="card"><h2>航線任務</h2>
 <p>點「航線任務」選擇行程。飛行途中按暫停可查看進度，落地時結算獎勵。</p>
 <h3>穿越雨幕 · 250 分</h3><p>選動態天氣或雨天。爬升遇到陣雨時，提前對準第 4 環，在亂流中小幅修正方向並穿過藍環。</p>
+<h3>追上雪橇 · 250 分</h3><p>只在<a href="/winter/">聖誕夜航</a>出現，取代「穿越雨幕」。爬升時連續穿過 3 環就能追上。</p>
 <h3>航線探索 · 300 分</h3><p>同一趟飛行中，每一站都要拍下照片。支線多一站，別忘了留意空服員的提示。</p>
 <h3>低空飛越 · 250 分</h3><p>進場的最後三環，至少穿過兩環，並在穿環時讓機翼左右傾斜不超過 10°。</p></section>
 <section class="card"><h2>旅行護照</h2>
@@ -229,6 +247,35 @@ howto = {'@context': 'https://schema.org', '@type': 'HowTo', 'name': '如何玩�
 urls.append(page('/guide/', 'zh-Hant', '飛向日本遊戲攻略｜自動觀光、穿環、拍照與今日挑戰',
                  '學會切換自動飛行、瞄準圓環和使用機翼視角，完成航線任務、累計里程並解鎖觀景支線。手機和鍵盤都能操作。',
                  '遊戲攻略', '資安航空・飛行手冊', '從桃園出發，跟著金幣穿過圓環，沿途拍照，收集城市紀念章。', guide_body, [howto]))
+
+# ── 聖誕夜航（冬季活動）──
+winter_qas = [
+    ('聖誕夜航什麼時候可以飛？', '首頁的「聖誕夜航」按鈕每年 12 月 1 日到 1 月 10 日出現，以台灣時間為準。活動期間以外，從本頁的按鈕進入仍然可以飛。'),
+    ('怎麼拿到「聖誕紅」塗裝？', '完成一次聖誕夜航並平安落地就會送出，自動觀光和療癒飛行也算。使用跳關選單切換階段則不會取得。塗裝存在這個瀏覽器裡，之後可在「機庫與扭蛋」切換。'),
+    ('其他航線也能下雪嗎？', '可以。打開首頁的「飛行設定」，天氣選「下雪」，東京、大阪、沖繩三條航線和專業模式都適用。'),
+    ('桃園機場真的會下雪嗎？', '平地幾乎不會。遊戲裡的雪景是節慶設定，航班也是虛構的。'),
+]
+winter_body = '''<section class="card"><img class="shot" src="/assets/winter/sleigh.jpg" width="1200" height="600" alt="夕陽下的雪地上空，資安航空客機追上由六隻馴鹿拉著的雪橇">
+<h2>跟著雪橇飛東京</h2>
+<p>傍晚的桃園難得飄雪，跑道兩旁的雪松點了燈。起飛後，原本的金幣換成一路排開的禮物。再往前看，有人正駕著雪橇趕路。</p>
+<p>航程約五分鐘，依序飛過積雪的台北 101、夕陽下的富士山和入夜的東京晴空塔，最後降落在點著聖誕燈的成田機場。</p></section>
+<section class="card"><h2>怎麼追上雪橇</h2>
+<h3>1. 沿著禮物對準圓環</h3><p>爬升段共有 8 個圓環。穿過第 1 環後，雪橇會出現在前方。</p>
+<h3>2. 連續穿過 3 環</h3><p>每命中一環，雪橇就近一些。中途錯過會被拉開，重新累積即可。</p>
+<h3>3. 收下禮物</h3><p>追上時可得 300 金幣，任務在落地時再加 250 分。</p>
+<p>想輕鬆看風景，出發前把飛行模式改成「自動觀光」或「療癒飛行」，飛機會自己穿環追上去。</p></section>
+<section class="card"><h2>限定獎勵</h2><div class="grid">
+<div class="tile"><b>聖誕紅塗裝</b>第一次完成聖誕夜航時取得，不占扭蛋的八款收藏。</div>
+<div class="tile"><b>雪橇快遞</b>追上雪橇後解鎖的成就。</div>
+<div class="tile"><b>初雪</b>在下雪天自行駕駛並完成航班的成就，三條航線都可以。</div>
+<div class="tile"><b>東京紀念章與里程</b>和一般航班一樣累計，跳關則不計。</div>
+</div></section>
+<section class="card"><h2>常見問題</h2>''' + ''.join(f'<h3>{q}</h3><p>{a}</p>' for q, a in winter_qas) + '''
+<p>更多操作說明請看<a href="/guide/">遊戲攻略</a>，想認識飛機可以逛<a href="/fleet/">機隊圖鑑</a>。</p></section>'''
+urls.append(page('/winter/', 'zh-Hant', '聖誕節飛行小遊戲｜聖誕夜航：在雪中從桃園飛往東京｜資安航空',
+                 '免費的聖誕節網頁遊戲。從下雪的桃園機場起飛，跟著禮物穿過圓環、追上馴鹿雪橇，飛過積雪的台北 101 與富士山，降落在點燈的成田機場。',
+                 '聖誕夜航', '資安航空・冬季限定', '桃園難得下雪。傍晚起飛，追上前方的雪橇，入夜後降落東京。', winter_body, [faq_ld(winter_qas)],
+                 cta='搭乘聖誕夜航', href='/?event=winter', image='/assets/winter/sleigh.jpg'))
 
 # ── 航線介紹 ──
 route_body = '''<section class="card"><h2>三條觀景航線</h2>
@@ -350,7 +397,7 @@ def english_game(source):
     </details>""", html, flags=re.S)
     translations = {
         '飛行設定':'Flight settings', '飛行時段':'Time of day', '沿途光影':'Scenic', '白天':'Day', '日出':'Dawn',
-        '夕陽':'Sunset', '夜晚':'Night', '隨機':'Random', '天氣':'Weather', '動態':'Dynamic', '晴天':'Clear', '雨天':'Rain',
+        '夕陽':'Sunset', '夜晚':'Night', '隨機':'Random', '天氣':'Weather', '動態':'Dynamic', '晴天':'Clear', '雨天':'Rain', '下雪':'Snow', '聖誕紅':'Christmas red',
         '沿途光影會隨觀景航段轉換時段，專業模式則維持白天。動態天氣在爬升途中帶來一場陣雨。':'Scenic lighting changes at each landmark. Professional mode stays in daylight with this option. Dynamic weather brings a shower on the climb.',
         '輕鬆飛行操控':'Casual controls','操控方式':'Controls','拖曳操控':'Drag','按鈕操控':'Buttons',
         '起飛流程':'Departure','登機與滑行':'Board and taxi','直接起飛':'Start on runway',

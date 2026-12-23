@@ -11,10 +11,13 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline:3px solid
 #achList .lock .glyph { color:inherit; }
 #gallery .glyph { width:26px; height:26px; }
 #capture .glyph { width:21px; height:21px; }
-#companyLivery { position:relative; display:flex; align-items:center; justify-content:center; gap:9px; width:100%; background:var(--fill); color:white; border:1px solid transparent; border-radius:14px; padding:12px; font:600 14px var(--sf); margin-top:14px; }
+#companyLivery,#winterLivery { position:relative; display:flex; align-items:center; justify-content:center; gap:9px; width:100%; background:var(--fill); color:white; border:1px solid transparent; border-radius:14px; padding:12px; font:600 14px var(--sf); margin-top:14px; }
+#winterLivery { margin-top:8px; }
+#winterLivery[hidden] { display:none; }
+#winterLivery::before { content:''; width:26px; height:26px; border-radius:8px; background:#9b2a2e; border:1px solid #ffffff40; }
 #companyLivery::before { content:''; width:26px; height:26px; border-radius:8px; background:#fffdf3 url(mark.svg?v=2) center/20px no-repeat; }
-#companyLivery[aria-pressed=true] { border-color:#87e9cc; }
-#companyLivery[aria-pressed=true]::after { content:''; position:absolute; right:16px; width:18px; height:18px; background:#87e9cc; -webkit-mask:var(--tick) center/contain no-repeat; mask:var(--tick) center/contain no-repeat; }
+:is(#companyLivery,#winterLivery)[aria-pressed=true] { border-color:#87e9cc; }
+:is(#companyLivery,#winterLivery)[aria-pressed=true]::after { content:''; position:absolute; right:16px; width:18px; height:18px; background:#87e9cc; -webkit-mask:var(--tick) center/contain no-repeat; mask:var(--tick) center/contain no-repeat; }
 @media(prefers-reduced-transparency:reduce) {
   .glass, dialog, .sheet { backdrop-filter:none; background:#21383c; }
 }
@@ -248,3 +251,5 @@ details[open] summary::after { transform:rotate(90deg); }
 /* 換行：避免最後一行只剩一兩個字 */
 dialog :is(p,small,li), .sheet p, #storyGuide p, #hSub div { text-wrap:pretty; }
 @media (max-height:520px) and (min-width:600px) { .playing #credits { bottom:calc(52px + var(--sb)); right:12px; max-width:44vw; } }
+.newPaint { display:flex; align-items:center; justify-content:center; gap:9px; margin:14px 0 0; font-size:14px; line-height:1.45; text-align:left; }
+.newPaint i { flex:none; width:22px; height:22px; border-radius:7px; background:#9b2a2e; border:1px solid #ffffff40; }

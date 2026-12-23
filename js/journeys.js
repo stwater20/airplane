@@ -1,5 +1,5 @@
 // 只有觀景航段走支線，跑道和專業航路共用原有設定。
-import { TOURS } from './geo.js?v=20261223105313';
+import { TOURS } from './geo.js?v=20261223110750';
 
 export const CHAPTERS = {
   NRT: {
@@ -49,12 +49,17 @@ export function rank(km) {
 export const MISSIONS = {
   weather: { title:'穿越雨幕', hint:'雨天爬升穿過第 4 環，並在亂流中保持平穩', points:250 },
   explore: { title:'航線探索', hint:'在同一趟旅程拍下每一站風景', points:300 },
+  sleigh: { title:'追上雪橇', hint:'爬升時連續穿過 3 環，追上前方的雪橇', points:250, event:true },
   low: { title:'低空飛越', hint:'進場最後 3 環中，至少 2 次穿環時坡度在 10° 內', points:250 },
 };
+
+// 聖誕夜航以「追上雪橇」取代雨天任務。
+export const missionsFor = (plan) => Object.entries(MISSIONS).filter(([id, m]) => plan?.event ? id !== 'weather' : !m.event);
 
 // 每段在轉場的淡出期間切換光線。玩家手選的固定時段與天氣優先。
 export function lightAt(sim, stop) {
   const dest = sim.ap.dest;
+  if (sim.plan.event) return stop === '東京晴空塔' || stop === 'land' ? 'night' : 'sunset';
   if (sim.plan.branch && dest === 'OKA' && ['depart','台北 101','龜山島'].includes(stop)) return 'dawn';
   if (stop === '神戶港' || stop === '東京晴空塔') return 'night';
   if (stop === '隅田川櫻堤' || stop === '明石海峽大橋' || stop === '沖繩西海岸') return 'sunset';

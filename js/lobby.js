@@ -1,9 +1,9 @@
-import { t, chapterText, badgeText, paintName } from './terminal-text.js?v=20261223105313';
-import { CHAPTERS } from './journeys.js?v=20261223105313';
-import { openPassport, showItinerary } from './passport.js?v=20261223105313';
-import { DESTS } from './geo.js?v=20261223105313';
-import { progress, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261223105313';
-import { GameAudio } from './audio.js?v=20261223105313';
+import { t, chapterText, badgeText, paintName } from './terminal-text.js?v=20261223110750';
+import { CHAPTERS } from './journeys.js?v=20261223110750';
+import { openPassport, showItinerary } from './passport.js?v=20261223110750';
+import { DESTS } from './geo.js?v=20261223110750';
+import { progress, inSeason, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261223110750';
+import { GameAudio } from './audio.js?v=20261223110750';
 
 const $ = (id) => document.getElementById(id);
 const menu = $('menu');
@@ -100,7 +100,7 @@ for (const key of ['dest', 'plane', 'mode', 'tod', 'weather', 'ctrl', 'intro']) 
 function dailyPlan() {
   const seed = todaySeed();
   return { dest: Object.keys(DESTS)[seed % 3], plane: 'narrow', mode: 'casual', seed,
-    tod: ['day', 'dawn', 'night'][Math.floor(seed / 3) % 3], weather: seed % 4 === 0 ? 'rain' : 'clear' };
+    tod: ['day', 'dawn', 'night'][Math.floor(seed / 3) % 3], weather: seed % 4 === 0 ? 'rain' : inSeason() && seed % 4 === 2 ? 'snow' : 'clear' };
 }
 
 document.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => {
@@ -117,9 +117,11 @@ document.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => {
   } else if (box.id === 'challenge') {
     const plan = dailyPlan();
     const light = {day:t('白天','Day'), dawn:t('日出','Dawn'), night:t('夜晚','Night')}[plan.tod];
-    $('dailyRoute').textContent = `${t('桃園', 'Taipei')} → ${t(DESTS[plan.dest].zh, DESTS[plan.dest].city)} · ${light} · ${plan.weather === 'rain' ? t('雨天','Rain') : t('晴天','Clear')}`;
+    $('dailyRoute').textContent = `${t('桃園', 'Taipei')} → ${t(DESTS[plan.dest].zh, DESTS[plan.dest].city)} · ${light} · ${{ rain:t('雨天','Rain'), snow:t('下雪','Snow'), clear:t('晴天','Clear') }[plan.weather]}`;
     const best = data.daily?.date === todayKey() ? data.daily.best : 0;
     $('dailyInfo').textContent = t('今天最佳 ', "Today's best · ") + best.toLocaleString();
+  } else if (box.id === 'winter') {
+    $('winterNote').textContent = mode === 'pro' ? t('這班飛機以輕鬆飛行出發，機型沿用首頁的選擇。','This flight uses casual mode with the aircraft you selected.') : t('沿用首頁選擇的機型與飛行模式。','Uses the aircraft and flight mode you selected.');
   } else if (box.id === 'hangar') {
     refreshCoins();
     $('spinOut').replaceChildren();
@@ -139,7 +141,7 @@ $('dailySummary').textContent = data.daily?.date === todayKey() ? t('最佳 ','B
 
 // 開啟停機坪或起飛時才載入 Three.js。兩個入口共用同一個場景。
 async function loadScene() {
-  game ??= await import('./main.js?v=20261223105313');
+  game ??= await import('./main.js?v=20261223110750');
   return game;
 }
 const previewBtn = $('previewBtn');
@@ -164,9 +166,21 @@ previewBtn.onclick = async () => {
   }
 };
 
-async function launch(daily) {
-  const plan = daily ? dailyPlan() : { dest:data.dest, plane:data.plane, mode, tod:data.tod, weather:data.weather, branch:hasBranch() };
-  $('challenge').close();
+// 聖誕夜航固定飛東京主線，光線依航程由夕陽走到夜晚。
+const winterPlan = () => ({ dest:'NRT', plane:data.plane, mode:mode === 'pro' ? 'casual' : mode, tod:'story', weather:'snow', branch:false, event:'winter' });
+if (inSeason() || query.get('event') === 'winter') {
+  $('winterBtn').hidden = false;
+  if (inSeason()) {
+    const snow = document.createElement('i');
+    snow.className = 'snowfall';
+    menu.querySelector('.panorama').append(snow);
+  }
+  if (query.get('event') === 'winter') $('winterBtn').click();
+}
+
+async function launch(kind) {
+  const plan = kind === 'daily' ? dailyPlan() : kind === 'winter' ? winterPlan() : { dest:data.dest, plane:data.plane, mode, tod:data.tod, weather:data.weather, branch:hasBranch() };
+  $('challenge').close(); $('winter').close();
   const loading = $('loading');
   loading.showModal();
   try {
@@ -186,11 +200,12 @@ async function launch(daily) {
 }
 $('loading').oncancel = (event) => event.preventDefault();
 $('retry').onclick = () => location.reload();
-$('startBtn').onclick = () => launch(false);
-$('dailyBtn').onclick = () => launch(true);
+$('startBtn').onclick = () => launch();
+$('dailyBtn').onclick = () => launch('daily');
+$('winterStart').onclick = () => launch('winter');
 addEventListener('keydown', (e) => {
   if (menu.classList.contains('hidden') || document.querySelector('dialog[open]') || e.target !== document.body) return;
-  if (!e.repeat && ['Enter', 'Space'].includes(e.code)) { e.preventDefault(); launch(false); }
+  if (!e.repeat && ['Enter', 'Space'].includes(e.code)) { e.preventDefault(); launch(); }
 });
 
 export function achieve(id) {
@@ -213,6 +228,8 @@ export function refreshCoins() {
   document.querySelectorAll('.coinBal').forEach((e) => { e.textContent = progress.data.coins.toLocaleString(); });
   document.querySelectorAll('.bestVal').forEach((e) => { e.textContent = progress.data.best.toLocaleString(); });
   $('companyLivery').setAttribute('aria-pressed', String(data.livery === 'company'));
+  $('winterLivery').hidden = !data.winter;
+  $('winterLivery').setAttribute('aria-pressed', String(data.livery === 'winter'));
   const grid = document.getElementById('livGrid');
   grid.innerHTML = LIVERIES.map((l) => {
     const own = progress.data.owned.includes(l.id), sel = progress.data.livery === l.id;
@@ -230,8 +247,8 @@ export function refreshCoins() {
   spin.disabled = progress.data.coins < GACHA_COST;
   spin.textContent = progress.data.coins < GACHA_COST ? t(`金幣不足（需要 ${GACHA_COST}）`, `Requires ${GACHA_COST} coins`) : t(`轉一次扭蛋（${GACHA_COST} 金幣）`,`Draw a livery · ${GACHA_COST} coins`);
 }
-$('companyLivery').onclick = () => {
-  progress.select('company'); refreshCoins(); updatePreview();
+for (const id of ['company', 'winter']) $(id + 'Livery').onclick = () => {
+  progress.select(id); refreshCoins(); updatePreview();
 };
 document.getElementById('livGrid').addEventListener('click', (e) => {
   const b = e.target.closest('[data-liv]');

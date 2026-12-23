@@ -1,8 +1,9 @@
 // 桃園機場特色：地勤揮手道別、機場招牌、塔台、首航布條、觀音海岸風機、機場捷運
 import * as THREE from 'three';
-import { runways, RUNWAY_Y } from './world.js?v=20261223105313';
-import { buildAircraftModel, GEAR_H } from './aircraft.js?v=20261223105313';
-import { toWorld } from './geo.js?v=20261223105313';
+import { snowy } from './snow.js?v=20261223110750';
+import { runways, RUNWAY_Y } from './world.js?v=20261223110750';
+import { buildAircraftModel, GEAR_H } from './aircraft.js?v=20261223110750';
+import { toWorld } from './geo.js?v=20261223110750';
 
 
 function textTexture(lines, w, h, bg, fg, font) {
@@ -46,7 +47,7 @@ export class Taoyuan {
       const roofGeo = new THREE.CylinderGeometry(60, 60, r.halfLen * 2 * 0.48, 24, 1, false, 0, Math.PI);
       roofGeo.scale(0.22, 1, 1);
       roofGeo.rotateZ(Math.PI / 2);
-      const roof = new THREE.Mesh(roofGeo, new THREE.MeshLambertMaterial({ color: 0xdfe6ee }));
+      const roof = new THREE.Mesh(roofGeo, snowy(new THREE.MeshLambertMaterial({ color: 0xdfe6ee })));
       roof.rotation.y = Math.PI / 2 - r.heading * Math.PI / 180;
       roof.position.set(r.cx, 22, r.cz).addScaledVector(rr, 600);
       scene.add(roof);
@@ -118,7 +119,7 @@ export class Taoyuan {
     const len = m0.distanceTo(m1);
     const mdir = m1.clone().sub(m0).normalize();
     const mYaw = Math.atan2(-mdir.x, -mdir.z);
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(8, 1.5, len), new THREE.MeshLambertMaterial({ color: 0xb9bec7 }));
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(8, 1.5, len), snowy(new THREE.MeshLambertMaterial({ color: 0xb9bec7 }), .6));
     deck.position.copy(m0).add(m1).multiplyScalar(0.5).setY(14);
     deck.rotation.y = mYaw;
     scene.add(deck);

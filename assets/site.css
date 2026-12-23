@@ -75,3 +75,4 @@ footer a { text-decoration:underline!important; }
   .routeChoice .dIcon { height:40px; }
   summary { font-size:16px; }
 }
+.shot { display:block; width:100%; height:auto; border-radius:14px; margin-bottom:28px; background:#2b3f6b; }

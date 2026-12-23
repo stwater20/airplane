@@ -33,11 +33,12 @@ export const guideText = (name, zh) => t(zh,guides[name] || zh);
 const tasks = {
   weather:['Through the rain','Fly through ring 4 in rain and stay level in turbulence.'],
   explore:['Explorer','Take a photo at every stop on the same flight.'],
+  sleigh:['Catch the sleigh','Fly through 3 rings in a row while climbing to reach the sleigh ahead.'],
   low:['Low pass','Cross two of the final three rings with a bank of 10° or less.'],
 };
 export const missionText = (id, task) => en ? { ...task, title:tasks[id][0], hint:tasks[id][1] } : task;
 export const ranks = ['Cadet','First officer','Captain','Senior captain','Instructor','Honorary captain'];
-const colors = {classic:'Classic',sunset:'Sunset',sakura:'Sakura',matcha:'Matcha',boba:'Boba',midnight:'Midnight',hacker:'Hacker',gold:'Gold'};
+const colors = {classic:'Classic',sunset:'Sunset',sakura:'Sakura',matcha:'Matcha',boba:'Boba',midnight:'Midnight',hacker:'Hacker',gold:'Gold',winter:'Christmas red'};
 export const paintName = livery => t(livery.name, colors[livery.id]);
 const badges = {
   first:['First flight', 'Complete a flight'], butter:['Soft landing','Land below 150 fpm'],
@@ -48,7 +49,8 @@ const badges = {
   photo:['Photographer','Take a photo in flight'], veteran:['Veteran','Complete 10 flights'],
   comfort:['Five stars','Land with 95% passenger satisfaction'], kix:['Kansai','Land at Osaka Kansai'],
   oka:['Island time','Land at Okinawa Naha'], allroutes:['Frequent flyer','Visit all three destinations'],
-  rain:['Storm chaser','Finish a rainy flight'],tp101:['Taipei 101','Pass Taipei 101 at low altitude'],
+  rain:['Storm chaser','Finish a rainy flight'],snow:['Snow day','Finish a flight in the snow'],sleigh:['Sleigh chaser','Catch the sleigh on the Christmas flight'],
+  tp101:['Taipei 101','Pass Taipei 101 at low altitude'],
   skytree:['Tokyo Skytree','Fly close to Tokyo Skytree'],capsule:['Treasure hunter','Break the floating capsule'],
   ufo:['Close encounter','Find a UFO at night'],paper:['Paper pilot','Unlock the paper plane'],
   rainbow:['Air show','Unlock the rainbow trail'],

@@ -1,14 +1,14 @@
-import { t, chapterText, guideText, missionText, stopName, ranks } from './terminal-text.js?v=20261223105313';
-import { DESTS } from './geo.js?v=20261223105313';
-import { progress } from './progress.js?v=20261223105313';
-import { CHAPTERS, GUIDES, MISSIONS, itinerary, rank } from './journeys.js?v=20261223105313';
-import { readPhotos } from './album.js?v=20261223105313';
+import { t, chapterText, guideText, missionText, stopName, ranks } from './terminal-text.js?v=20261223110750';
+import { DESTS } from './geo.js?v=20261223110750';
+import { progress } from './progress.js?v=20261223110750';
+import { CHAPTERS, GUIDES, missionsFor, itinerary, rank } from './journeys.js?v=20261223110750';
+import { readPhotos } from './album.js?v=20261223110750';
 
 const $ = id => document.getElementById(id);
 const CHECK = '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const RING = '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>';
 const book = progress.data.passport;
-const tasksById = Object.fromEntries(Object.entries(MISSIONS).map(([key, task]) => [key, missionText(key, task)]));
+const tasksById = Object.fromEntries(missionsFor().map(([key, task]) => [key, missionText(key, task)]));
 const seals = {
   NRT:'M4 33L25 9 46 33M15 21L22 19 25 22 29 18 35 21M10 30H40M38 6a5 5 0 1 0 .01 0',
   KIX:'M2 21Q7 21 12 8Q25 29 38 8Q43 21 48 21M12 6V29M38 6V29M2 23H48M17 15V23M25 19V23M33 15V23M4 32Q10 28 16 32T28 32T40 32T49 32',
@@ -118,7 +118,7 @@ export function arrivalReport(sim, completed) {
     const code = Object.keys(CHAPTERS).find(key => CHAPTERS[key] === chapter);
     message.push(t('解鎖「'+chapter.extra+'」','Unlocked '+chapterText(code,chapter).extra));
   };
-  const tasks = sim.casual ? Object.entries(MISSIONS).map(([id,m])=>{
+  const tasks = sim.casual ? missionsFor(plan).map(([id,m])=>{
     const label = completed.includes(id) ? '+'+m.points : id==='weather' && !game.rainTask ? t('無雨','No rain') : '—';
     return `<span>${missionText(id,m).title}<b>${label}</b></span>`;
   }).join('') : '';

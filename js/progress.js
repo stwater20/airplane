@@ -1,6 +1,6 @@
 // 玩家進度：金幣、最佳分數、塗裝收藏（存在本機瀏覽器，失敗時以記憶體運作）
-import { DESTS } from './geo.js?v=20261223105313';
-import { CHAPTERS, rank } from './journeys.js?v=20261223105313';
+import { DESTS } from './geo.js?v=20261223110750';
+import { CHAPTERS, rank } from './journeys.js?v=20261223110750';
 const KEY = 'sectools-airlines-v1';
 
 // 標準塗裝不進入扭蛋池，保留既有八款的收藏紀錄、機率與成就門檻。
@@ -15,6 +15,10 @@ export const LIVERIES = [
   { id: 'hacker', name: '駭客綠', color: 0x00e05a, rarity: 'SR' },
   { id: 'gold', name: '黃金傳說', color: 0xd4a017, rarity: 'SSR' },
 ];
+// 冬季限定塗裝：完成聖誕夜航取得，不進扭蛋池，也不計入八款收藏。
+export const WINTER = { id:'winter', name:'聖誕紅', color:0x9b2a2e };
+// 冬季航班的首頁入口在每年 12/1 到 1/10 開放（台灣時間）。
+export const inSeason = () => { const [, m, d] = todayKey().split('-').map(Number); return m === 12 || m === 1 && d <= 10; };
 const WEIGHT = { N: 10, R: 5, SR: 2, SSR: 1 };
 export const GACHA_COST = 300;
 
@@ -36,6 +40,8 @@ export const ACHIEVEMENTS = [
   { id: 'oka', name: '沖繩假期', desc: '降落沖繩那霸機場' },
   { id: 'allroutes', name: '環遊資安航線', desc: '三條航線都飛過一次' },
   { id: 'rain', name: '雨中飛行', desc: '在雨天完成一次飛行' },
+  { id: 'snow', name: '初雪', desc: '在下雪天完成一次飛行' },
+  { id: 'sleigh', name: '雪橇快遞', desc: '在聖誕夜航追上雪橇' },
   { id: 'tp101', name: '台北 101 觀光', desc: '低空飛近台北 101', secret: true },
   { id: 'skytree', name: '晴空塔巡禮', desc: '低空飛近東京晴空塔', secret: true },
   { id: 'capsule', name: '扭蛋獵人', desc: '撞破空中的巨型資安航空扭蛋', secret: true },
@@ -90,8 +96,14 @@ export const progress = {
     return { distance, rank:rank(book.km), promoted:rank(before).level < rank(book.km).level, unlocked };
   },
   addCoins(n) { this.data.coins += n; this.save(); },
-  livery() { return LIVERIES.find((l) => l.id === this.data.livery) || COMPANY; },
-  select(id) { if (id === COMPANY.id || this.data.owned.includes(id)) { this.data.livery = id; this.save(); } },
+  livery() { return [...LIVERIES, WINTER].find((l) => l.id === this.data.livery) || COMPANY; },
+  // 第一次完成聖誕夜航時送出限定塗裝並直接套用
+  giveWinter() {
+    if (this.data.winter) return false;
+    this.data.winter = true; this.data.livery = WINTER.id; this.save();
+    return true;
+  },
+  select(id) { if (id === COMPANY.id || id === WINTER.id && this.data.winter || this.data.owned.includes(id)) { this.data.livery = id; this.save(); } },
   // 轉扭蛋：依稀有度權重抽一個塗裝；重複時退還部分金幣
   spin() {
     if (this.data.coins < GACHA_COST) return null;

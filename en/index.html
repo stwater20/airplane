@@ -143,7 +143,7 @@
   @media (max-height: 499px) and (min-width: 600px) { #dpad { left: 16px; bottom: calc(70px + var(--sb)); transform: scale(0.85); transform-origin: bottom left; } }
   body:not(.playing) #credits { display: none; }
   #toast { position: fixed; top: 42%; left: 50%; transform: translate(-50%, 8px) scale(.96); padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 500;
-    opacity: 0; transition: .3s cubic-bezier(.2,.9,.3,1.2); pointer-events: none; white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis; }
+    opacity: 0; transition: opacity .3s, transform .3s cubic-bezier(.2,.9,.3,1.2); pointer-events: none; white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis; }
   #toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
   body.pro #toast { top: calc(120px + var(--st)); }
   #kbHelp { display: none; position: fixed; right: 16px; bottom: calc(96px + var(--sb)); width: 300px; padding: 14px 16px; border-radius: 18px; font-size: 12.5px;
@@ -257,8 +257,8 @@
   }
   @media (max-width: 700px) { #fcu { top: 8px; right: 8px; transform: scale(.8); transform-origin: top right; } }
 </style>
-<link rel="stylesheet" href="assets/flight.css?v=20261223105313">
-<link rel="stylesheet" href="/assets/terminal.css?v=3">
+<link rel="stylesheet" href="assets/flight.css?v=20261223110750">
+<link rel="stylesheet" href="/assets/terminal.css?v=4">
 <script defer src="/js/navigation.js?v=2"></script>
 <script type="importmap">
 { "imports": {
@@ -424,7 +424,10 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
       <div class="eyebrow"><i></i>TAIPEI　／　JAPAN</div>
       <h1>Fly to Japan</h1>
       <p>Take the controls or sit back and enjoy the view.</p>
-      <button id="previewBtn" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#apron"/></svg><span>3D preview</span></button>
+      <div class="quick">
+        <button id="previewBtn" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#apron"/></svg><span>3D preview</span></button>
+        <button id="winterBtn" data-open="winter" hidden><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8M9.4 4.4 12 6.6l2.6-2.2M9.4 19.6 12 17.4l2.6 2.2M3.9 10.6l3.2-1-.7-3.3M20.1 13.4l-3.2 1 .7 3.3M20.1 10.6l-3.2-1 .7-3.3M3.9 13.4l3.2 1-.7 3.3"/></svg><span>Christmas flight</span></button>
+      </div>
     </div>
     <section class="ticket" aria-label="Boarding pass">
       <div class="stub">
@@ -464,6 +467,19 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <h2 id="fleetTitle">Aircraft</h2><div class="options"><button data-plane="narrow" class=""><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#a320"/></svg><b>Airbus A320</b><small>Balanced narrow-body</small></button><button data-plane="wide" class=""><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#b777"/></svg><b>Boeing 777</b><small>Stable wide-body</small></button><button data-plane="biz" class=""><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#business"/></svg><b>Business jet</b><small>Quick and agile</small></button><button data-plane="paper" class="hidden"><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#paper"/></svg><b>Paper plane</b><small>Secret aircraft</small></button></div>
   <p><a href="/en/fleet/">Meet 14 aircraft in the fleet guide</a></p>
 </dialog>
+<dialog id="winter" aria-labelledby="winterTitle">
+  <img class="scene" src="/assets/winter/sleigh.jpg" width="1200" height="600" loading="lazy" alt="An airliner catches up with a reindeer sleigh over snowy ground at sunset">
+  <button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
+  <h2 id="winterTitle">Christmas flight</h2>
+  <p>It is snowing in Taoyuan for once. Take off at sunset, follow the gifts through the rings, and land among the lights of Tokyo Narita.</p>
+  <dl>
+    <dt>Mission</dt><dd>Fly through 3 rings in a row while climbing to catch the sleigh ahead.</dd>
+    <dt>Reward</dt><dd><i class="paint"></i>Finish the flight to receive the Christmas red livery.</dd>
+    <dt>Dates</dt><dd>December 1 to January 10, every year</dd>
+  </dl>
+  <p id="winterNote"></p>
+  <button class="btn primary" id="winterStart">Take off</button>
+</dialog>
 <dialog id="about" aria-label="Credits">
   <button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2>SecTools Airlines</h2>
@@ -494,7 +510,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
       </div>
       <h3>Weather</h3>
       <div class="seg" role="group" aria-label="Weather">
-        <button data-weather="dynamic">Dynamic</button><button data-weather="clear">Clear</button><button data-weather="rain">Rain</button><button data-weather="random">Random</button>
+        <button data-weather="dynamic">Dynamic</button><button data-weather="clear">Clear</button><button data-weather="rain">Rain</button><button data-weather="snow">Snow</button><button data-weather="random">Random</button>
       </div>
       <p>Scenic lighting changes at each landmark. Professional mode stays in daylight with this option. Dynamic weather brings a shower on the climb.</p>
       <h3>Casual controls</h3>
@@ -605,6 +621,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <div id="spinOut"></div>
     <button class="btn primary" id="spinBtn">Draw a livery</button>
     <button id="companyLivery" aria-pressed="false">SecTools standard livery</button>
+    <button id="winterLivery" aria-pressed="false" hidden>Christmas red</button>
     <div id="livGrid"></div>
     <p class="sectionTitle">Achievements <span id="achCount"></span></p>
     <div id="achList"></div>
@@ -612,6 +629,6 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <button class="btn gray" id="hangarClose">Done</button>
 </dialog>
 
-<script type="module" src="js/lobby.js?v=20261223105313"></script>
+<script type="module" src="js/lobby.js?v=20261223110750"></script>
 </body>
 </html>

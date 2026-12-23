@@ -1,11 +1,11 @@
 // 輕鬆模式：自動起飛／巡航／降落，玩家只需拖曳讓飛機穿過金色圓環
-import { en, guideText, missionText, stopName, t as tr } from './terminal-text.js?v=20261223105313';
+import { en, guideText, missionText, stopName, t as tr } from './terminal-text.js?v=20261223110750';
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight } from './world.js?v=20261223105313';
-import { GUIDES, MISSIONS, itinerary, lightAt } from './journeys.js?v=20261223105313';
-import { DESTS } from './geo.js?v=20261223105313';
-import { SHOT_SECONDS, flyPast } from './tour.js?v=20261223105313';
-import { GEAR_H, PLANE_TYPES } from './aircraft.js?v=20261223105313';
+import { RUNWAY_Y, terrainHeight } from './world.js?v=20261223110750';
+import { GUIDES, MISSIONS, itinerary, lightAt } from './journeys.js?v=20261223110750';
+import { DESTS } from './geo.js?v=20261223110750';
+import { SHOT_SECONDS, flyPast } from './tour.js?v=20261223110750';
+import { GEAR_H, PLANE_TYPES } from './aircraft.js?v=20261223110750';
 
 const D2R = Math.PI / 180, KT = 0.514444, FT = 0.3048;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -228,6 +228,8 @@ export class Casual {
   get ac() { return this.sim.ac; }
   get ap() { return this.sim.ap; }
 
+  get coinWord() { return this.sim.plan?.event ? tr('禮物', 'Gifts') : tr('金幣', 'Coins'); }
+
   explain(text, captain = false, duration = 8) {
     this.guideLine = { text, captain, remaining:duration };
   }
@@ -244,7 +246,9 @@ export class Casual {
     this.stage = s; this.spawned = 0;
     this.guideLine = null;
     if (s === 'takeoff') {
-      this.explain(tr(`歡迎搭乘飛往${this.D.zh}的班機。今天有 ${this.stops.length} 處風景值得拍照，記得留意快門旁的金色刻度。`,
+      this.explain(this.sim.plan?.event ? tr('歡迎搭乘聖誕夜航。桃園難得下雪，跑道兩旁的樹都點了燈。起飛後跟著禮物飛，前方好像還有人在趕路。',
+        'Welcome aboard the Christmas flight. It is a rare snowy evening in Taoyuan. After takeoff, follow the gifts. Someone else seems to be out there tonight.')
+        : tr(`歡迎搭乘飛往${this.D.zh}的班機。今天有 ${this.stops.length} 處風景值得拍照，記得留意快門旁的金色刻度。`,
         `Welcome aboard our flight to ${this.D.city}. We have ${this.stops.length} photo stops today. Watch for the gold mark next to the shutter.`), true);
     }
     if (s === 'climb' && this.sim.plan?.weather === 'dynamic') this.sim.env.setWeather('clear');
@@ -325,7 +329,7 @@ export class Casual {
         this.sim.timeScale = 1;
         this.say('dep', `${CS}, Taipei Departure, radar contact. Climb and maintain flight level three five zero.`, 'atc', '資安航空 123，台北離場台，雷達識別，爬升並保持飛航空層 350。');
         this.say('deprb', `Climb and maintain flight level three five zero, ${CS}.`, 'pilot', '爬升並保持飛航空層 350，資安航空 123。');
-        this.setStage('climb', this.sim.autoFly ? tr('自動穿環中，操控方向即可接手', 'On autopilot. Steer to take over') : tr('沿著金幣飛，對準圓環中心！', 'Follow the coins and aim for the center'));
+        this.setStage('climb', this.sim.autoFly ? tr('自動穿環中，操控方向即可接手', 'On autopilot. Steer to take over') : this.sim.plan?.event ? tr('跟著禮物飛，對準圓環中心！', 'Follow the gifts and aim for the center') : tr('沿著金幣飛，對準圓環中心！', 'Follow the coins and aim for the center'));
       }
       return;
     }
@@ -540,7 +544,7 @@ export class Casual {
     if (this.boostT > 0) this.boostT = Math.max(0, this.boostT - dt);
     for (let i = this.coins.length - 1; i >= 0; i--) {
       const c = this.coins[i];
-      c.rotation.y += dt * 4;
+      c.rotation.y += dt * (c.userData.spin || 4);
       if (c.position.distanceTo(this.ac.pos) < 32) {
         this.scene.remove(c); this.coins.splice(i, 1);
         this.coinsGot++; this.score += 10 * (this.boostT > 0 ? 2 : 1);
@@ -582,7 +586,7 @@ export class Casual {
     const start = ac.pos.clone().lerp(c, 0.35);
     for (let k = 0; k < 7; k++) {
       const f = (k + 1) / 8;
-      const coin = new THREE.Mesh(this.coinGeo, this.coinMat);
+      const coin = this.sim.plan?.event ? this.sim.winter.gift(k) : new THREE.Mesh(this.coinGeo, this.coinMat);
       coin.position.copy(start).lerp(c, f);
       coin.rotation.y = Math.atan2(n.x, n.z);
       this.scene.add(coin);
@@ -690,7 +694,7 @@ export class Casual {
     const alt = Math.max(0, Math.round(ac.pos.y - GEAR_H - RUNWAY_Y));   // 公尺
     const kmh = Math.round(Math.hypot(ac.vel.x, ac.vel.y, ac.vel.z) * 3.6);
     setText('hPts', this.score.toLocaleString());
-    setText('hRings', `${this.combo > 1 ? `×${this.mult} · ` : ''}${tr('穿環', 'Rings')} ${this.hits}/${RINGS.climb + RINGS.approach}  ·  ${tr('金幣', 'Coins')} ${this.coinsGot}`);
+    setText('hRings', `${this.combo > 1 ? `×${this.mult} · ` : ''}${tr('穿環', 'Rings')} ${this.hits}/${RINGS.climb + RINGS.approach}  ·  ${this.coinWord} ${this.coinsGot}`);
     setText('hKmh', String(kmh));
     setText('hAlt', `${tr('高度', 'Alt')} ${alt.toLocaleString()} ${tr('公尺', 'm')}${this.sim.timeScale > 1 ? ` · ${this.sim.timeScale}×` : ''}`);
     const stageLabel = this.tour ? STAGE_TEXT.cruise

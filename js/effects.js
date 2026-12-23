@@ -122,6 +122,53 @@ export class SpeedFX {
     this.rainGeo.attributes.position.needsUpdate = true;
   }
 
+  // 雪花：面向鏡頭的柔邊方片。停在地面時緩緩飄落，飛行時順著氣流拉長。
+  initSnow(scene) {
+    const N = 620, c = document.createElement('canvas');
+    c.width = c.height = 32;
+    const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.45, 'rgba(255,255,255,.75)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 32, 32);
+    this.flakes = Array.from({ length: N }, () => ({ p: new THREE.Vector3((Math.random() - .5) * 90, (Math.random() - .5) * 56, (Math.random() - .5) * 90), size: .05 + Math.random() * .085, sway: Math.random() * 6.3 }));
+    this.snowGeo = new THREE.BufferGeometry();
+    this.snowGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 12), 3));
+    const uv = [], index = [];
+    for (let i = 0; i < N; i++) { uv.push(0, 0, 1, 0, 0, 1, 1, 1); const a = i * 4; index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    this.snowGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    this.snowGeo.setIndex(index);
+    this.snow = new THREE.Mesh(this.snowGeo, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+    this.snow.frustumCulled = false; this.snow.visible = false;
+    scene.add(this.snow);
+  }
+
+  // level：雪勢 0–1。爬到雲層以上（約 3,200 公尺）就停。
+  updateSnow(ac, camera, dt, timeScale, level, night) {
+    if (!this.snow) return;
+    const amount = level * Math.min(1, Math.max(0, (3200 - camera.position.y) / 900));
+    this.snow.visible = amount > .02 && timeScale <= 4;
+    if (!this.snow.visible) return;
+    this.snow.material.opacity = amount * (night ? .72 : .92);
+    const cam = camera.position, pos = this.snowGeo.attributes.position.array;
+    const flow = new THREE.Vector3(.7, -1.7, .4).sub(ac.vel), speed = flow.length(), dir = flow.clone().divideScalar(speed);
+    const move = dt * timeScale * (speed > 25 ? .2 : 1), stretch = Math.min(2.6, Math.max(0, speed - 12) * .016);
+    const t = this.snowT = (this.snowT || 0) + dt;
+    const side = new THREE.Vector3(), along = new THREE.Vector3(), view = new THREE.Vector3();
+    this.flakes.forEach(({ p, size, sway }, i) => {
+      p.addScaledVector(flow, move);
+      if (speed < 25) { p.x += Math.sin(t * 1.4 + sway) * dt * .6; p.z += Math.cos(t * 1.1 + sway) * dt * .5; }
+      for (const ax of ['x', 'y', 'z']) { const half = ax === 'y' ? 28 : 45; if (p[ax] < -half) p[ax] += half * 2; else if (p[ax] > half) p[ax] -= half * 2; }
+      const far = p.length(), near = Math.min(1, Math.max(0, (far - 5) / 6));   // 太靠近鏡頭的雪花縮小，避免變成大片白斑
+      view.copy(p).divideScalar(far || 1);
+      side.crossVectors(dir, view).normalize().multiplyScalar(size * near);
+      if (stretch) along.copy(dir); else along.crossVectors(view, side).normalize();
+      along.multiplyScalar((size + stretch / 2) * near);
+      const x = cam.x + p.x, y = cam.y + p.y, z = cam.z + p.z;
+      pos.set([x - side.x - along.x, y - side.y - along.y, z - side.z - along.z, x + side.x - along.x, y + side.y - along.y, z + side.z - along.z,
+        x - side.x + along.x, y - side.y + along.y, z - side.z + along.z, x + side.x + along.x, y + side.y + along.y, z + side.z + along.z], i * 12);
+    });
+    this.snowGeo.attributes.position.needsUpdate = true;
+  }
+
   reset() { for (const t of [...this.trails, ...this.tips]) t.hist.length = 0; for (const p of this.pts) p.x = Infinity; }
 
   update(ac, camera, dtReal, simDt, timeScale) {

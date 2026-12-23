@@ -85,6 +85,7 @@ export class GameAudio {
             this.note(melody[i]+12,t,.96,.012,'triangle',.02);
           }
         } else if (step % 2 === 0 || Math.random() < 0.35) {
+          if (this.festive && step % 2 === 0) { this.note(98, t, .16, .014, 'triangle', .004); this.note(103, t + .03, .12, .009, 'triangle', .004); }
           const pick = chord[[1, 2, 3, 4, 3, 2, 4, 3][step]] + 12;
           this.note(pick, t, spb * 1.6, 0.06, 'sine', 0.02);
         }
@@ -133,6 +134,23 @@ export class GameAudio {
     const k = Math.pow(2, (Math.min(mult, 5) - 1) * 2 / 12);
     this.tone(1568 * k, t, 0.25, 0.1);
     this.tone(2093 * k, t + 0.07, 0.35, 0.08);
+  }
+
+  // 雪橇鈴聲
+  bells() {
+    if (!this.ctx) return;
+    for (let i = 0; i < 8; i++) for (const f of [2349, 2960, 3520]) this.tone(f, this.ctx.currentTime + i * .19, .13, i % 2 ? .016 : .028);
+  }
+
+  // 〈Jingle Bells〉副歌開頭（1857 年作品，公有領域）
+  jingle() {
+    if (!this.ctx) return;
+    let t = this.ctx.currentTime + .1;
+    for (const [midi, beats] of [[76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4]]) {
+      const f = 440 * 2 ** ((midi - 69) / 12);
+      this.tone(f, t, .22 * beats + .3, .1); this.tone(f * 2, t, .3, .035);
+      t += .21 * beats;
+    }
   }
 
   // 吃到金幣

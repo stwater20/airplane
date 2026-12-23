@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { COASTLINES, MOUNTAINS, AIRPORTS, EXTRA_CITIES, toWorld } from './geo.js?v=20261223105313';
+import { cover, halo, snowy } from './snow.js?v=20261223110750';
+import { COASTLINES, MOUNTAINS, AIRPORTS, EXTRA_CITIES, toWorld } from './geo.js?v=20261223110750';
 
 export const RUNWAY_Y = 2.0;      // 跑道表面高度
 const LAND_Y = 1.0;
@@ -403,11 +404,11 @@ export function buildWorld(scene) {
   }
 
   // 機場
-  const grassMat = new THREE.MeshLambertMaterial({ map: grassTex() });
-  const apronMat = new THREE.MeshLambertMaterial({ map: concreteTex() });
-  const taxiMat = new THREE.MeshLambertMaterial({ map: taxiTex() });
+  const grassMat = snowy(new THREE.MeshLambertMaterial({ map: grassTex() }), .96);
+  const apronMat = snowy(new THREE.MeshLambertMaterial({ map: concreteTex() }), .42);
+  const taxiMat = snowy(new THREE.MeshLambertMaterial({ map: taxiTex() }), .22);
   const facade = facadeTex();
-  const roofMat = new THREE.MeshLambertMaterial({ color: 0x8f969f });
+  const roofMat = snowy(new THREE.MeshLambertMaterial({ color: 0x8f969f }));
   let rwIndex = 0;
   const lights = { w: [], r: [], g: [], b: [] };
   const addLight = (kind, x, y, z, sc = 1) => lights[kind].push([x, y, z, sc]);
@@ -429,13 +430,13 @@ export function buildWorld(scene) {
       let [a, b] = rw.id.split('/');
       if (Math.abs(((parseInt(a, 10) * 10 - rw.heading + 540) % 360) - 180) > 90) [a, b] = [b, a];
       const tex = runwayTexture(rw.length, rw.width, [a, b]);
-      const strip = new THREE.Mesh(new THREE.PlaneGeometry(rw.width, rw.length), new THREE.MeshLambertMaterial({ map: tex }));
+      const strip = new THREE.Mesh(new THREE.PlaneGeometry(rw.width, rw.length), snowy(new THREE.MeshLambertMaterial({ map: tex }), .1));
       strip.rotation.set(-Math.PI / 2, 0, rot);
       strip.position.set(c.x, RUNWAY_Y, c.z);
       strip.receiveShadow = true;
       scene.add(strip);
       // 跑道肩（淺色鋪面）
-      const shoulder = new THREE.Mesh(new THREE.PlaneGeometry(rw.width + 16, rw.length + 60), new THREE.MeshLambertMaterial({ color: 0x8a8b86 }));
+      const shoulder = new THREE.Mesh(new THREE.PlaneGeometry(rw.width + 16, rw.length + 60), snowy(new THREE.MeshLambertMaterial({ color: 0x8a8b86 }), .7));
       shoulder.rotation.set(-Math.PI / 2, 0, rot);
       shoulder.position.set(c.x, RUNWAY_Y - 0.15, c.z);
       shoulder.receiveShadow = true;
@@ -472,7 +473,7 @@ export function buildWorld(scene) {
       term.position.set(c.x + px * 600, 11, c.z + pz * 600);
       term.castShadow = true; term.receiveShadow = true;
       scene.add(term);
-      const eave = new THREE.Mesh(new THREE.BoxGeometry(136, 1.2, tL + 12), new THREE.MeshLambertMaterial({ color: 0xe4e7eb }));
+      const eave = new THREE.Mesh(new THREE.BoxGeometry(136, 1.2, tL + 12), snowy(new THREE.MeshLambertMaterial({ color: 0xe4e7eb })));
       eave.rotation.y = rot; eave.position.set(c.x + px * 600, 22.6, c.z + pz * 600); eave.castShadow = true;
       scene.add(eave);
       const tower = new THREE.Mesh(new THREE.CylinderGeometry(6, 8, 70, 8), new THREE.MeshLambertMaterial({ color: 0xe0e0e0 }));
@@ -509,13 +510,16 @@ export function buildWorld(scene) {
     scene.add(im);
   }
 
+  const runwayGlow = halo(Object.entries(lights).flatMap(([kind, list]) => list.map(([x, y, z, sc]) => [x, y, z, lightColors[kind], kind === 'b' ? 5 : 7 + sc * 2])));
+  scene.add(runwayGlow);
+
   // 城市（InstancedMesh）
   const cityList = [...Object.values(AIRPORTS).map((a) => a.city), ...EXTRA_CITIES];
   let total = 0;
   for (const cy of cityList) total += cy.count;
   const bGeo = new THREE.BoxGeometry(1, 1, 1);
   bGeo.translate(0, 0.5, 0);
-  const bMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  const bMat = snowy(new THREE.MeshLambertMaterial({ color: 0xffffff }));
   const inst = new THREE.InstancedMesh(bGeo, bMat, total);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
   const col = new THREE.Color();
@@ -631,10 +635,17 @@ export function buildWorld(scene) {
     night: { top: 0x01030b, bottom: 0x0c1834, fog: 0x0b1530, sunDir: [-0.3, 0.55, -0.6], sunCol: 0x9fb4ff, sunI: 0.55, sunSize: 0.25,
       hemiSky: 0x9fbae2, hemiGround: 0x283455, hemiI: 0.8, deep: 0x040a18, lit: 0x39436a, shade: 0x161c33, stars: 1, city: true, exposure: 1.25 },
   };
+  const WINTER_SKY = {
+    day: { top:0x86a9ca, bottom:0xdce6ee, fog:0xd0dce7, hemi:0xeaf2fb, ground:0xb4c4d4, sun:.6, lit:0xf6f9fc, shade:0xb3c1d0, sea:0x3f6377 },
+    dawn: { top:0x5673aa, bottom:0xf2c8b2, fog:0xc0b5c6, hemi:0xc3d0ee, ground:0x8c9abd, sun:.6, lit:0xfbdccb, shade:0x8d92b4, sea:0x3a4f74 },
+    sunset: { top:0x20366a, bottom:0xd8a297, fog:0xc39ca3, hemi:0xb2c4ef, ground:0x7788b4, sun:.5, lit:0xf2c3b3, shade:0x66729f, sea:0x2b4069 },
+    night: { top:0x050b1b, bottom:0x1b2a49, fog:0x152240, hemi:0xa2b9ea, ground:0x3b4b70, sun:.9, lit:0x4a5880, shade:0x1c2645, sea:0x081226 },
+  };
   const env = {
     sun, sky, sunDir: new THREE.Vector3(-0.5, 1, 0.3).normalize(), exposure: 1, mode: 'day',
-    setTime(mode, rainLevel = this.weather === 'rain' ? 1 : 0) {
+    setTime(mode, rainLevel = this.weather === 'rain' ? 1 : 0, snowLevel = this.weather === 'snow' ? 1 : 0) {
       this.rainLevel = rainLevel;
+      this.snowLevel = cover.value = snowLevel;
       const P = PRESETS[mode] || PRESETS.day;
       this.mode = mode;
       this.sunDir.set(...P.sunDir).normalize();
@@ -647,7 +658,8 @@ export function buildWorld(scene) {
       seaMat.uniforms.deep.value.set(P.deep); seaMat.uniforms.skyCol.value.set(P.bottom);
       seaMat.uniforms.sunDir.value.copy(this.sunDir); seaMat.uniforms.sunCol.value.set(P.sunCol); seaMat.uniforms.sunInt.value = P.sunI / 2.4;
       cloudMat.uniforms.lit.value.set(P.lit); cloudMat.uniforms.shade.value.set(P.shade);
-      cityLights.visible = P.city;
+      cityLights.visible = runwayGlow.visible = P.city;
+      runwayGlow.material.opacity = mode === 'night' ? .9 : .45;
       cityLights.material.opacity = mode === 'night' ? 0.95 : 0.35;
       this.exposure = P.exposure;
       // 雨天：天空與海面變灰暗、能見度降低、陽光減弱
@@ -664,15 +676,30 @@ export function buildWorld(scene) {
         cloudMat.uniforms.lit.value.lerp(gray, .6*rain); cloudMat.uniforms.shade.value.lerp(new THREE.Color(0x3a414b), .7*rain);
         this.exposure *= 1+.05*rain;
       }
+      // 下雪：每個時段各有一組冷色調，雪地才不會被夕陽染成沙地。地面反光讓暗部變亮，遠處沒入雪霧。
+      const snow = snowLevel;
+      if (snow) {
+        const W = WINTER_SKY[mode] || WINTER_SKY.day, k = .88*snow, tint = new THREE.Color();
+        const blend = (target, hex, amount = k) => target.lerp(tint.set(hex), amount);
+        scene.fog.near -= 1500*snow; scene.fog.far -= 34000*snow;
+        blend(skyMat.uniforms.top.value, W.top); blend(skyMat.uniforms.bottom.value, W.bottom);
+        skyMat.uniforms.stars.value *= 1-.75*snow; skyMat.uniforms.sunSize.value *= 1-.4*snow;
+        blend(scene.fog.color, W.fog); scene.background.copy(skyMat.uniforms.bottom.value);
+        sun.intensity *= 1 - (1-W.sun)*snow; blend(hemi.color, W.hemi); blend(hemi.groundColor, W.ground);
+        blend(cloudMat.uniforms.lit.value, W.lit); blend(cloudMat.uniforms.shade.value, W.shade);
+        blend(seaMat.uniforms.deep.value, W.sea, .7*snow);
+        seaMat.uniforms.skyCol.value.copy(scene.fog.color); seaMat.uniforms.sunInt.value *= 1-.4*snow;
+      }
     },
     setWeather(w) { this.weather = w; },
     update(t, dt) {
       seaMat.uniforms.time.value = t;
       cloudMat.uniforms.drift.value = (t * 24) % 100000;
       const wet = this.weather === 'rain' ? 1 : 0;
-      if (wet !== this.rainLevel && dt > 0) {
-        const step = Math.min(dt / 3, Math.abs(wet-this.rainLevel));
-        this.setTime(this.mode,this.rainLevel + Math.sign(wet-this.rainLevel)*step);
+      const cold = this.weather === 'snow' ? 1 : 0;
+      if ((wet !== this.rainLevel || cold !== this.snowLevel) && dt > 0) {
+        const ease = (now, goal) => now + Math.sign(goal-now) * Math.min(dt / 3, Math.abs(goal-now));
+        this.setTime(this.mode, ease(this.rainLevel, wet), ease(this.snowLevel, cold));
       }
     },
     // 真實地形就緒：隱藏手工陸地與山，把建築與城市燈光放到地形高度上

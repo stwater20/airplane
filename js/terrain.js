@@ -1,7 +1,8 @@
 // 真實地形：USGS/NOAA 高程（公有領域）＋ NASA Blue Marble 地表顏色，近距離疊加程序細節
 // 圖磚由 scripts/build_tiles.py 產生，放在 tiles/
 import * as THREE from 'three';
-import { toWorld, toLonLat, AIRPORTS } from './geo.js?v=20261223105313';
+import { cover } from './snow.js?v=20261223110750';
+import { toWorld, toLonLat, AIRPORTS } from './geo.js?v=20261223110750';
 
 const BASE = 'tiles/';
 const REFINE_DIST = 69000;      // 鏡頭距離小於此值時改用高解析度（z11）
@@ -143,12 +144,13 @@ export class Terrain {
         sh.uniforms.taipei = point(121.5645, 25.034);
         sh.uniforms.tokyo = point(139.8107, 35.7101);
         sh.uniforms.nightLights = this.night;
+        sh.uniforms.snowCover = cover;
         sh.uniforms.river = point(139.799,35.712);
         sh.uniforms.quay = point(135.187,34.68);
         sh.uniforms.kerama = point(127.35, 26.20);
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nattribute float aFill;\nvarying float vFill;')
           .replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvFill = aFill;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nvarying float vFill;\nuniform sampler2D detailMap; uniform vec2 taipei, tokyo, kerama, river, quay; uniform float nightLights;')
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nvarying float vFill;\nuniform sampler2D detailMap; uniform vec2 taipei, tokyo, kerama, river, quay; uniform float nightLights, snowCover;')
           .replace('#include <map_fragment>', `#include <map_fragment>
             // 手工橋面、河岸和神戶碼頭下方讓出水面，不讓低解析度地形蓋過實景模型。
             vec2 bank = vWP.xz - river, port = vWP.xz - quay;
@@ -184,7 +186,13 @@ export class Terrain {
             coral = mix(coral,vec3(.44,.92,.81),smoothstep(.34,.61,shallows));
             coral *= .61 + .67*foam + .28*coastNoise;
             vec3 beach = mix(coral,vec3(.93,.84,.66),smoothstep(.51,.565,shallows));
-            diffuseColor.rgb = mix(diffuseColor.rgb,beach, (1.-smoothstep(.586,.66,mask))*island);`)
+            diffuseColor.rgb = mix(diffuseColor.rgb,beach, (1.-smoothstep(.586,.66,mask))*island);
+            // 下雪天：平地與山坡積雪，樹林和街道透出底色。
+            float drift = smoothstep(.2,.62,grain*.55+foam*.45) * smoothstep(.44,.6,mask) * mix(1.,.8,urban) * mix(1.,.45,road*urban);
+            // 中海拔的針葉林留住深色，遠看才有層次
+            float woods = smoothstep(260.,900.,vWP.y + (grain-.5)*700.) * (1.-smoothstep(1900.,2700.,vWP.y + (grain-.5)*900.));
+            drift *= 1. - .82*woods;
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.80,.87,.94)*(.86+.2*coastNoise), snowCover*(.4-.12*woods+.56*drift)*smoothstep(.4,.5,mask));`)
           .replace('#include <color_fragment>', `#include <color_fragment>
             diffuseColor.a = max(urban,step(.50 - island * .29, mask));`);
       };

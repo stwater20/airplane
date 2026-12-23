@@ -1,26 +1,27 @@
-import { cityName, missionText, stopName, t as tr } from './terminal-text.js?v=20261223105313';
+import { cityName, missionText, stopName, t as tr } from './terminal-text.js?v=20261223110750';
 import * as THREE from 'three';
-import { buildWorld, runways, terrainHeight } from './world.js?v=20261223105313';
-import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261223105313';
-import { Autopilot } from './autopilot.js?v=20261223105313';
-import { HUD } from './hud.js?v=20261223105313';
-import { arrivalReport } from './passport.js?v=20261223105313';
-import { storePhoto } from './album.js?v=20261223105313';
-import { MISSIONS, lightAt } from './journeys.js?v=20261223105313';
-import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261223105313';
-import { Casual } from './casual.js?v=20261223105313';
-import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261223105313';
-import { SpeedFX } from './effects.js?v=20261223105313';
-import { Taoyuan } from './taoyuan.js?v=20261223105313';
-import { DESTS } from './geo.js?v=20261223105313';
-import { Boarding } from './boarding.js?v=20261223105313';
-import { progress, todayKey } from './progress.js?v=20261223105313';
-import { Terrain } from './terrain.js?v=20261223105313';
-import { Cockpit } from './cockpit.js?v=20261223105313';
-import { EasterEggs } from './eastereggs.js?v=20261223105313';
-import { landmarks } from './landmarks.js?v=20261223105313';
-import { Scenery } from './scenery.js?v=20261223105313';
-import { Traffic } from './traffic.js?v=20261223105313';
+import { buildWorld, runways, terrainHeight } from './world.js?v=20261223110750';
+import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261223110750';
+import { Autopilot } from './autopilot.js?v=20261223110750';
+import { HUD } from './hud.js?v=20261223110750';
+import { arrivalReport } from './passport.js?v=20261223110750';
+import { storePhoto } from './album.js?v=20261223110750';
+import { MISSIONS, lightAt, missionsFor } from './journeys.js?v=20261223110750';
+import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261223110750';
+import { Casual } from './casual.js?v=20261223110750';
+import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261223110750';
+import { SpeedFX } from './effects.js?v=20261223110750';
+import { Winter } from './winter.js?v=20261223110750';
+import { Taoyuan } from './taoyuan.js?v=20261223110750';
+import { DESTS } from './geo.js?v=20261223110750';
+import { Boarding } from './boarding.js?v=20261223110750';
+import { progress, todayKey, inSeason } from './progress.js?v=20261223110750';
+import { Terrain } from './terrain.js?v=20261223110750';
+import { Cockpit } from './cockpit.js?v=20261223110750';
+import { EasterEggs } from './eastereggs.js?v=20261223110750';
+import { landmarks } from './landmarks.js?v=20261223110750';
+import { Scenery } from './scenery.js?v=20261223110750';
+import { Traffic } from './traffic.js?v=20261223110750';
 const HOME = tr('https://airplane.sectools.tw/', 'https://airplane.sectools.tw/en/');   // 分享用網址
 // 介面圖示用 SVG（不用 emoji／內建符號）
 const STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
@@ -91,6 +92,7 @@ let boarding = new Boarding(scene);
 const fx = new SpeedFX(scene);
 fx.initRain(scene);
 fx.initTips(scene);
+fx.initSnow(scene);
 scene.add(camera);
 const cockpit = new Cockpit(camera);
 const ac = new Aircraft();
@@ -117,6 +119,12 @@ const eggs = new EasterEggs(scene, sim, (id, msg, opts = {}) => {
   if (!sim.autoUsed && !sim.jumped) achieve(id); else if (['tp101', 'skytree', 'capsule', 'ufo'].includes(id)) achieve(id);
 });
 sim.eggs = eggs;
+const winter = sim.winter = new Winter(scene, sim);
+winter.onCaught = () => {
+  casual.explain(tr('追上雪橇了！他分了一袋禮物給我們，金幣 +300。', 'You caught the sleigh! He shared a sack of gifts with us: +300 coins.'), true);
+  progress.addCoins(300); refreshCoins(); achieve('sleigh');
+  try { if (!sim.cinema) navigator.vibrate?.([40, 60, 40]); } catch { /* 不支援 */ }
+};
 sim.casualGame = casual;
 const SCALES = [1, 2, 4, 8, 16, 32, 64];
 const CAM_NAMES = [tr('追蹤視角', 'Chase view'), tr('駕駛艙', 'Cockpit'), tr('自由環繞', 'Free orbit'), tr('塔台／地面', 'Tower view'), tr('機翼視角', 'Wing view')];
@@ -323,7 +331,7 @@ function pause(on) {
   if (on) {
     const status = sim.cinema ? tr('療癒飛行', 'Cinematic') : sim.casual ? (sim.autoFly ? tr('自動飛行', 'Autopilot') : tr('輕鬆飛行', 'Casual')) : tr('專業模式', 'Professional');
     document.getElementById('pauseInfo').textContent = `${tr('桃園', 'Taipei')} → ${cityName(DESTS[ap.dest])} · ${status}${tr('。結束本次飛行將放棄未結算的分數。', '. If you end the flight now, you lose this score.')}`;
-    document.getElementById('taskReport').innerHTML = sim.casual ? Object.entries(MISSIONS).map(([id,mission]) => {
+    document.getElementById('taskReport').innerHTML = sim.casual ? missionsFor(sim.plan).map(([id,mission]) => {
       const m = missionText(id, mission);
       const done = casual.completed.has(id);
       const detail = id === 'explore' ? sim.photoStops.size+'/'+casual.stops.length : id === 'low' ? Math.min(2,casual.lowHits)+'/2' : '';
@@ -403,7 +411,8 @@ applyLivery();
 const TODS = ['day', 'dawn', 'sunset', 'night'];
 function pickTime() {
   const { tod, weather } = sim.plan;
-  env.weather = weather === 'random' ? (Math.random() < 0.35 ? 'rain' : 'clear') : weather === 'dynamic' ? 'clear' : weather;
+  const roll = Math.random();
+  env.weather = weather === 'random' ? (roll < .35 ? 'rain' : roll > .7 && inSeason() ? 'snow' : 'clear') : weather === 'dynamic' ? 'clear' : weather;
   env.setTime(tod === 'random' ? TODS[Math.floor(Math.random() * 4)] : tod === 'story' ? lightAt(sim,'depart') : tod);
 }
 
@@ -439,7 +448,7 @@ export function previewStand(type, tod, weather) {
   const changed = ac.type !== type;
   setPlane(type);
   if (!previewing || changed) boarding.start(ac);
-  env.weather = weather === 'rain' ? 'rain' : 'clear';
+  env.weather = ['rain', 'snow'].includes(weather) ? weather : 'clear';
   env.setTime(TODS.includes(tod) ? tod : 'day');
   if (!previewing) {
     previewing = true;
@@ -546,6 +555,8 @@ function beginFlight(replay) {
   setAuto(sim.plan.mode === 'auto');
   setCinema(sim.plan.mode === 'cinema');
   pickTime(); applyLivery(); eggs.resetFlight();
+  winter.start(!!sim.plan.event);
+  sim.audio.festive = !!sim.plan.event;
   boarding.stop();
   ac.placeOnRunway(startRunway, -1);
   ac.t = 0; ac.ias = 0; ac.tas = 0; ac.mach = 0;
@@ -643,6 +654,7 @@ function showResult() {
       if (env.mode === 'night') achieve('night');
       if (env.mode === 'dawn') achieve('dawn');
       if (env.weather === 'rain') achieve('rain');
+      if (env.weather === 'snow') achieve('snow');
       if (sim.daily) achieve('daily');
       if (progress.data.flights >= 10) achieve('veteran');
       if (casual.comfort >= 95) achieve('comfort');
@@ -652,6 +664,7 @@ function showResult() {
       progress.data.routes = [...flown]; progress.save();
       if (flown.size >= 3) achieve('allroutes');
     }
+    const newPaint = sim.plan.event && !sim.jumped && progress.giveWinter();
     title.innerHTML = welcome + (assisted ? `<span class="autoTag">${sim.autoUsed ? tr('自動飛行', 'Autopilot') : tr('跳關', 'Skipped')}${tr('・不列入紀錄', ' · Not ranked')}</span>` : '');
     body.innerHTML = `${grade}${tr('・乘客滿意', ' · Comfort')} +${comfortBonus}<b>${total.toLocaleString()}</b>`;
     document.getElementById('rStars').innerHTML = `
@@ -661,12 +674,12 @@ function showResult() {
       <div class="stats">
         <div><b>${casual.hits}/${casual.total}</b><span>${tr('穿環', 'Rings')}</span></div>
         <div><b>${casual.perfects}</b><span>PERFECT</span></div>
-        <div><b>×${casual.bestCombo || 0}</b><span>${tr('最高連擊', 'Best combo')}</span></div>
+        <div><b>×${casual.bestCombo || 0}</b><span>${tr('最高連擊', 'Combo')}</span></div>
         <div><b>${Math.round(casual.comfort)}%</b><span>${tr('滿意度', 'Comfort')}</span></div>
         <div><b>+${coins}</b><span>${tr('金幣', 'Coins')}</span></div>
-      </div>`;
-    lastShare = tr(`${sim.daily ? `今日挑戰（${todayKey()}）` : ''}我開資安航空從桃園飛到${DESTS[ap.dest].zh}，拿到 ${stars} 顆星、${total.toLocaleString()} 分！你也來試試：`,
-      `${sim.daily ? `Daily flight ${todayKey()}: ` : ''}I flew SecTools Airlines from Taipei to ${DESTS[ap.dest].city} and got ${stars} ${stars === 1 ? 'star' : 'stars'} and ${total.toLocaleString()} points. Your turn:`);
+      </div>${newPaint ? `<p class="newPaint"><i></i>${tr('獲得限定塗裝「聖誕紅」，下次起飛就會套用', 'New livery: Christmas red. It is on your plane for the next flight')}</p>` : ''}`;
+    lastShare = tr(`${sim.daily ? `今日挑戰（${todayKey()}）` : sim.plan.event ? '聖誕夜航！' : ''}我開資安航空從桃園飛到${DESTS[ap.dest].zh}，拿到 ${stars} 顆星、${total.toLocaleString()} 分！你也來試試：`,
+      `${sim.daily ? `Daily flight ${todayKey()}: ` : sim.plan.event ? 'Christmas flight! ' : ''}I flew SecTools Airlines from Taipei to ${DESTS[ap.dest].city} and got ${stars} ${stars === 1 ? 'star' : 'stars'} and ${total.toLocaleString()} points. Your turn:`);
     document.getElementById('shareBtn').classList.remove('hidden');
     refreshCoins();
   } else if (ac.crashed) {
@@ -978,6 +991,7 @@ function frame(now = 0) {
   if (!sim.paused) traffic.update(Math.min(1, dt * (sim.started ? sim.timeScale : 1)));
   env.update(clock.elapsedTime, sim.paused ? 0 : dt);
   if (sim.started && !sim.paused) eggs.update(dt * Math.min(sim.timeScale, 4), ac, env, casual.stage);
+  if (sim.started && !sim.paused) winter.update(Math.min(.2, dt * Math.min(sim.timeScale, 4)), ac, casual);
   scenery.update(sim.paused ? 0 : dt * Math.min(sim.started ? sim.timeScale : 1, 8), env);
   if (!sim.started && !still.matches) boarding.update(dt, env.mode !== 'day');
   if (ac.touchdown && !sim.tdSmoke) { scenery.touchdown(ac); sim.tdSmoke = true; }
@@ -987,6 +1001,7 @@ function frame(now = 0) {
   updateCamera(sim.paused ? 0 : dt);
   cockpit.update(dt, ac, ap, camera, sim.started && sim.camMode === 1);
   fx.updateRain(ac, camera, dt, sim.started && !sim.paused ? sim.timeScale : 0, env.rainLevel > .25);
+  fx.updateSnow(ac, camera, sim.started && sim.paused ? 0 : dt, sim.started ? sim.timeScale : 1, env.snowLevel, env.mode === 'night');
   fx.updateTips(ac, camera, sim.started && !sim.paused ? dt * sim.timeScale : 0, sim.timeScale, env.weather === 'rain');
   terrain.update(camera.position, clock.elapsedTime);
   terrain.night.value = env.mode === 'night' ? 1 : env.mode === 'sunset' ? .32 : 0;

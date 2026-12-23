@@ -1,6 +1,7 @@
 // 觀景航段的近景。每個街區與橋體以實例繪製，遠離鏡頭時整組剔除。
 import * as THREE from 'three';
-import { toWorld } from './geo.js?v=20261223105313';
+import { snowy } from './snow.js?v=20261223110750';
+import { toWorld } from './geo.js?v=20261223110750';
 
 function blocks(parts, material) {
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(), material, parts.length);
@@ -51,10 +52,11 @@ const bend = z => Math.sin(z/500)*170;
 function riverside() {
   const group = new THREE.Group();
   group.position.set(bank.x,0,bank.z);
-  const park = [], parts = [];
+  const park = [], river = [], parts = [];
   for (let z=-2300;z<2300;z+=35) {
     const x=bend(z);
-    park.push([x,6,z,330,18,52,0x558859],[x,14,z,208,5,48,0x468a95]);
+    park.push([x,6,z,330,18,52,0x558859]);
+    river.push([x,14,z,208,5,48,0x468a95]);
   }
   for (const z of [-380,390]) {
     const x = bend(z);
@@ -68,7 +70,8 @@ function riverside() {
       parts.push([x+side*98,12,z,14,25,38,0x94979e]);
     }
   }
-  group.add(blocks(park,new THREE.MeshLambertMaterial()),blocks(parts,new THREE.MeshLambertMaterial({emissive:0x41100d})));
+  group.add(blocks(park,snowy(new THREE.MeshLambertMaterial())),blocks(river,new THREE.MeshLambertMaterial()),
+    blocks(parts,snowy(new THREE.MeshLambertMaterial({emissive:0x41100d}),.55)));
   const buds = [];
   let seed = 7341;
   const scatter = () => ((seed = (1664525*seed+1013904223)>>>0) / 4294967296);
@@ -89,6 +92,7 @@ function riverside() {
       diffuseColor.rgb *= (1.+.46*tex+.14*cos(vBud.y*2.));
     `);
   };
+  snowy(foliage,.94,true);   // 雪天的櫻樹換成霧冰
   const trees = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),foliage,buds.length);
   const m = new THREE.Matrix4();
   buds.forEach(([x,y,z,r],i)=>{
@@ -202,6 +206,7 @@ function city(center, heightAt, material, seed) {
 
 export function landmarks(scene) {
   const { material, night } = towerMaterial();
+  snowy(material);
   const bridge = akashi();
   const lights = [];
   for (let x=-1980;x<=1980;x+=24) lights.push([x,86,24,5,5,5,0xffc577],[x,86,-24,5,5,5,0xffeab3]);

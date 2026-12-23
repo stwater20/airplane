@@ -12,7 +12,7 @@ HREFLANG = (f'<link rel="alternate" hreflang="zh-Hant" href="{SITE}/">\n'
             f'<link rel="alternate" hreflang="x-default" href="{SITE}/">\n')
 
 # 即時航班：Cloudflare Worker 接上 /api/live 之後改成 True，才會出現在選單與網站地圖
-LIVE_READY = False
+LIVE_READY = True
 
 NAV = [('/fleet/', '機隊圖鑑'), ('/guide/', '遊戲攻略'), ('/route/', '航線介紹'), ('/faq/', '常見問題')]
 if LIVE_READY:
@@ -167,7 +167,7 @@ def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行
 {share}
 <meta name="theme-color" content="#d0e6da">
 <link rel="icon" href="/assets/mark.svg?v=2" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/terminal.css?v=4">
+<link rel="stylesheet" href="/assets/terminal.css?v=5">
 <link rel="stylesheet" href="/assets/site.css?v={TODAY}-4">
 <script defer src="/js/navigation.js?v=2"></script>
 {lds}</head>

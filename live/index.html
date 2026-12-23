@@ -6,7 +6,7 @@
 <title>台灣上空即時航班地圖｜飛機即時位置、桃園機場起降看板｜資安航空</title>
 <meta name="description" content="免費即時航班地圖。查看台灣上空每架飛機的位置、高度、速度與航向，以及桃園、松山、高雄、台中機場正在進場和剛起飛的航班，也能認識它的機型。">
 <meta name="author" content="sectools.tw">
-<meta name="robots" content="noindex">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://airplane.sectools.tw/live/">
 <link rel="alternate" hreflang="zh-Hant" href="https://airplane.sectools.tw/live/">
 <link rel="alternate" hreflang="en" href="https://airplane.sectools.tw/en/live/">
@@ -22,19 +22,19 @@
 <link rel="icon" href="/assets/mark.svg?v=2" type="image/svg+xml">
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="anonymous">
-<link rel="stylesheet" href="/assets/terminal.css?v=4">
+<link rel="stylesheet" href="/assets/terminal.css?v=5">
 <link rel="stylesheet" href="/assets/live.css?v=2026-12-23-1">
 <script defer src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script defer src="/js/navigation.js?v=2"></script>
 <script type="module" src="/js/live.js?v=2026-12-23-1"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "台灣上空即時航班地圖", "url": "https://airplane.sectools.tw/live/", "applicationCategory": "TravelApplication", "operatingSystem": "Web", "inLanguage": "zh-Hant", "isAccessibleForFree": true, "publisher": {"@type": "Organization", "name": "sectools.tw", "url": "https://sectools.tw/"}}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "資料多久更新一次？", "acceptedAnswer": {"@type": "Answer", "text": "伺服器約每 90 秒取得一次新資料。兩次更新之間，飛機會依當時的速度與航向推算移動，所以實際位置可能略有差距。"}}, {"@type": "Question", "name": "為什麼有些飛機找不到？", "acceptedAnswer": {"@type": "Answer", "text": "地圖涵蓋以台灣為中心約 460 公里的範圍，靠志工架設的接收站收訊。飛機若在範圍外、飛得太低、沒有開啟 ADS-B，就不會出現。機主申請不公開的飛機也不會顯示。"}}, {"@type": "Question", "name": "可以拿來查接機時間嗎？", "acceptedAnswer": {"@type": "Answer", "text": "不建議。起降狀態是推估結果，實際時刻請以機場或航空公司公告為準，也不可用於飛航用途。"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "資料多久更新一次？", "acceptedAnswer": {"@type": "Answer", "text": "伺服器約每 1 至 3 分鐘取得一次新資料。兩次更新之間，飛機會依當時的速度與航向推算移動，所以實際位置可能略有差距。"}}, {"@type": "Question", "name": "為什麼有些飛機找不到？", "acceptedAnswer": {"@type": "Answer", "text": "地圖涵蓋以台灣為中心約 460 公里的範圍，靠志工架設的接收站收訊。飛機若在範圍外、飛得太低、沒有開啟 ADS-B，就不會出現。機主申請不公開的飛機也不會顯示。"}}, {"@type": "Question", "name": "可以拿來查接機時間嗎？", "acceptedAnswer": {"@type": "Answer", "text": "不建議。起降狀態是推估結果，實際時刻請以機場或航空公司公告為準，也不可用於飛航用途。"}}]}</script>
 </head>
 <body class="manual live">
 <svg hidden><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8"/><path d="M5 12v7.5h14V12"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M4 7h3.5l8 10H20M4 17h3.5l2-2.5M13.500 9.500L15.500 7H20"/><path d="M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500"/></symbol></svg>
 <div class="bar"><header class="masthead">
   <a class="wordmark" href="/"><img src="/assets/mark.svg?v=2" width="50" height="45" alt=""><span>資安航空<small>SECTOOLS AIRLINES</small></span></a>
-  <nav class="headLinks" id="headLinks"><a href="/fleet/">機隊圖鑑</a><a href="/guide/">遊戲攻略</a><a href="/route/">航線介紹</a><a href="/faq/">常見問題</a></nav>
+  <nav class="headLinks" id="headLinks"><a href="/fleet/">機隊圖鑑</a><a href="/live/" aria-current="page">即時航班</a><a href="/guide/">遊戲攻略</a><a href="/route/">航線介紹</a><a href="/faq/">常見問題</a></nav>
   <a class="locale" href="/en/live/"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#globe"/></svg>English</a>
   <a class="donate" href="https://sectools.tw/support" target="_blank" rel="noopener noreferrer"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#cup"/></svg>贊助</a>
   <button class="navToggle" aria-label="選單" aria-controls="headLinks" aria-expanded="false"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#menu"/></svg></button>
@@ -58,7 +58,7 @@
       <p class="note">顏色越深飛得越高，橘色是選取的飛機。虛線是資料涵蓋範圍。</p>
       <nav class="more"><a href="/"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#depart"/></svg><span>自己飛一趟日本<small>3D 飛行遊戲，約五分鐘</small></span></a><a href="/fleet/"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#aircraft"/></svg><span>機隊圖鑑<small>14 款飛機的尺寸、航程與辨認方法</small></span></a><a href="https://train.sectools.tw/live/"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#route"/></svg><span>台灣列車即時動態<small>臺鐵、高鐵與捷運列車位置</small></span></a></nav>
       <h2>關於這張地圖</h2>
-      <details><summary>資料多久更新一次？</summary><p>伺服器約每 90 秒取得一次新資料。兩次更新之間，飛機會依當時的速度與航向推算移動，所以實際位置可能略有差距。</p></details><details><summary>為什麼有些飛機找不到？</summary><p>地圖涵蓋以台灣為中心約 460 公里的範圍，靠志工架設的接收站收訊。飛機若在範圍外、飛得太低、沒有開啟 ADS-B，就不會出現。機主申請不公開的飛機也不會顯示。</p></details><details><summary>可以拿來查接機時間嗎？</summary><p>不建議。起降狀態是推估結果，實際時刻請以機場或航空公司公告為準，也不可用於飛航用途。</p></details>
+      <details><summary>資料多久更新一次？</summary><p>伺服器約每 1 至 3 分鐘取得一次新資料。兩次更新之間，飛機會依當時的速度與航向推算移動，所以實際位置可能略有差距。</p></details><details><summary>為什麼有些飛機找不到？</summary><p>地圖涵蓋以台灣為中心約 460 公里的範圍，靠志工架設的接收站收訊。飛機若在範圍外、飛得太低、沒有開啟 ADS-B，就不會出現。機主申請不公開的飛機也不會顯示。</p></details><details><summary>可以拿來查接機時間嗎？</summary><p>不建議。起降狀態是推估結果，實際時刻請以機場或航空公司公告為準，也不可用於飛航用途。</p></details>
       <p class="note">航班資料 © <a href="https://www.adsb.lol/" rel="noopener">adsb.lol</a> 貢獻者，採 <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">ODbL 1.0</a> 授權。底圖由 <a href="https://openfreemap.org/" rel="noopener">OpenFreeMap</a> 提供。由 <a href="https://sectools.tw/tools">sectools.tw</a> 製作與維護，與地圖上的航空公司及機場無關。</p>
     </section>
     <section id="t-board" role="tabpanel" aria-labelledby="tab-board" hidden></section>

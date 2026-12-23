@@ -1,8 +1,8 @@
 // 冬季限定「聖誕夜航」：前方的雪橇、禮物與跑道旁的聖誕樹。全部以程式建模，沒有外部素材。
 import * as THREE from 'three';
-import { halo } from './snow.js?v=20261223111858';
-import { runways } from './world.js?v=20261223111858';
-import { t as tr } from './terminal-text.js?v=20261223111858';
+import { halo } from './snow.js?v=20261223112511';
+import { runways } from './world.js?v=20261223112511';
+import { t as tr } from './terminal-text.js?v=20261223112511';
 
 const PINE = 0x1f4d3b, SNOW = 0xeef3f6, RED = 0x96282c, CREAM = 0xf4e4c4, GOLD = 0xd0a858, WOOD = 0x56392a,
   FUR = 0x8b6344, ANTLER = 0xd2b78f, SKIN = 0xe9ba98, SACK = 0x7a5a3a;

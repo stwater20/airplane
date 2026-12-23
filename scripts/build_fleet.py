@@ -271,7 +271,7 @@ def shell(env, en, path, title, desc, body, lds, image):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#c6e2d4">
 <link rel="icon" href="/assets/mark.svg?v=2" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/terminal.css?v=4">
+<link rel="stylesheet" href="/assets/terminal.css?v=5">
 <link rel="stylesheet" href="/assets/fleet.css?v={env['TODAY']}-{CSS_V}">
 <script defer src="/js/navigation.js?v=2"></script>
 <script defer src="/js/fleet.js?v={env['TODAY']}-{CSS_V}"></script>

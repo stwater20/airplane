@@ -1,8 +1,8 @@
-import { t, chapterText, guideText, missionText, stopName, ranks } from './terminal-text.js?v=20261223111858';
-import { DESTS } from './geo.js?v=20261223111858';
-import { progress } from './progress.js?v=20261223111858';
-import { CHAPTERS, GUIDES, missionsFor, itinerary, rank } from './journeys.js?v=20261223111858';
-import { readPhotos } from './album.js?v=20261223111858';
+import { t, chapterText, guideText, missionText, stopName, ranks } from './terminal-text.js?v=20261223112511';
+import { DESTS } from './geo.js?v=20261223112511';
+import { progress } from './progress.js?v=20261223112511';
+import { CHAPTERS, GUIDES, missionsFor, itinerary, rank } from './journeys.js?v=20261223112511';
+import { readPhotos } from './album.js?v=20261223112511';
 
 const $ = id => document.getElementById(id);
 const CHECK = '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';

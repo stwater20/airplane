@@ -36,4 +36,6 @@
   <url><loc>https://airplane.sectools.tw/en/fleet/atr-72-600/</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.8</priority><image:image><image:loc>https://airplane.sectools.tw/assets/fleet/og/en/atr-72-600.jpg</image:loc></image:image></url>
   <url><loc>https://airplane.sectools.tw/en/fleet/gulfstream-g650/</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.8</priority><image:image><image:loc>https://airplane.sectools.tw/assets/fleet/og/en/gulfstream-g650.jpg</image:loc></image:image></url>
   <url><loc>https://airplane.sectools.tw/en/fleet/concorde/</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.8</priority><image:image><image:loc>https://airplane.sectools.tw/assets/fleet/og/en/concorde.jpg</image:loc></image:image></url>
+  <url><loc>https://airplane.sectools.tw/live/</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://airplane.sectools.tw/en/live/</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>

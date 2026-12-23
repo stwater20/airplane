@@ -24,11 +24,11 @@
 :lang(en) .wordmark span { letter-spacing:-.04em; font:italic 800 24px/.93 Arial,sans-serif; }
 :lang(en) .wordmark small { letter-spacing:.53em; margin-top:5px; }
 .headLinks { gap:clamp(20px,2.4vw,48px); }
-.headLinks>* { position:relative; padding-block:12px; }
+.headLinks>* { position:relative; padding-block:12px; white-space:nowrap; }
 .headLinks>*::after { content:''; position:absolute; inset:auto 0 4px; height:2px; background:currentColor; transform:scaleX(0); transition:transform .2s; }
 .headLinks>:is(:hover,[aria-current])::after { transform:scaleX(1); }
 .masthead .navToggle { display:none; }
-.masthead a,.masthead button { gap:7px; }
+.masthead a,.masthead button { gap:7px; white-space:nowrap; }
 .masthead .locale { padding-left:clamp(20px,2.5vw,44px); border-left:1px solid #0b514340; }
 .masthead .donate,.quick button { padding:10px 18px; border:1px solid #134f4859; border-radius:50px; transition:background .2s; }
 .donate:hover,.quick button:hover { background:#ffffff80; }
@@ -47,7 +47,7 @@
 :lang(en) .poster h1 { font-family:Georgia,"Times New Roman",serif; font-weight:normal; letter-spacing:-.053em; }
 .poster p,.hero p { font-size:clamp(16px,1.25vw,22px); font-weight:500; line-height:1.55; margin:0; letter-spacing:.035em; }
 .quick { display:flex; gap:8px; margin-top:20px; }
-.quick button { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 14px; font-weight:600; font-size:13px; }
+.quick button { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 14px; font-weight:600; font-size:13px; white-space:nowrap; }
 .quick button[hidden] { display:none; }
 .quick #winterBtn { background:#9c322f; border-color:transparent; color:#fff6e6; }
 .quick #winterBtn:hover { background:#842725; }
@@ -314,6 +314,11 @@ body:not(.playing) dialog :is(a:not(.btn),h3) { color:#b2ede0; }
   :lang(en) .poster p { max-width:100%; letter-spacing:0; }
 }
 @media (min-width:901px) and (max-width:1120px) {
+  .masthead { gap:15px; }
+  .masthead .headLinks { gap:16px; }
+  .masthead .locale { padding-left:15px; }
+  .poster .eyebrow { display:none; }
+  .poster .quick { grid-area:1 / 1; }
   .home .airliner { left:28%; width:41%; top:48%; }
   .home .sunrise { left:40%; }
   .home .mount { left:-7%; }

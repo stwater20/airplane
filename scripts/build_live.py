@@ -26,8 +26,8 @@ def build(env, ready):
                  'A free live flight map of Taiwan. See aircraft positions, altitude, speed and heading, plus arrivals and departures around Taoyuan, Songshan, Kaohsiung and Taichung.')
         qas = [
             (t('資料多久更新一次？', 'How often does it update?'),
-             t('伺服器約每 90 秒取得一次新資料。兩次更新之間，飛機會依當時的速度與航向推算移動，所以實際位置可能略有差距。',
-               'The server fetches new data about every 90 seconds. Between updates, aircraft move by their last known speed and heading, so actual positions can differ slightly.')),
+             t('伺服器約每 1 至 3 分鐘取得一次新資料。兩次更新之間，飛機會依當時的速度與航向推算移動，所以實際位置可能略有差距。',
+               'The server fetches new data every one to three minutes. Between updates, aircraft move by their last known speed and heading, so actual positions can differ slightly.')),
             (t('為什麼有些飛機找不到？', 'Why can’t I find some aircraft?'),
              t('地圖涵蓋以台灣為中心約 460 公里的範圍，靠志工架設的接收站收訊。飛機若在範圍外、飛得太低、沒有開啟 ADS-B，就不會出現。機主申請不公開的飛機也不會顯示。',
                'The map covers about 460 km around Taiwan and relies on receivers run by volunteers. Aircraft outside that area, flying too low or not broadcasting ADS-B will not appear. Aircraft whose owners asked not to be shown are also left out.')),
@@ -71,7 +71,7 @@ def build(env, ready):
 <link rel="icon" href="/assets/mark.svg?v=2" type="image/svg+xml">
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="{MAPLIBRE}.css" integrity="{SRI['css']}" crossorigin="anonymous">
-<link rel="stylesheet" href="/assets/terminal.css?v=4">
+<link rel="stylesheet" href="/assets/terminal.css?v=5">
 <link rel="stylesheet" href="/assets/live.css?v={env['TODAY']}-{LIVE_V}">
 <script defer src="{MAPLIBRE}.js" integrity="{SRI['js']}" crossorigin="anonymous"></script>
 <script defer src="/js/navigation.js?v=2"></script>

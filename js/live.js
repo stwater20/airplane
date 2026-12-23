@@ -112,12 +112,13 @@ let retry = 0;
 async function poll() {
   clearTimeout(retry);
   let wait = 60;
-  if (!document.hidden && !demo) {
+  if (!document.hidden) {
     try {
       const r = await fetch(API, { cache: 'no-store' });
       if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) throw new Error(String(r.status));
       const d = await r.json();
       if (!d.ac?.length) throw new Error('empty');
+      if (demo) { demo = false; unselect(); planes.clear(); }   // 從示範快照切回即時資料
       fresh = d.now;
       ingest(d);
       wait = Math.min(120, Math.max(20, (d.now - Date.now()) / 1000 + (d.ttl || 90) + 4));   // 等代理快取更新後再問

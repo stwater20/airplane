@@ -4,7 +4,7 @@
 // 這支 Worker 代為讀取並快取，頁面只會連到同網域的 /api/live。
 //
 // 設定（Workers → 這支 Worker → Settings → Variables and Secrets）：
-//   ADSB_KEY       （Secret）adsb.lol 金鑰。沒有也能運作，但每天只有 500 次
+//   ADSB_KEY       （Secret，必要）adsb.lol 金鑰。沒有金鑰時依 IP 計次，Cloudflare 的對外 IP 由多人共用，常會直接回 429
 //   CACHE_SECONDS  （選填）預設有金鑰 90 秒、沒有金鑰 180 秒
 //
 // 資料授權：ODbL 1.0，頁面必須標示「© adsb.lol 貢獻者（ODbL）」。

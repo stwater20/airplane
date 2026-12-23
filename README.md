@@ -22,6 +22,8 @@
 [/live/](https://airplane.sectools.tw/live/) 顯示台灣上空的飛機，資料來自 [adsb.lol](https://www.adsb.lol/)（ODbL 1.0），經 Cloudflare Worker 代理。設定步驟見 [worker/README.md](worker/README.md)。連不上代理時，頁面會顯示標明日期的示範快照。要暫時收起選單與網站地圖的入口，把 `scripts/build_pages.py` 的 `LIVE_READY` 改成 `False`。
 
 - `scripts/build_live.py` 產生中英文頁面，`js/live.js` 負責地圖、起降看板、排行與航班卡，樣式在 `assets/live.css`。
+- `js/flights.js` 是共用資料層：取資料、判斷起降狀態、推估起降方向與抵達時間。地圖和機場看板都用它，改判斷規則只要改這裡。
+- [/airport/](https://airplane.sectools.tw/airport/) 是桃園、松山、高雄、台中的起降看板，由 `scripts/build_airports.py` 產生，程式在 `js/airport.js`，樣式在 `assets/airport.css`。改了插圖後用 `python3 -I scripts/og_fleet.py airport/taoyuan` 重拍分享圖。
 - 起降狀態由位置、航向與升降率推估，不是機場公告的時刻。
 - 底圖為 OpenFreeMap，載入後改成本站配色。地圖程式庫為 MapLibre GL JS 4.7.1（BSD-3-Clause），以 SRI 驗證內容。
 

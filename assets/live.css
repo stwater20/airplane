@@ -51,6 +51,8 @@ html { -webkit-text-size-adjust:100%; }
 .stats dd { margin:0; font:700 28px/1.25 "Helvetica Neue",Arial,sans-serif; font-variant-numeric:tabular-nums; color:var(--jade); }
 .live .wide { display:flex; align-items:center; justify-content:center; gap:9px; width:100%; min-height:44px; margin-top:4px; border-radius:8px; background:var(--jade); color:#fff; font-weight:600; }
 .live .wide:hover { background:#034c44; }
+.board+.wide { margin-top:12px; }
+.wide .glyph:last-child { width:15px; height:15px; }
 .scale { display:flex; align-items:center; gap:10px; margin-top:18px; color:var(--soft); font-size:13px; }
 .scale i { flex:1; height:6px; border-radius:3px; background:linear-gradient(90deg,#58a394,#1f7d6f 35%,#063b37); }
 .scale+.note { margin-top:6px; }
@@ -123,6 +125,9 @@ a.model:hover { background:#dbe8d8; }
 .live .acts button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; border:1px solid var(--jade); border-radius:8px; color:var(--jade); font-weight:600; font-size:14px; }
 .live .acts button:hover { background:#e4eee1; }
 .live .acts [aria-pressed=true] { background:var(--jade); color:#fff; }
+.live .fly { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:44px; margin:-6px 20px 10px; font-size:14px; font-weight:600; color:var(--jade); border-top:1px solid var(--rule); }
+.live .fly:hover { text-decoration:underline; text-underline-offset:4px; }
+.fly .glyph { width:15px; height:15px; }
 @media (min-width:761px) { .live .maplibregl-ctrl-bottom-right { right:4px; bottom:2px; } }
 @media (min-width:761px) and (max-width:1000px) { #panel { width:320px; } .picked #panel { display:none; } }
 
@@ -149,6 +154,7 @@ a.model:hover { background:#dbe8d8; }
   #card dl { grid-template-columns:1fr 1fr; padding:7px 18px 0; }
   #card dl div { padding:5px 0; }
   #card .model { margin-inline:18px; }
+  .live .fly { margin:-4px 18px 6px; }
   .acts { padding:10px 18px 14px; }
   .live .maplibregl-ctrl-bottom-right { bottom:calc(131px + var(--sb)); }
   .picked .maplibregl-ctrl-bottom-right { visibility:hidden; }
@@ -165,7 +171,7 @@ a.model:hover { background:#dbe8d8; }
   #card h2 { font-size:27px; }
   #card dl { padding-block:5px 0; }
   #card dl div { padding:3px 0; }
-  #card .model { display:none; }
+  #card .model,.live .fly { display:none; }
   .acts { padding-block:8px 12px; }
 }
 @media (max-width:760px) and (max-height:520px) { #panel,#card { top:auto; } #panel { height:92%; } #card { left:auto; width:320px; max-height:100%; } }

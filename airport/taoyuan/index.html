@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>桃園機場即時起降看板｜進場、起飛航班與起降方向｜資安航空</title>
+<meta name="description" content="臺灣桃園國際機場（TPE）即時起降看板：哪些航班正在進場、誰剛起飛、現在往哪個方向起降，並用雷達圖顯示機場周圍 40 公里的飛機。免費、免下載。">
+<meta name="author" content="sectools.tw">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://airplane.sectools.tw/airport/taoyuan/">
+<link rel="alternate" hreflang="zh-Hant" href="https://airplane.sectools.tw/airport/taoyuan/">
+<link rel="alternate" hreflang="en" href="https://airplane.sectools.tw/en/airport/taoyuan/">
+<link rel="alternate" hreflang="x-default" href="https://airplane.sectools.tw/airport/taoyuan/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="sectools.tw">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:url" content="https://airplane.sectools.tw/airport/taoyuan/">
+<meta property="og:title" content="桃園機場即時起降看板｜進場、起飛航班與起降方向｜資安航空">
+<meta property="og:description" content="臺灣桃園國際機場（TPE）即時起降看板：哪些航班正在進場、誰剛起飛、現在往哪個方向起降，並用雷達圖顯示機場周圍 40 公里的飛機。免費、免下載。">
+<meta property="og:image" content="https://airplane.sectools.tw/assets/airport/taoyuan.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c6e2d4">
+<link rel="icon" href="/assets/mark.svg?v=2" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/terminal.css?v=5">
+<link rel="stylesheet" href="/assets/fleet.css?v=2026-12-23-3">
+<script defer src="/js/navigation.js?v=2"></script>
+<script defer src="/js/fleet.js?v=2026-12-23-3"></script>
+<link rel="stylesheet" href="/assets/airport.css?v=20261223151719">
+<script>document.documentElement.dataset.sky=(h=>h<5||h>=18.5?"night":h<7?"dawn":h<16.5?"day":"dusk")((Date.now()/36e5+8)%24)</script>
+<script type="module" src="/js/airport.js?v=20261223151719"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "即時航班", "item": "https://airplane.sectools.tw/live/"}, {"@type": "ListItem", "position": 2, "name": "機場看板", "item": "https://airplane.sectools.tw/airport/"}, {"@type": "ListItem", "position": 3, "name": "桃園機場", "item": "https://airplane.sectools.tw/airport/taoyuan/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "桃園機場即時起降看板｜進場、起飛航班與起降方向｜資安航空", "description": "臺灣桃園國際機場（TPE）即時起降看板：哪些航班正在進場、誰剛起飛、現在往哪個方向起降，並用雷達圖顯示機場周圍 40 公里的飛機。免費、免下載。", "url": "https://airplane.sectools.tw/airport/taoyuan/", "inLanguage": "zh-Hant", "dateModified": "2026-12-23", "about": {"@type": "Airport", "name": "臺灣桃園國際機場", "iataCode": "TPE", "icaoCode": "RCTP", "url": "https://www.taoyuan-airport.com/", "geo": {"@type": "GeoCoordinates", "latitude": 25.0777, "longitude": 121.2328}}}</script>
+</head>
+<body class="manual fleet port" data-port="TPE">
+
+<div class="hall" data-code="TPE">
+<header class="masthead">
+  <a class="wordmark" href="/"><img src="/assets/mark.svg?v=2" width="50" height="45" alt=""><span>資安航空<small>SECTOOLS AIRLINES</small></span></a>
+  <nav class="headLinks" id="headLinks"><a href="/fleet/">機隊圖鑑</a><a href="/live/" aria-current="page">即時航班</a><a href="/guide/">遊戲攻略</a><a href="/route/">航線介紹</a><a href="/faq/">常見問題</a></nav>
+  <a class="locale" href="/en/airport/taoyuan/"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#globe"/></svg>English</a>
+  <a class="donate" href="https://sectools.tw/support" target="_blank" rel="noopener noreferrer"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#cup"/></svg>贊助</a>
+  <button class="navToggle" aria-label="選單" aria-controls="headLinks" aria-expanded="false"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#menu"/></svg></button>
+</header>
+<header class="welcome">
+  <p class="trail"><a href="/live/">即時航班</a><a href="/airport/">機場看板</a></p>
+  <h1><b class="tile">TPE</b>桃園機場</h1>
+  <p class="lead">臺灣桃園國際機場的即時起降看板。</p>
+  <p class="status" id="status" data-kind="wait" role="status"><i></i><span>正在連線</span></p>
+</header>
+<aside class="wind" id="wind" aria-live="polite"><b class="tile" data-end><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#aircraft"/></svg></b><p><small>現在的起降方向</small><strong data-way>判斷中</strong><span data-why>等待低空的飛機</span></p></aside>
+<svg class="scene" viewBox="0 0 1600 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path class="far" d="M0 232v-58q120-50 260-34t250-20 240 28 270-40 280 36 300-14v102z"/><path class="mid" d="M0 232v-30q200-26 420-10t460-8 720 6v42z"/><path class="pond" d="M70 226q70-12 150-3 40 7-20 9H84q-34-1-14-6zM318 229q50-9 112-1 20 4-20 5h-80q-26-1-12-4z"/><path class="wall" d="M560 232v-50h330v50z"/><path class="win" d="M568 226v-36h314v36z"/><path class="line" d="M586 232v-46"/><path class="line" d="M612 232v-46"/><path class="line" d="M638 232v-46"/><path class="line" d="M664 232v-46"/><path class="line" d="M690 232v-46"/><path class="line" d="M716 232v-46"/><path class="line" d="M742 232v-46"/><path class="line" d="M768 232v-46"/><path class="line" d="M794 232v-46"/><path class="line" d="M820 232v-46"/><path class="line" d="M846 232v-46"/><path class="line" d="M872 232v-46"/><path class="cab" d="M542 184q82-46 183-30t183 22v10z"/><path class="wall" d="M1010 232v-50h250v50z"/><path class="win" d="M1018 226v-36h234v36z"/><path class="line" d="M1036 232v-46"/><path class="line" d="M1062 232v-46"/><path class="line" d="M1088 232v-46"/><path class="line" d="M1114 232v-46"/><path class="line" d="M1140 232v-46"/><path class="line" d="M1166 232v-46"/><path class="line" d="M1192 232v-46"/><path class="line" d="M1218 232v-46"/><path class="line" d="M1244 232v-46"/><path class="cab" d="M992 184q62-46 143-30t143 22v10z"/><path class="wall" d="M939 232l3-116h16l3 116z"/><path class="wall2" d="M950 232v-116h8l3 116z"/><path class="cab" d="M925 86l6 24h38l6-24z"/><path class="win" d="M929 89l4 15h34l4-15z"/><path class="cab" d="M921 86l8-8h42l8 8z"/><path class="line" d="M950 78v-22"/><circle class="beacon" cx="950" cy="54" r="3.5"/><path class="grass" d="M0 232h1600v98H0z"/><path class="strip" d="M0 268h1600v44H0z"/><circle class="lamp" cx="30" cy="262" r="3"/><circle class="lamp" cx="94" cy="262" r="3"/><circle class="lamp" cx="158" cy="262" r="3"/><circle class="lamp" cx="222" cy="262" r="3"/><circle class="lamp" cx="286" cy="262" r="3"/><circle class="lamp" cx="350" cy="262" r="3"/><circle class="lamp" cx="414" cy="262" r="3"/><circle class="lamp" cx="478" cy="262" r="3"/><circle class="lamp" cx="542" cy="262" r="3"/><circle class="lamp" cx="606" cy="262" r="3"/><circle class="lamp" cx="670" cy="262" r="3"/><circle class="lamp" cx="734" cy="262" r="3"/><circle class="lamp" cx="798" cy="262" r="3"/><circle class="lamp" cx="862" cy="262" r="3"/><circle class="lamp" cx="926" cy="262" r="3"/><circle class="lamp" cx="990" cy="262" r="3"/><circle class="lamp" cx="1054" cy="262" r="3"/><circle class="lamp" cx="1118" cy="262" r="3"/><circle class="lamp" cx="1182" cy="262" r="3"/><circle class="lamp" cx="1246" cy="262" r="3"/><circle class="lamp" cx="1310" cy="262" r="3"/><circle class="lamp" cx="1374" cy="262" r="3"/><circle class="lamp" cx="1438" cy="262" r="3"/><circle class="lamp" cx="1502" cy="262" r="3"/><circle class="lamp" cx="1566" cy="262" r="3"/><path class="dash" d="M20 290h56"/><path class="dash" d="M136 290h56"/><path class="dash" d="M252 290h56"/><path class="dash" d="M368 290h56"/><path class="dash" d="M484 290h56"/><path class="dash" d="M600 290h56"/><path class="dash" d="M716 290h56"/><path class="dash" d="M832 290h56"/><path class="dash" d="M948 290h56"/><path class="dash" d="M1064 290h56"/><path class="dash" d="M1180 290h56"/><path class="dash" d="M1296 290h56"/><path class="dash" d="M1412 290h56"/><path class="dash" d="M1528 290h56"/><g class="sock"><path class="line" d="M1000 262v-46"/><path class="cone" d="M1000 217l44 5v9l-44 6z"/></g><g class="lander"><image href="/assets/fleet/airbus-a321neo.svg" width="236" height="72" x="0" y="0"/></g></svg>
+</div>
+<section class="solari" aria-label="起降看板">
+  <div class="halves"><div class="half"><h2><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" transform="rotate(40 12 9.5)" d="M1 10L3.500 9L7.400 12L11 10.500L5 4L7.500 3L16.100 8.400L19 7.200C23.300 5.500 24.200 9.200 20.700 10.600L6 16.700Z"/><path d="M3 21.500H21"/></svg>進場中</h2><p class="heads"><span>航班</span><span>航空公司與機型</span><span>抵達約</span></p><ol id="in"><li><a><span class="leaf" aria-hidden="true"><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i></span><span class="who"></span><b></b></a></li><li><a><span class="leaf" aria-hidden="true"><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i></span><span class="who"></span><b></b></a></li><li><a><span class="leaf" aria-hidden="true"><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i></span><span class="who"></span><b></b></a></li><li><a><span class="leaf" aria-hidden="true"><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i></span><span class="who"></span><b></b></a></li><li><a><span class="leaf" aria-hidden="true"><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i></span><span class="who"></span><b></b></a></li><li><a><span class="leaf" aria-hidden="true"><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i></span><span class="who"></span><b></b></a></li></ol></div><div class="half"><h2><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#depart"/></svg>剛起飛</h2><p class="heads"><span>航班</span><span>航空公司與機型</span><span>高度</span></p><ol id="out"><li><a><span class="leaf" aria-hidden="true"><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i></span><span class="who"></span><b></b></a></li><li><a><span class="leaf" aria-hidden="true"><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i></span><span class="who"></span><b></b></a></li><li><a><span class="leaf" aria-hidden="true"><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i></span><span class="who"></span><b></b></a></li><li><a><span class="leaf" aria-hidden="true"><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i></span><span class="who"></span><b></b></a></li><li><a><span class="leaf" aria-hidden="true"><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i></span><span class="who"></span><b></b></a></li><li><a><span class="leaf" aria-hidden="true"><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i></span><span class="who"></span><b></b></a></li></ol></div></div>
+  <p class="taxi" id="taxi"></p>
+  <p class="aside">看板依飛機的位置、航向與升降率推估，不是機場公告的時刻。接機或搭機請看<a href="https://www.taoyuan-airport.com/" rel="noopener">機場官網</a>。</p>
+</section>
+<main>
+<section class="scopeRow">
+  <div><svg class="radar" id="radar" viewBox="0 0 600 600" role="img" aria-label="桃園機場周圍 40 公里的飛機位置"><circle cx="300" cy="300" r="278" class="scope"/><path class="spoke" d="M300.0 286.0L300.0 22.0"/><path class="spoke" d="M307.0 287.9L439.0 59.2"/><path class="spoke" d="M312.1 293.0L540.8 161.0"/><path class="spoke" d="M314.0 300.0L578.0 300.0"/><path class="spoke" d="M312.1 307.0L540.8 439.0"/><path class="spoke" d="M307.0 312.1L439.0 540.8"/><path class="spoke" d="M300.0 314.0L300.0 578.0"/><path class="spoke" d="M293.0 312.1L161.0 540.8"/><path class="spoke" d="M287.9 307.0L59.2 439.0"/><path class="spoke" d="M286.0 300.0L22.0 300.0"/><path class="spoke" d="M287.9 293.0L59.2 161.0"/><path class="spoke" d="M293.0 287.9L161.0 59.2"/><circle cx="300" cy="300" r="69.5" class="ring"/><text class="mark" x="339.8" y="375.2">10 km</text><circle cx="300" cy="300" r="139.0" class="ring"/><text class="mark" x="374.5" y="435.4">20 km</text><circle cx="300" cy="300" r="208.5" class="ring"/><text class="mark" x="409.2" y="495.6">30 km</text><text class="mark pole" x="300" y="46" text-anchor="middle">北</text><text class="mark pole" x="558" y="306" text-anchor="middle">東</text><text class="mark pole" x="300" y="568" text-anchor="middle">南</text><text class="mark pole" x="42" y="306" text-anchor="middle">西</text><path class="sweep" d="M300 300L300 22A278 278 0 0 1 461.5 73.7Z"/><path class="final" d="M193.5 389.3L406.5 210.7"/><path class="rwy" d="M286.7 304.0L306.2 287.6"/><path class="rwy" d="M293.4 312.7L313.7 295.7"/><g class="other"><circle cx="524.0" cy="306.4" r="5"/><text x="524.0" y="332.4" text-anchor="middle">TSA</text></g><g id="blips"></g></svg></div>
+  <div>
+    <h2>機場周圍 40 公里</h2>
+    <p class="key"><span class="k1">進場</span><span class="k2">起飛</span><span class="k3">經過</span></p>
+    <p>飛機逆風起降比較省跑道，所以風向一變，整座機場就會換方向。</p>
+    <ol class="ends"><li><b class="tile">05</b><p>機頭朝東北，由西南往東北起降</p></li><li><b class="tile">23</b><p>機頭朝西南，由東北往西南起降</p></li></ol>
+    <a class="go" href="/live/#apt-tpe">在地圖上看<svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></a>
+  </div>
+</section>
+</main>
+<dl class="figures"><div><dt>IATA</dt><dd>TPE</dd></div><div><dt>ICAO</dt><dd>RCTP</dd></div><div><dt>跑道</dt><dd>2<small>條</small></dd></div><div><dt>最長跑道</dt><dd>3,800<small>公尺</small></dd></div><div><dt>標高</dt><dd>32<small>公尺</small></dd></div><div><dt>啟用</dt><dd>1979<small>年</small></dd></div></dl>
+<main>
+<section class="story"><h2>認識桃園機場</h2><div><h3>兩條平行的跑道</h3><p>北跑道 05L/23R 長 3,660 公尺，南跑道 05R/23L 長 3,800 公尺。兩條方向相同，所以看板上常常一邊有飛機進場，另一邊也有飛機剛起飛。</p><h3>1979 年接手國際線</h3><p>機場在 1979 年 2 月 26 日啟用，接手原本由松山機場負責的國際航班。遊戲裡的資安航空 ST 123 也從這裡出發。</p>
+<table><thead><tr><th>跑道</th><th>長度</th><th>方向</th></tr></thead><tbody><tr><th>05L/23R</th><td>3,660 公尺</td><td>西南－東北</td></tr><tr><th>05R/23L</th><td>3,800 公尺</td><td>西南－東北</td></tr></tbody></table></div></section>
+<section class="seen"><h2>這裡常見的機型</h2><div class="tiles"><a href="/fleet/airbus-a350-900/" data-type="airbus-a350-900"><img src="/assets/fleet/airbus-a350-900-side.svg" alt="" width="220" height="70" loading="lazy"><strong>A350-900</strong><small>認識這款飛機</small></a><a href="/fleet/boeing-777-300er/" data-type="boeing-777-300er"><img src="/assets/fleet/boeing-777-300er-side.svg" alt="" width="220" height="70" loading="lazy"><strong>777-300ER</strong><small>認識這款飛機</small></a><a href="/fleet/airbus-a321neo/" data-type="airbus-a321neo"><img src="/assets/fleet/airbus-a321neo-side.svg" alt="" width="220" height="70" loading="lazy"><strong>A321neo</strong><small>認識這款飛機</small></a><a href="/fleet/airbus-a330-900/" data-type="airbus-a330-900"><img src="/assets/fleet/airbus-a330-900-side.svg" alt="" width="220" height="70" loading="lazy"><strong>A330-900</strong><small>認識這款飛機</small></a></div></section>
+<section class="boarding">
+  <div class="stubby"><span>BOARDING PASS</span><p><strong>TPE</strong><svg class="jetmark" aria-hidden="true"><use href="/assets/airline.svg#aircraft"/></svg><strong>NRT</strong></p><small>虛構航班｜僅供遊戲模擬</small></div>
+  <div class="seat">
+    <h2>看完別人飛，換你飛</h2>
+    <p>從桃園起飛，前往東京、大阪或沖繩。約五分鐘一趟。免費、免下載，手機直接玩。</p>
+    <a class="go" href="/">開始飛行<svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></a>
+  </div>
+</section>
+</main>
+<nav class="ports" aria-label="其他機場"><a href="/airport/songshan/"><b>TSA</b><span>松山機場</span></a><a href="/airport/kaohsiung/"><b>KHH</b><span>高雄機場</span></a><a href="/airport/taichung/"><b>RMQ</b><span>台中機場</span></a></nav>
+
+<footer>
+  <p>由 <a href="https://sectools.tw/tools">sectools.tw</a> 製作與維護・<a href="/">飛向日本</a>・<a href="https://gacha-sho.sectools.tw/">資安航空扭蛋</a></p>
+  <p>航班資料 © <a href="https://www.adsb.lol/" rel="noopener">adsb.lol</a> 貢獻者，採 <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">ODbL 1.0</a> 授權。機場數據整理自 Wikipedia 與 SkyVector，2026 年 12 月查閱。</p>
+  <p>本站與各機場、航空公司無關，不可用於飛航用途。插圖為本站繪製，經過簡化。</p>
+</footer>
+</body>
+</html>

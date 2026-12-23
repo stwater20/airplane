@@ -1,7 +1,6 @@
 """即時航班地圖：產生 /live/ 與 /en/live/。由 build_pages.py 呼叫。"""
 import json, os
 
-LIVE_V = 3
 MAPLIBRE = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl'
 SRI = {'js': 'sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj',
        'css': 'sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V'}
@@ -44,7 +43,8 @@ def build(env, ready):
         glyph = lambda name: f'<svg class="glyph" aria-hidden="true"><use href="#i-{name}"/></svg>'
         tabs = [('sum', t('概況', 'Overview')), ('board', t('機場', 'Airports')), ('rank', t('排行', 'Records')), ('air', t('航空公司', 'Airlines'))]
         stats = [('sAir', t('飛行中', 'Airborne')), ('sLow', t('低於 3,000 公尺', 'Below 10,000 ft')), ('sHome', t('台灣的航空公司', 'Taiwanese airlines')), ('sGround', t('在地面', 'On the ground'))]
-        more = [(home, 'depart', t('自己飛一趟日本', 'Fly to Japan yourself'), t('3D 飛行遊戲，約五分鐘', 'A 3D flight game, about five minutes')),
+        more = [(home + 'airport/', 'clock', t('機場起降看板', 'Airport boards'), t('桃園、松山、高雄、台中，附 40 公里雷達', 'Four airports, each with a 40 km radar')),
+                (home, 'depart', t('自己飛一趟日本', 'Fly to Japan yourself'), t('3D 飛行遊戲，約五分鐘', 'A 3D flight game, about five minutes')),
                 (home + 'fleet/', 'aircraft', t('機隊圖鑑', 'Fleet guide'), t('14 款飛機的尺寸、航程與辨認方法', 'Size, range and spotting tips for 14 aircraft')),
                 ('https://train.sectools.tw/live/', 'route', t('台灣列車即時動態', 'Live trains in Taiwan'), t('臺鐵、高鐵與捷運列車位置', 'TRA, high-speed rail and metro positions'))]
         html = f"""<!doctype html>
@@ -72,10 +72,10 @@ def build(env, ready):
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="{MAPLIBRE}.css" integrity="{SRI['css']}" crossorigin="anonymous">
 <link rel="stylesheet" href="/assets/terminal.css?v=5">
-<link rel="stylesheet" href="/assets/live.css?v={env['TODAY']}-{LIVE_V}">
+<link rel="stylesheet" href="/assets/live.css?v={env['V']}">
 <script defer src="{MAPLIBRE}.js" integrity="{SRI['js']}" crossorigin="anonymous"></script>
 <script defer src="/js/navigation.js?v=2"></script>
-<script type="module" src="/js/live.js?v={env['TODAY']}-{LIVE_V}"></script>
+<script type="module" src="/js/live.js?v={env['V']}"></script>
 {ld}</head>
 <body class="manual live">
 <svg hidden>{sprite}</svg>

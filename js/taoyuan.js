@@ -1,9 +1,9 @@
 // 桃園機場特色：地勤揮手道別、機場招牌、塔台、首航布條、觀音海岸風機、機場捷運
 import * as THREE from 'three';
-import { snowy } from './snow.js?v=20261223112511';
-import { runways, RUNWAY_Y } from './world.js?v=20261223112511';
-import { buildAircraftModel, GEAR_H } from './aircraft.js?v=20261223112511';
-import { toWorld } from './geo.js?v=20261223112511';
+import { snowy } from './snow.js?v=20261223151719';
+import { runways, RUNWAY_Y } from './world.js?v=20261223151719';
+import { buildAircraftModel, GEAR_H } from './aircraft.js?v=20261223151719';
+import { toWorld } from './geo.js?v=20261223151719';
 
 
 function textTexture(lines, w, h, bg, fg, font) {

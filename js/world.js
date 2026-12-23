@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { cover, halo, snowy } from './snow.js?v=20261223112511';
-import { COASTLINES, MOUNTAINS, AIRPORTS, EXTRA_CITIES, toWorld } from './geo.js?v=20261223112511';
+import { cover, halo, snowy } from './snow.js?v=20261223151719';
+import { COASTLINES, MOUNTAINS, AIRPORTS, EXTRA_CITIES, toWorld } from './geo.js?v=20261223151719';
 
 export const RUNWAY_Y = 2.0;      // 跑道表面高度
 const LAND_Y = 1.0;

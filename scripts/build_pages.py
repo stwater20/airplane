@@ -30,12 +30,12 @@ def masthead(path):
     subtitle = 'AIRLINES' if en else 'SECTOOLS AIRLINES'
     brand = f'<img src="/assets/mark.svg?v=2" width="50" height="45" alt=""><span>{name}<small>{subtitle}</small></span>'
     brand = f'<button class="wordmark brandPill">{brand}</button>' if home else f'<a class="wordmark" href="{"/en/" if en else "/"}">{brand}</a>'
-    links = ''.join(f'<a href="{u}"' + (' aria-current="page"' if u == path or u == '/fleet/' and path.startswith(u) else '') + f'>{label}</a>' for u, label in NAV)
+    links = ''.join(f'<a href="{u}"' + (' aria-current="page"' if u == path or u == '/fleet/' and path.startswith(u) or u == '/live/' and path.startswith('/airport/') else '') + f'>{label}</a>' for u, label in NAV)
     if en:
         here = lambda u: ' aria-current="page"' if path.startswith(u) else ''
-        guide = f'<a href="/en/fleet/"{here("/en/fleet/")}>Fleet guide</a>' + (f'<a href="/en/live/"{here("/en/live/")}>Live flights</a>' if LIVE_READY else '')
+        guide = f'<a href="/en/fleet/"{here("/en/fleet/")}>Fleet guide</a>' + (f'<a href="/en/live/"{here(("/en/live/", "/en/airport/"))}>Live flights</a>' if LIVE_READY else '')
         links = guide + ('<button data-open="guideEn">How to play</button><button data-open="routesEn">Destinations</button><button data-open="faqEn">FAQ</button>' if home else '<a href="/en/">Fly to Japan</a>')
-    url, lang, donate, menu = (path[3:], '繁中', 'Donate', 'Menu') if en else ('/en' + path if path.startswith(('/fleet/', '/live/')) else '/en/', 'English', '贊助', '選單')
+    url, lang, donate, menu = (path[3:], '繁中', 'Donate', 'Menu') if en else ('/en' + path if path.startswith(('/fleet/', '/live/', '/airport/')) else '/en/', 'English', '贊助', '選單')
     return f"""<header class="masthead">
   {brand}
   <nav class="headLinks" id="headLinks">{links}</nav>
@@ -460,9 +460,13 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_fleet import build as build_fleet
 from build_live import build as build_live
-env = {'ROOT': ROOT, 'SITE': SITE, 'TODAY': TODAY, 'icon': icon, 'masthead': masthead}
+from build_airports import build as build_airports
+V = re.search(r'js/lobby\.js\?v=(\d+)', zh)[1]   # bump-version.sh 寫入的版本，即時航班與機場看板一起使用
+env = {'V': V, 'ROOT': ROOT, 'SITE': SITE, 'TODAY': TODAY, 'icon': icon, 'masthead': masthead}
 urls += build_fleet(env)
 urls += build_live(env, LIVE_READY)
+if LIVE_READY:
+    urls += build_airports(env)
 
 with open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8') as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n')

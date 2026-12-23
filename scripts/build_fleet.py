@@ -232,14 +232,14 @@ def porthole(a, n, attrs=''):
 
 
 # ───── 版型 ─────
-def shell(env, en, path, title, desc, body, lds, image):
+def shell(env, en, path, title, desc, body, lds, image, foot='', extra='', attrs='class="manual fleet"'):
     """path 是中文版路徑，英文版自動加上 /en。"""
     site = env['SITE']
     t = lambda zh, eng: eng if en else zh
     url, home = t('', '/en') + path, t('/', '/en/')
     ld = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in lds)
     y, m, d = CHECKED.split('-')
-    foot = t(f"""<p>由 <a href="https://sectools.tw/tools">sectools.tw</a> 製作與維護・<a href="/">飛向日本</a>・<a href="https://gacha-sho.sectools.tw/">資安航空扭蛋</a></p>
+    foot = foot or t(f"""<p>由 <a href="https://sectools.tw/tools">sectools.tw</a> 製作與維護・<a href="/">飛向日本</a>・<a href="https://gacha-sho.sectools.tw/">資安航空扭蛋</a></p>
   <p>規格整理自 Wikipedia 各機型條目與製造商公開資料，{CHECKED.replace('-', '/')} 查閱。實際座位與航程依航空公司配置、載重和天氣而異。</p>
   <p>插圖由本站依公開尺寸繪製，細節經過簡化，塗裝為虛構的資安航空。照片取自 Wikimedia Commons，作者與授權標示在照片下方。本站與各飛機製造商、航空公司無關，亦未獲其背書。</p>""",
              f"""<p>Made and maintained by <a href="https://sectools.tw/tools">sectools.tw</a> · <a href="/en/">Fly to Japan</a> · <a href="https://gacha-sho.sectools.tw/">Airlines Gacha</a></p>
@@ -275,8 +275,8 @@ def shell(env, en, path, title, desc, body, lds, image):
 <link rel="stylesheet" href="/assets/fleet.css?v={env['TODAY']}-{CSS_V}">
 <script defer src="/js/navigation.js?v=2"></script>
 <script defer src="/js/fleet.js?v={env['TODAY']}-{CSS_V}"></script>
-{ld}</head>
-<body class="manual fleet">
+{extra}{ld}</head>
+<body {attrs}>
 {body}
 <footer>
   {foot}

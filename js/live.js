@@ -1,184 +1,30 @@
 // 台灣上空即時航班。資料：adsb.lol（ODbL 1.0），經 Cloudflare Worker 代理（worker/live-proxy.js）
 /* global maplibregl */
-const EN = document.documentElement.lang === 'en';
-const say = (zh, en) => (EN ? en : zh);
-const LOCALE = say('zh-TW', 'en-US');
+import { EN, say, LOCALE, FT, esc, fmt, AIRLINES, HOME, TYPES, AIRPORTS, BOARDS, PAGES, airlineOf, typeOf, parked, label, phaseOf, predict, track, feed } from './flights.js?v=20261223151719';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const narrow = matchMedia('(max-width: 760px)');
 
-const API = '/api/live';
-const DRIFT = 240;                 // 最多依航向往前推算幾秒，太久沒更新就停在原地
-const KT = 0.514444, FT = 0.3048;
 const TAIWAN = [120.95, 23.75];
 
-const AIRLINES = {
-  CAL: ['中華航空', 'China Airlines'], EVA: ['長榮航空', 'EVA Air'], SJX: ['星宇航空', 'STARLUX Airlines'], TTW: ['台灣虎航', 'Tigerair Taiwan'],
-  MDA: ['華信航空', 'Mandarin Airlines'], UIA: ['立榮航空', 'UNI Air'], DAC: ['德安航空', 'Daily Air'],
-  CPA: ['國泰航空', 'Cathay Pacific'], HKE: ['香港快運', 'HK Express'], CRK: ['香港航空', 'Hong Kong Airlines'], HGB: ['大灣區航空', 'Greater Bay Airlines'],
-  AHK: ['華民航空', 'Air Hong Kong'], AMU: ['澳門航空', 'Air Macau'],
-  JAL: ['日本航空', 'Japan Airlines'], ANA: ['全日空', 'All Nippon Airways'], APJ: ['樂桃航空', 'Peach'], JJP: ['捷星日本', 'Jetstar Japan'],
-  SKY: ['天馬航空', 'Skymark'], TZP: ['ZIPAIR', 'ZIPAIR'], NCA: ['日本貨物航空', 'Nippon Cargo'],
-  KAL: ['大韓航空', 'Korean Air'], AAR: ['韓亞航空', 'Asiana'], JNA: ['真航空', 'Jin Air'], TWB: ['德威航空', "T'way Air"], JJA: ['濟州航空', 'Jeju Air'],
-  ABL: ['釜山航空', 'Air Busan'], ESR: ['易斯達航空', 'Eastar Jet'],
-  SIA: ['新加坡航空', 'Singapore Airlines'], TGW: ['酷航', 'Scoot'], THA: ['泰國航空', 'Thai Airways'], TVJ: ['泰國越捷航空', 'Thai Vietjet'],
-  AIQ: ['泰國亞洲航空', 'Thai AirAsia'], TLM: ['泰國獅子航空', 'Thai Lion Air'], VJC: ['越捷航空', 'VietJet Air'], HVN: ['越南航空', 'Vietnam Airlines'],
-  PAL: ['菲律賓航空', 'Philippine Airlines'], CEB: ['宿霧太平洋航空', 'Cebu Pacific'], MAS: ['馬來西亞航空', 'Malaysia Airlines'], AXM: ['亞洲航空', 'AirAsia'],
-  XAX: ['全亞洲航空', 'AirAsia X'], MXD: ['馬來西亞峇迪航空', 'Batik Air Malaysia'], GIA: ['印尼鷹航', 'Garuda Indonesia'],
-  UAE: ['阿聯酋航空', 'Emirates'], QTR: ['卡達航空', 'Qatar Airways'], ETD: ['阿提哈德航空', 'Etihad'], THY: ['土耳其航空', 'Turkish Airlines'],
-  UAL: ['聯合航空', 'United'], DAL: ['達美航空', 'Delta'], AAL: ['美國航空', 'American'], ACA: ['加拿大航空', 'Air Canada'], QFA: ['澳洲航空', 'Qantas'],
-  KLM: ['荷蘭皇家航空', 'KLM'], AFR: ['法國航空', 'Air France'], DLH: ['漢莎航空', 'Lufthansa'], BAW: ['英國航空', 'British Airways'], FIN: ['芬蘭航空', 'Finnair'],
-  CCA: ['中國國際航空', 'Air China'], CES: ['中國東方航空', 'China Eastern'], CSN: ['中國南方航空', 'China Southern'], CSH: ['上海航空', 'Shanghai Airlines'],
-  CXA: ['廈門航空', 'XiamenAir'], CSZ: ['深圳航空', 'Shenzhen Airlines'], CHH: ['海南航空', 'Hainan Airlines'], CQH: ['春秋航空', 'Spring Airlines'],
-  CSC: ['四川航空', 'Sichuan Airlines'], CDG: ['山東航空', 'Shandong Airlines'], DKH: ['吉祥航空', 'Juneyao Air'], CDC: ['長龍航空', 'Loong Air'], QDA: ['青島航空', 'Qingdao Airlines'],
-  CSS: ['順豐航空', 'SF Airlines'], CYZ: ['中國郵政航空', 'China Postal Airlines'],
-  FDX: ['聯邦快遞', 'FedEx'], UPS: ['UPS', 'UPS'], CLX: ['盧森堡貨運航空', 'Cargolux'], CKS: ['卡利塔航空', 'Kalitta Air'], GTI: ['亞特拉斯航空', 'Atlas Air'], PAC: ['博立貨運航空', 'Polar Air Cargo'],
-};
-const HOME = new Set(['CAL', 'EVA', 'SJX', 'TTW', 'MDA', 'UIA', 'DAC']);
-const AIRBUS = say('空中巴士 ', 'Airbus '), BOEING = say('波音 ', 'Boeing ');
-// 機型代碼 → 名稱、機隊圖鑑頁、是否為廣體機
-const TYPES = {
-  A319: [AIRBUS + 'A319'], A320: [AIRBUS + 'A320'], A321: [AIRBUS + 'A321'], A20N: [AIRBUS + 'A320neo', 'airbus-a320neo'], A21N: [AIRBUS + 'A321neo', 'airbus-a321neo'],
-  A332: [AIRBUS + 'A330-200', '', 1], A333: [AIRBUS + 'A330-300', 'airbus-a330-300', 1], A338: [AIRBUS + 'A330-800', '', 1], A339: [AIRBUS + 'A330-900', 'airbus-a330-900', 1],
-  A359: [AIRBUS + 'A350-900', 'airbus-a350-900', 1], A35K: [AIRBUS + 'A350-1000', 'airbus-a350-1000', 1], A388: [AIRBUS + 'A380', 'airbus-a380', 1],
-  B733: [BOEING + '737-300'], B737: [BOEING + '737-700'], B738: [BOEING + '737-800', 'boeing-737-800'], B739: [BOEING + '737-900'], B38M: [BOEING + '737 MAX 8'], B39M: [BOEING + '737 MAX 9'],
-  B744: [BOEING + '747-400', '', 1], B748: [BOEING + '747-8', 'boeing-747-8', 1], B752: [BOEING + '757-200'], B763: [BOEING + '767-300', '', 1],
-  B772: [BOEING + '777-200', '', 1], B773: [BOEING + '777-300', '', 1], B77L: [BOEING + '777F／200LR', '', 1], B77W: [BOEING + '777-300ER', 'boeing-777-300er', 1],
-  B788: [BOEING + '787-8', '', 1], B789: [BOEING + '787-9', 'boeing-787-9', 1], B78X: [BOEING + '787-10', '', 1], MD11: ['MD-11', '', 1],
-  AT75: ['ATR 72-500'], AT76: ['ATR 72-600', 'atr-72-600'], DH8D: ['Dash 8-400'], DHC6: ['DHC-6 Twin Otter'], E190: ['Embraer E190'], E195: ['Embraer E195'],
-  GLF6: [say('灣流 G650', 'Gulfstream G650'), 'gulfstream-g650'],
-};
-if (EN) TYPES.B77L[0] = 'Boeing 777F / 200LR';
-const PROPS = new Set(['AT72', 'AT75', 'AT76', 'DH8D', 'DHC6', 'C130', 'P3', 'E2']);
-const AIRPORTS = [
-  ['TPE', '桃園', 'Taoyuan', 25.0777, 121.2328], ['TSA', '松山', 'Songshan', 25.0694, 121.5525], ['KHH', '高雄', 'Kaohsiung', 22.5771, 120.35],
-  ['RMQ', '台中', 'Taichung', 24.2647, 120.6208], ['HUN', '花蓮', 'Hualien', 24.0231, 121.6178], ['TTT', '台東', 'Taitung', 22.755, 121.1017],
-  ['TNN', '台南', 'Tainan', 22.9504, 120.2057], ['CYI', '嘉義', 'Chiayi', 23.4618, 120.3928], ['MZG', '澎湖', 'Penghu', 23.5687, 119.6282],
-  ['KNH', '金門', 'Kinmen', 24.4279, 118.3594], ['LZN', '南竿', 'Nangan', 26.1598, 119.9582], ['XMN', '廈門', 'Xiamen', 24.544, 118.1278],
-  ['FOC', '福州', 'Fuzhou', 25.9351, 119.6633], ['ISG', '石垣', 'Ishigaki', 24.3964, 124.245],
-].map(([code, zh, en, lat, lon]) => ({ code, name: say(zh, en), lat, lon }));
-// 松山與桃園只隔 17 浬，單看位置容易猜錯：松山只收這些航空公司，其中立榮、華信、德安不在桃園起降
-const SONGSHAN = new Set(['UIA', 'MDA', 'DAC', 'CAL', 'EVA', 'JAL', 'ANA', 'CCA', 'CES', 'CSH', 'CSN', 'CXA', 'CSZ', 'CSC', 'CHH', 'TWB', 'ESR', '']);
-const DOMESTIC = new Set(['UIA', 'MDA', 'DAC']);
-const BOARDS = ['TPE', 'TSA', 'KHH', 'RMQ'];
-
 const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const icon = (name) => `<svg class="glyph" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-const fmt = (n) => Math.round(n).toLocaleString(LOCALE);
 const empty = () => ({ type: 'FeatureCollection', features: [] });
 const planes = new Map();          // hex → 飛機狀態
-let selected = null, follow = false, only = '', board = 'TPE', demo = false, fresh = 0, query = '';
+let selected = null, follow = false, only = '', board = 'TPE', query = '';
 
 // ── 資料 ──
-const airlineOf = (p) => AIRLINES[p.airline]?.[EN ? 1 : 0] || '';
-const typeOf = (p) => TYPES[p.type]?.[0] || p.type || '';
-// 飛機不一定會廣播每個欄位：alt、gs、trk、vs 為 null 代表未提供，不可當成 0 顯示
-const parked = (p) => p.ground || (p.alt !== null && p.alt < 200 && p.gs < 60);
-const label = (p) => p.cs || p.reg || p.hex.toUpperCase();
-
-function gap(p, a) {               // 到機場的距離（浬），以及機頭偏離機場方向幾度
-  const dx = (a.lon - p.lon) * Math.cos(p.lat * Math.PI / 180), dy = a.lat - p.lat;
-  const off = p.trk === null ? 90 : Math.abs(((Math.atan2(dx, dy) * 180 / Math.PI - p.trk + 540) % 360) - 180);   // 航向不明時不判斷起降
-  return { a, dist: Math.hypot(dx, dy) * 60, off };
-}
-// 由位置、航向與升降率推估：正在進場、剛起飛，或停在哪座機場
-function whereabouts(p) {
-  if (p.alt === null) return null;
-  const near = AIRPORTS.filter((a) => (a.code === 'TSA' ? SONGSHAN.has(p.airline) : a.code !== 'TPE' || !DOMESTIC.has(p.airline))).map((a) => gap(p, a)).sort((m, n) => m.dist - n.dist);
-  if (near[0].dist < 5 && p.alt < 3000) p.base = near[0].a;      // 低空貼近跑道時最準，記下來供爬升後使用
-  if (parked(p)) return near[0].dist < 4 ? { kind: 'ground', apt: near[0].a, dist: near[0].dist } : null;
-  if (p.alt > 14000) return null;
-  if (p.vs > 300) {
-    const from = near.find((g) => g.a === p.base) || near.find((g) => g.dist < 45 && g.off > 90) || (near[0].dist < 6 ? near[0] : null);
-    return from && { kind: 'out', apt: from.a, dist: from.dist };
-  }
-  if (p.vs < -250 || p.alt < 5000) {
-    const to = near.filter((g) => g.dist < 50 && g.off < 75).sort((m, n) => m.dist + m.off / 4 - n.dist - n.off / 4)[0];
-    return to && { kind: 'in', apt: to.a, dist: to.dist, eta: Math.max(1, Math.round(to.dist / Math.max(p.gs * .85, 110) * 60)) };
-  }
-  return null;
-}
-function phaseOf(p) {
-  if (p.emg) return say(`緊急應答機代碼 ${p.squawk}`, `Emergency code ${p.squawk}`);
-  const w = p.where;
-  if (w?.kind === 'ground') return say(`在${w.apt.name}機場地面`, `On the ground at ${w.apt.name}`);
-  if (w?.kind === 'out') return say(`剛從${w.apt.name}起飛`, `Departing ${w.apt.name}`);
-  if (w?.kind === 'in') return say(`往${w.apt.name}進場，約 ${w.eta} 分鐘`, `Approaching ${w.apt.name}, about ${w.eta} min`);
-  if (parked(p)) return say('在地面', 'On the ground');
-  if (p.vs > 500) return say('爬升中', 'Climbing');
-  if (p.vs < -500) return say('下降中', 'Descending');
-  if (p.vs === null || p.alt === null) return say('飛行中', 'In flight');
-  return p.alt > 20000 ? say('巡航中', 'Cruising') : say('平飛', 'Level flight');
-}
-
-let retry = 0;
-async function poll() {
-  clearTimeout(retry);
-  let wait = 60;
-  if (!document.hidden) {
-    try {
-      const r = await fetch(API, { cache: 'no-store' });
-      if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) throw new Error(String(r.status));
-      const d = await r.json();
-      if (!d.ac?.length) throw new Error('empty');
-      if (demo) { demo = false; unselect(); planes.clear(); }   // 從示範快照切回即時資料
-      fresh = d.now;
-      ingest(d);
-      wait = Math.min(120, Math.max(20, (d.now - Date.now()) / 1000 + (d.ttl || 90) + 4));   // 等代理快取更新後再問
-    } catch {
-      if (fresh) report('late', say('連線中斷，稍後自動重試', 'Connection lost. Retrying soon'));
-      else if (!planes.size) await snapshot();
-    }
-  }
-  retry = setTimeout(poll, wait * 1000);
-}
-// 代理尚未啟用或失敗時，用一份標明時間的快照展示
-async function snapshot() {
-  try {
-    const d = await (await fetch('/live/demo.json')).json();
-    demo = new Date(d.now);
-    ingest({ ...d, now: Date.now() });
-  } catch { report('late', say('暫時無法取得航班資料', 'Flight data is unavailable right now')); }
-}
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - fresh > 60000) poll(); });
-
 function ingest(d) {
-  const seen = new Set();
-  for (const a of d.ac) {
-    if (typeof a.lat !== 'number') continue;
-    seen.add(a.hex);
-    const p = planes.get(a.hex) || { hex: a.hex, trail: [], trk: null };
-    planes.set(a.hex, p);
-    const cs = (a.flight || '').trim(), ground = a.alt_baro === 'ground';
-    Object.assign(p, {
-      cs, reg: a.r || '', type: a.t || '', lat: a.lat, lon: a.lon, t: d.now - (a.seen_pos || 0) * 1000, gs: a.gs ?? null, trk: a.track ?? p.trk,
-      alt: ground ? 0 : typeof (a.alt_baro ?? a.alt_geom) === 'number' ? Math.max(0, a.alt_baro ?? a.alt_geom) : null, ground, vs: a.baro_rate ?? a.geom_rate ?? null,
-      squawk: a.squawk || '', emg: ['7500', '7600', '7700'].includes(a.squawk), airline: /^[A-Z]{3}\d/.test(cs) ? cs.slice(0, 3) : '', miss: 0,
-      shape: a.category === 'A7' ? 'heli' : PROPS.has(a.t) ? 'prop' : 'jet', size: TYPES[a.t]?.[2] ? 1.2 : ['A1', 'B1', 'B4', 'A7'].includes(a.category) ? .75 : 1,
-    });
-    p.where = whereabouts(p);
+  track(planes, d, selected);
+  for (const p of planes.values()) {
+    p.trail ||= [];
     const last = p.trail.at(-1);
-    if (!last || Math.abs(last[0] - a.lon) + Math.abs(last[1] - a.lat) > .002) p.trail.push([a.lon, a.lat]);
+    if (!last || Math.abs(last[0] - p.lon) + Math.abs(last[1] - p.lat) > .002) p.trail.push([p.lon, p.lat]);
     if (p.trail.length > 400) p.trail.shift();
-  }
-  // 連續兩次沒出現就移除（關掉應答機或飛出範圍）
-  for (const [hex, p] of planes) if (!seen.has(hex) && ++p.miss >= 2 && hex !== selected) planes.delete(hex);
-  if (demo) report('demo', say(`示範畫面，${demo.toLocaleDateString(LOCALE)} 的航班快照`, `Sample snapshot from ${demo.toLocaleDateString(LOCALE)}`));
-  else {
-    const at = new Date(d.now).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', hour12: EN });
-    report(d.stale ? 'late' : 'ok', d.stale ? say(`資料延遲，停在 ${at}`, `Delayed. Last data at ${at}`) : say(`${at} 更新，共 ${planes.size} 架`, `Updated ${at}, ${planes.size} aircraft`));
   }
   renderAll();
   if (selected) freshen(); else fromHash();
 }
 function report(kind, text) { $('#status').dataset.kind = kind; $('#status span').textContent = text; }
-
-// 依速度與航向推算現在的位置
-function predict(p, now) {
-  if (parked(p) || p.gs === null || p.trk === null) return [p.lon, p.lat];
-  const d = p.gs * KT * Math.max(0, Math.min(DRIFT, (now - p.t) / 1000)), br = p.trk * Math.PI / 180;
-  return [p.lon + d * Math.sin(br) / (111320 * Math.cos(p.lat * Math.PI / 180)), p.lat + d * Math.cos(br) / 111320];
-}
 
 // ── 面板 ──
 function paint(el, html) {         // 重畫清單時保留鍵盤焦點
@@ -202,13 +48,14 @@ function renderStats() {
 const cells = (text, n) => `<span class="cells" aria-hidden="true">${[...text.padEnd(n).slice(0, n)].map((c) => `<i>${c === ' ' ? '&nbsp;' : esc(c)}</i>`).join('')}</span><span class="sr">${esc(text)}</span>`;
 function renderBoard() {
   const here = [...planes.values()].filter((p) => p.where?.apt.code === board);
-  const list = (kind) => here.filter((p) => p.where.kind === kind).sort((a, b) => a.where.dist - b.where.dist).slice(0, 8);
+  const list = (kind) => here.filter((p) => p.where.kind === kind).sort((a, b) => (a.where.eta || 0) - (b.where.eta || 0) || a.where.dist - b.where.dist).slice(0, 8);
   const line = (p, note) => `<button data-hex="${esc(p.hex)}"${p.hex === selected ? ' aria-current="true"' : ''}>${cells(label(p), 7)}<span>${esc(airlineOf(p) || typeOf(p))}</span><em>${note}</em></button>`;
   const part = (title, rows) => `<h3>${title}</h3>${rows.length ? rows.join('') : none(say('目前沒有航班', 'No flights right now'))}`;
   paint($('#t-board'), `<div class="apts" role="group" aria-label="${say('選擇機場', 'Choose an airport')}">${BOARDS.map((c) => `<button data-apt="${c}" aria-pressed="${c === board}"><b>${c}</b>${AIRPORTS.find((a) => a.code === c).name}</button>`).join('')}</div>
     <div class="board">${part(say('進場中', 'Arriving'), list('in').map((p) => line(p, say(`約 ${p.where.eta} 分`, `~${p.where.eta} min`))))}
     ${part(say('剛起飛', 'Departing'), list('out').map((p) => line(p, say(`${fmt(p.alt * FT)} 公尺`, `${fmt(p.alt)} ft`))))}
     ${part(say('停機坪與滑行道', 'On the ground'), list('ground').map((p) => line(p, esc(p.type))))}</div>
+    <a class="wide" href="${say('/', '/en/')}airport/${PAGES[board]}/">${say(`${AIRPORTS.find((a) => a.code === board).name}機場看板與雷達`, `${AIRPORTS.find((a) => a.code === board).name} board and radar`)}${icon('next')}</a>
     <p class="note">${say('起降狀態由位置、航向與升降率推估，並非機場公告的航班時刻。', 'Status is estimated from position, heading and vertical speed. It is not the airport’s published schedule.')}</p>`);
 }
 function renderRank() {
@@ -251,12 +98,14 @@ function select(hex) {
   selected = hex; follow = true;
   history.replaceState(null, '', '#' + encodeURIComponent(p.cs || 'hex-' + hex));
   const slug = TYPES[p.type]?.[1];
+  const play = !TYPES[p.type] || p.shape !== 'jet' ? '' : p.type === 'GLF6' ? 'biz' : TYPES[p.type][2] ? 'wide' : 'narrow';   // 遊戲裡同級的飛機
   $('#card').innerHTML = `<header><div><small>${esc(airlineOf(p) || say('未提供航空公司', 'Operator not provided'))}</small><h2>${esc(label(p))}</h2><p data-v="phase"></p></div>
       <button class="close" data-close aria-label="${say('關閉', 'Close')}">${icon('close')}</button></header>
     <dl>${[['alt', say('高度', 'Altitude')], ['gs', say('對地速度', 'Ground speed')], ['trk', say('航向', 'Heading')], ['vs', say('垂直速度', 'Vertical speed')]].map(([k, name]) => `<div><dt>${name}</dt><dd><b data-v="${k}"></b><small data-v="${k}2"></small></dd></div>`).join('')}</dl>
     ${slug ? `<a class="model" href="${say('/', '/en/')}fleet/${slug}/"><img src="/assets/fleet/${slug}-side.svg" alt="" width="112" height="44"><span>${esc(typeOf(p))}<small>${say('認識這款飛機', 'About this aircraft')}</small></span>${icon('next')}</a>`
       : typeOf(p) ? `<p class="model"><span>${esc(typeOf(p))}</span></p>` : ''}
-    <div class="acts"><button data-follow aria-pressed="true">${icon('aim')}<span></span></button><button data-share>${icon('share')}${say('分享', 'Share')}</button></div>`;
+    <div class="acts"><button data-follow aria-pressed="true">${icon('aim')}<span></span></button><button data-share>${icon('share')}${say('分享', 'Share')}</button></div>
+    ${play ? `<a class="fly" href="${say('/', '/en/')}?plane=${play}">${say('換你開：駕駛同級客機飛日本', 'Your turn: fly a similar jet to Japan')}${icon('next')}</a>` : ''}`;
   $('#card').hidden = false;
   document.body.classList.add('picked');
   $('#panel').classList.remove('open');
@@ -298,6 +147,12 @@ async function share(button) {
 function fromHash() {
   const h = decodeURIComponent(location.hash.slice(1)).toUpperCase();
   if (!h) return;
+  const apt = /^APT-(\w{3})$/.exec(h)?.[1];
+  if (BOARDS.includes(apt)) {
+    history.replaceState(null, '', location.pathname);
+    $('[data-tab=board]').click(); $(`[data-apt=${apt}]`).click();
+    return;
+  }
   const p = h.startsWith('HEX-') ? planes.get(h.slice(4).toLowerCase()) : [...planes.values()].find((x) => x.cs === h);
   if (p) select(p.hex);
 }
@@ -432,7 +287,7 @@ function tick(ts) {
   if (s && ts - told > 1000) { told = ts; freshen(); }
 }
 async function start() {
-  poll();
+  feed({ data: ingest, report, reset() { unselect(); planes.clear(); }, updated: (at) => say(`${at} 更新，共 ${planes.size} 架`, `Updated ${at}, ${planes.size} aircraft`) });
   try {
     const style = recolor(await (await fetch('https://tiles.openfreemap.org/styles/positron')).json());
     map = new maplibregl.Map({

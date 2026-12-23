@@ -1,0 +1,174 @@
+/* 機場即時看板：天色跟著台灣時間走的航廈窗景、翻牌看板與雷達。底層樣式沿用 fleet.css */
+.port { --s1:#8ecfc6; --s2:#d3e9da; --s3:#f8efd2; --far:#a5cfc1; --mid:#8dbcab; --wall:#fbf5e4; --wall2:#e3dfca; --cab:#0f4c48; --win:#7fb9b3; --city:#d9e4d2; --city2:#c6d8c9; --pane:#9fc0b4; --ground:#a9c4b0; --strip:#6f8f88; --lamp:#fffdf5; --line:#0f4c48; }
+[data-sky=dawn] .port { --s1:#8fc3cb; --s2:#f3d9bb; --s3:#ffc79a; --far:#a9bfb4; --mid:#8aa79b; --wall:#fff0da; }
+[data-sky=dusk] .port { --s1:#5f9fa6; --s2:#f0c69c; --s3:#ff9f6b; --far:#8d9f97; --mid:#6d8a80; --wall:#fde3c4; --wall2:#e2c5a4; --city:#b7bfa9; --city2:#9fb0a0; --pane:#ffe2a8; --win:#ffd79a; --ground:#83a08f; --strip:#54726d; --lamp:#ffe2a8; }
+[data-sky=night] .port { --s1:#06262b; --s2:#0c3d40; --s3:#1d5a56; --far:#0d3a3b; --mid:#0f4444; --wall:#2d6660; --wall2:#235650; --cab:#062a2b; --win:#ffd79a; --city:#17494a; --city2:#123f41; --pane:#ffd79a; --ground:#123f3c; --strip:#0b2c2d; --lamp:#ffe2a8; --line:#7fb3a9; }
+.port [hidden] { display:none!important; }
+.port .tile { min-width:0; height:auto; }
+
+.hall { position:relative; isolation:isolate; overflow:clip; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; align-content:start; gap:0 40px; min-height:clamp(520px,66svh,640px); padding:env(safe-area-inset-top) var(--gutter) 0; background:linear-gradient(178deg,var(--s1),var(--s2) 46%,var(--s3) 78%); }
+.hall .masthead { grid-column:1/-1; }
+[data-sky=night] .hall { color:#fdf3dc; }
+[data-sky=night] .hall .masthead { border-color:#ffffff2b; }
+[data-sky=night] .hall .masthead :is(.locale,.donate) { border-color:#ffffff4d; }
+[data-sky=night] .wind { box-shadow:0 0 0 1px #ffffff2e; }
+[data-sky=night] .wind::before { border-color:#ffffff3d; }
+[data-sky=night] .hall .donate:hover { background:#ffffff1f; }
+.welcome { padding:clamp(24px,4.4svh,46px) 0 0; }
+.fleet .hall .trail { display:flex; gap:9px; margin:0; font-size:14px; }
+.port h1 { display:flex; align-items:center; gap:.28em; margin:10px 0 12px; font:700 clamp(40px,5.4vw,78px)/1.15 var(--display); letter-spacing:.045em; white-space:nowrap; }
+.port h1:lang(en) { letter-spacing:-.03em; }
+.port h1 .tile { padding:.14em .2em; border-radius:.12em; font-size:.72em; }
+.fleet .hall .lead { margin:0; font-size:clamp(16px,1.35vw,20px); font-weight:500; }
+.fleet .status { display:inline-flex; align-items:center; gap:9px; margin:12px 0 0; font-size:14px; font-variant-numeric:tabular-nums; }
+.status i { width:9px; height:9px; border-radius:50%; background:#7a9b92; }
+.status[data-kind=ok] i { background:#12a37f; box-shadow:0 0 0 4px #12a37f33; }
+.status:is([data-kind=late],[data-kind=demo]) i { background:var(--apricot); box-shadow:0 0 0 4px #fe925b40; }
+
+/* 起降方向：吊掛式指標 */
+.wind { position:relative; display:flex; align-items:stretch; width:min(100%,372px); margin-top:clamp(30px,5svh,50px); border-radius:6px; background:#073637; color:#fffdf5; box-shadow:0 12px 26px #0a322f33; }
+.wind::before { content:""; position:absolute; inset:auto 34px 100%; height:clamp(30px,5svh,50px); border:solid #073637; border-width:0 4px; }
+.wind .tile { width:92px; flex:none; border-radius:6px 0 0 6px; font-size:46px; }
+.wind .tile .glyph { width:38px; height:38px; }
+.fleet .wind p { display:grid; gap:1px; margin:0; padding:15px 20px; line-height:1.5; }
+.wind small { font-size:13px; color:#a9cfc3; }
+.wind strong { font-size:20px; line-height:1.4; }
+.wind span { font-size:13px; color:#cfe0d6; }
+
+/* 窗景 */
+.scene { position:absolute; z-index:-1; inset:auto 0 0; width:100%; height:clamp(230px,38svh,330px); }
+.scene .far { fill:var(--far); } .scene .mid { fill:var(--mid); } .scene .sea { fill:var(--mid); } .scene .pond { fill:var(--s2); }
+.scene .wall { fill:var(--wall); } .scene .wall2 { fill:var(--wall2); } .scene .cab,.scene .ship { fill:var(--cab); } .scene .win { fill:var(--win); }
+.scene .city { fill:var(--city); } .scene .city2 { fill:var(--city2); } .scene .pane { fill:var(--pane); }
+.scene .line { fill:none; stroke:var(--line); stroke-width:2; } .scene .steel { fill:none; stroke:#d9764a; stroke-width:4; stroke-linejoin:round; }
+.scene .grass { fill:var(--ground); } .scene .strip { fill:var(--strip); } .scene .lamp { fill:var(--lamp); } .scene .dash { stroke:#fffdf5; stroke-width:5; opacity:.8; }
+.scene .cone { fill:#fe925b; }
+.sock { transform-box:view-box; transform-origin:1000px 217px; }
+.sock .cone { transform-box:view-box; transform-origin:1000px 220px; animation:sock 3.2s ease-in-out infinite alternate; }
+@keyframes sock { from { transform:rotate(3deg) scaleX(.94); } to { transform:rotate(-5deg) scaleX(1.05); } }
+.rotor { transform-box:view-box; animation:sweep var(--n) linear infinite; }
+.scene .beacon { fill:#fe925b; position:static; animation:blink 2.4s linear infinite; }
+.lander { animation:land 17s linear infinite; }
+@keyframes land {
+  0% { transform:translate(-300px,146px) rotate(-2deg); }
+  40% { transform:translate(610px,196px) rotate(-3deg); animation-timing-function:ease-out; }
+  46% { transform:translate(760px,214px); animation-timing-function:cubic-bezier(.2,.6,.6,1); }
+  74%,100% { transform:translate(1720px,214px); }
+}
+
+/* 起降看板 */
+.solari { background:var(--board); color:var(--cream); padding:clamp(26px,3.4vw,44px) var(--gutter) clamp(28px,3.4vw,42px); }
+.solari>* { max-width:1240px; margin-inline:auto!important; }
+.halves { display:grid; grid-template-columns:1fr 1fr; gap:clamp(28px,4.4vw,68px); }
+.half { min-width:0; }
+.solari h2 { display:flex; align-items:center; gap:12px; margin:0; font-size:clamp(23px,2.1vw,30px); }
+.solari h2 .glyph { width:29px; height:29px; color:var(--apricot); }
+.solari .heads,.solari li a { display:grid; grid-template-columns:180px minmax(0,1fr) auto; gap:14px; align-items:center; }
+.fleet .solari .heads { margin:10px 0 0; font-size:13px; color:#a9cfc3; }
+.solari li a { min-height:58px; border-top:1px solid #ffffff1a; }
+.solari li a[href]:hover { background:#ffffff0f; }
+.leaf { display:flex; gap:2px; font:700 17px/1 var(--sans); }
+.leaf i { position:relative; width:24px; padding:.36em 0; border-radius:3px; background:var(--cell); font-style:normal; text-align:center; }
+.leaf i::after { content:""; position:absolute; inset:calc(50% - .5px) 0 auto; height:1px; background:#051b1b70; }
+.leaf i.turn { animation:turn .09s linear; }
+.solari li .who { min-width:0; font-size:15px; font-weight:600; line-height:1.4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.solari li .who small { display:block; overflow:hidden; text-overflow:ellipsis; font-size:13px; font-weight:400; color:#a9cfc3; }
+.solari li b { font:700 19px/1 var(--sans); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.solari .off .leaf i { background:#0e3331; }
+.solari .off .who { font-weight:400; color:#a9cfc3; }
+.fleet .solari .taxi { display:flex; flex-wrap:wrap; align-items:center; gap:7px 8px; min-height:34px; margin-top:18px; font-size:14px; }
+.taxi b { margin-right:6px; color:#ffbd8a; }
+.taxi span { padding:3px 9px; border-radius:4px; background:var(--cell); font:600 14px/1.5 var(--sans); }
+.taxi i { font-style:normal; color:#a9cfc3; }
+.fleet .solari .aside { margin:16px auto 0; color:#a9cfc3; }
+
+/* 雷達 */
+.fleet main>.scopeRow { display:grid; grid-template-columns:minmax(0,6fr) minmax(0,5fr); gap:clamp(28px,5vw,80px); align-items:center; }
+.mark { fill:#8fb5ab; font-size:15px; font-weight:500; }
+.pole { font-size:18px; font-weight:700; }
+.final { stroke:#fdf3dc; stroke-opacity:.38; stroke-width:1.5; stroke-dasharray:9 8; }
+.rwy { stroke:#fffdf5; stroke-width:5; }
+.other circle { fill:none; stroke:#8fb5ab; stroke-width:2; } .other text { fill:#8fb5ab; font-size:16px; }
+.plane { transition:transform 1s linear; }
+.plane text { font-size:18px; font-weight:700; paint-order:stroke; stroke:#0b3c39; stroke-width:5px; stroke-linejoin:round; }
+.plane.in { fill:#ffbd8a; } .plane.out { fill:#8fe3c8; } .plane.pass { fill:#8fb5ab; } .plane.pass text { font-weight:500; } .plane.ground { fill:#fdf3dc; } .plane.ground path { transform:scale(.6); }
+.fleet .key { display:flex; gap:22px; font-size:14px; }
+.key span { display:flex; align-items:center; gap:8px; }
+.key span::before { content:""; width:12px; height:12px; border-radius:50%; background:#8fb5ab; }
+.key .k1::before { background:#f0935a; } .key .k2::before { background:#2fae8c; }
+.fleet .ends { display:grid; gap:10px; margin:24px 0 30px; }
+.ends li { display:flex; align-items:center; gap:16px; border:1px solid var(--rule); border-radius:8px; transition:border-color .3s,background .3s; }
+.ends .tile { width:70px; padding:11px 0; border-radius:7px 0 0 7px; font-size:28px; background:#dbe6da; transition:background .3s; }
+.fleet .ends p { margin:0; padding:8px 14px 8px 0; font-size:15px; line-height:1.5; }
+.ends .now { border-color:var(--apricot); background:#fff5e6; }
+.ends .now .tile { background:var(--apricot); }
+
+.port .story table { margin-top:8px; }
+.fleet main>.seen { border-top:1px solid var(--rule); }
+.tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+.tiles a { padding:16px; border-radius:12px; background:#e8eee0; transition:background .2s; }
+.tiles a:hover { background:#d9e8d9; }
+.tiles img { display:block; width:100%; height:92px; padding:12px; object-fit:contain; border-radius:8px; background:#0f4540; }
+.tiles strong { display:block; margin-top:13px; font-size:17px; line-height:1.4; }
+.tiles small { display:block; font-size:14px; color:#4d6862; }
+.tiles .here small { color:#a84d1f; font-weight:600; }
+.fleet main:first-of-type>section:last-child { padding-bottom:clamp(54px,7vw,104px); }
+.ports { display:grid; grid-template-columns:repeat(3,1fr); background:#fffdf5; border-top:1px solid var(--rule); font:600 18px var(--sans); }
+.ports a { display:flex; align-items:center; justify-content:center; gap:14px; min-height:84px; border-left:1px solid var(--rule); }
+.ports a:first-child { border:0; }
+.ports a:hover { background:#eef2e6; }
+.ports b { padding:8px 10px; border-radius:5px; background:var(--apricot); color:#062f2f; font-size:20px; line-height:1; }
+
+/* 索引 */
+.hall.index { min-height:0; padding-bottom:clamp(120px,15vw,190px); }
+.solari.cards { display:grid; grid-template-columns:repeat(2,minmax(0,600px)); justify-content:center; gap:22px; padding-top:0; }
+.solari.cards>* { margin:0!important; max-width:none; }
+.portCard { position:relative; isolation:isolate; overflow:hidden; border-radius:14px; background:#0e3634; box-shadow:0 0 0 1px #ffffff1f; transition:transform .3s cubic-bezier(.2,.7,.3,1); }
+.portCard:nth-child(-n+2) { margin-top:calc(-1 * clamp(80px,10vw,130px))!important; }
+.portCard:hover { transform:translateY(-4px); }
+.portCard .scene { position:static; display:block; height:clamp(150px,17vw,210px); background:linear-gradient(var(--s1),var(--s2) 60%,var(--s3)); }
+.portCard .who { display:flex; align-items:center; gap:16px; padding:18px 20px 12px; }
+.portCard .who .tile { padding:12px 11px; font-size:27px; }
+.portCard .who strong { font-size:21px; line-height:1.4; }
+.portCard .who small { display:block; font-size:14px; font-weight:400; color:#a9cfc3; }
+.nums { display:grid; grid-template-columns:repeat(3,1fr); margin:0 20px; padding:13px 0 17px; border-top:1px solid #ffffff1f; font-size:14px; color:#a9cfc3; }
+.nums em { margin-right:8px; font:700 28px/1 var(--sans); color:var(--cream); font-variant-numeric:tabular-nums; }
+.port .story details { border-bottom:1px solid var(--rule); }
+.port summary { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:60px; font-size:18px; font-weight:600; cursor:pointer; list-style:none; }
+.port summary::-webkit-details-marker { display:none; }
+.port summary::after { content:""; flex:none; width:9px; height:9px; margin-right:4px; border:solid var(--jade); border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); }
+.port details[open] summary::after { transform:translateY(2px) rotate(225deg); }
+.port .story details p { margin:0; padding-bottom:20px; font-size:16px; line-height:1.85; }
+
+@media (max-width:1100px) {
+  .solari .heads,.solari li a { grid-template-columns:146px minmax(0,1fr) auto; gap:12px; }
+  .leaf { font-size:14px; gap:1px; } .leaf i { width:20px; }
+}
+@media (max-width:860px) {
+  .hall { grid-template-columns:minmax(0,1fr); min-height:0; padding-bottom:clamp(176px,30svh,230px); }
+  .hall .scene { height:clamp(190px,32svh,250px); }
+  .wind { margin-top:22px; } .wind::before { display:none; }
+  .solari .off:nth-child(n+4) { display:none; }
+  .halves,.fleet main>.scopeRow { grid-template-columns:minmax(0,1fr); }
+  .tiles { grid-template-columns:1fr 1fr; }
+}
+@media (max-width:640px) {
+  .solari { padding-inline:18px; }
+  .solari li a { min-height:54px; }
+  .solari .heads,.solari li a { grid-template-columns:125px minmax(0,1fr) auto; }
+  .leaf i { width:17px; }
+  .solari li .who,.solari li .who small { white-space:normal; }
+  .solari li .who { padding-block:7px; line-height:1.35; }
+  .solari.cards { grid-template-columns:minmax(0,1fr); gap:16px; }
+  .portCard:nth-child(2) { margin-top:0!important; }
+  .port h1 { font-size:clamp(34px,10vw,44px); }
+  .port h1:lang(en) { font-size:clamp(28px,8.200vw,38px); }
+  .wind { width:100%; }
+  .tiles { gap:10px; } .tiles a { padding:10px; } .tiles strong { font-size:16px; }
+  .ports { font-size:15px; } .ports a { flex-direction:column; gap:7px; padding:14px 4px; text-align:center; line-height:1.3; } .ports b { font-size:17px; }
+  .plane text { font-size:22px; } .mark { font-size:19px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .port *,.port *::before { animation:none!important; transition:none!important; }
+  .lander { transform:translate(700px,214px); }
+}

@@ -72,16 +72,18 @@ let selected = null, follow = false, only = '', board = 'TPE', demo = false, fre
 // ── 資料 ──
 const airlineOf = (p) => AIRLINES[p.airline]?.[EN ? 1 : 0] || '';
 const typeOf = (p) => TYPES[p.type]?.[0] || p.type || '';
-const parked = (p) => p.ground || (p.alt < 200 && p.gs < 60);
+// 飛機不一定會廣播每個欄位：alt、gs、trk、vs 為 null 代表未提供，不可當成 0 顯示
+const parked = (p) => p.ground || (p.alt !== null && p.alt < 200 && p.gs < 60);
 const label = (p) => p.cs || p.reg || p.hex.toUpperCase();
 
 function gap(p, a) {               // 到機場的距離（浬），以及機頭偏離機場方向幾度
   const dx = (a.lon - p.lon) * Math.cos(p.lat * Math.PI / 180), dy = a.lat - p.lat;
-  const off = Math.abs(((Math.atan2(dx, dy) * 180 / Math.PI - p.trk + 540) % 360) - 180);
+  const off = p.trk === null ? 90 : Math.abs(((Math.atan2(dx, dy) * 180 / Math.PI - p.trk + 540) % 360) - 180);   // 航向不明時不判斷起降
   return { a, dist: Math.hypot(dx, dy) * 60, off };
 }
 // 由位置、航向與升降率推估：正在進場、剛起飛，或停在哪座機場
 function whereabouts(p) {
+  if (p.alt === null) return null;
   const near = AIRPORTS.filter((a) => (a.code === 'TSA' ? SONGSHAN.has(p.airline) : a.code !== 'TPE' || !DOMESTIC.has(p.airline))).map((a) => gap(p, a)).sort((m, n) => m.dist - n.dist);
   if (near[0].dist < 5 && p.alt < 3000) p.base = near[0].a;      // 低空貼近跑道時最準，記下來供爬升後使用
   if (parked(p)) return near[0].dist < 4 ? { kind: 'ground', apt: near[0].a, dist: near[0].dist } : null;
@@ -105,6 +107,7 @@ function phaseOf(p) {
   if (parked(p)) return say('在地面', 'On the ground');
   if (p.vs > 500) return say('爬升中', 'Climbing');
   if (p.vs < -500) return say('下降中', 'Descending');
+  if (p.vs === null || p.alt === null) return say('飛行中', 'In flight');
   return p.alt > 20000 ? say('巡航中', 'Cruising') : say('平飛', 'Level flight');
 }
 
@@ -144,12 +147,12 @@ function ingest(d) {
   for (const a of d.ac) {
     if (typeof a.lat !== 'number') continue;
     seen.add(a.hex);
-    const p = planes.get(a.hex) || { hex: a.hex, trail: [], trk: 0 };
+    const p = planes.get(a.hex) || { hex: a.hex, trail: [], trk: null };
     planes.set(a.hex, p);
     const cs = (a.flight || '').trim(), ground = a.alt_baro === 'ground';
     Object.assign(p, {
-      cs, reg: a.r || '', type: a.t || '', lat: a.lat, lon: a.lon, t: d.now - (a.seen_pos || 0) * 1000, gs: a.gs || 0, trk: a.track ?? p.trk,
-      alt: ground ? 0 : Math.max(0, typeof a.alt_baro === 'number' ? a.alt_baro : a.alt_geom || 0), ground, vs: a.baro_rate ?? a.geom_rate ?? 0,
+      cs, reg: a.r || '', type: a.t || '', lat: a.lat, lon: a.lon, t: d.now - (a.seen_pos || 0) * 1000, gs: a.gs ?? null, trk: a.track ?? p.trk,
+      alt: ground ? 0 : typeof (a.alt_baro ?? a.alt_geom) === 'number' ? Math.max(0, a.alt_baro ?? a.alt_geom) : null, ground, vs: a.baro_rate ?? a.geom_rate ?? null,
       squawk: a.squawk || '', emg: ['7500', '7600', '7700'].includes(a.squawk), airline: /^[A-Z]{3}\d/.test(cs) ? cs.slice(0, 3) : '', miss: 0,
       shape: a.category === 'A7' ? 'heli' : PROPS.has(a.t) ? 'prop' : 'jet', size: TYPES[a.t]?.[2] ? 1.2 : ['A1', 'B1', 'B4', 'A7'].includes(a.category) ? .75 : 1,
     });
@@ -172,7 +175,7 @@ function report(kind, text) { $('#status').dataset.kind = kind; $('#status span'
 
 // 依速度與航向推算現在的位置
 function predict(p, now) {
-  if (parked(p)) return [p.lon, p.lat];
+  if (parked(p) || p.gs === null || p.trk === null) return [p.lon, p.lat];
   const d = p.gs * KT * Math.max(0, Math.min(DRIFT, (now - p.t) / 1000)), br = p.trk * Math.PI / 180;
   return [p.lon + d * Math.sin(br) / (111320 * Math.cos(p.lat * Math.PI / 180)), p.lat + d * Math.cos(br) / 111320];
 }
@@ -192,7 +195,7 @@ function renderAll() { renderStats(); renderBoard(); renderRank(); renderAirline
 function renderStats() {
   const all = [...planes.values()], air = all.filter((p) => !parked(p));
   $('#sAir').textContent = air.length;
-  $('#sLow').textContent = air.filter((p) => p.alt < 10000).length;
+  $('#sLow').textContent = air.filter((p) => p.alt !== null && p.alt < 10000).length;
   $('#sHome').textContent = air.filter((p) => HOME.has(p.airline)).length;
   $('#sGround').textContent = all.length - air.length;
 }
@@ -214,8 +217,8 @@ function renderRank() {
     const list = air.filter(keep).sort((a, b) => key(b) - key(a)).slice(0, 5);
     return `<h3>${title}</h3>${list.length ? list.map((p) => row(p, value(p))).join('') : none(say('目前沒有', 'None right now'))}`;
   };
-  paint($('#t-rank'), top(say('飛得最高', 'Highest'), (p) => p.alt, (p) => say(`${fmt(p.alt * FT)} 公尺`, `${fmt(p.alt)} ft`))
-    + top(say('飛得最快', 'Fastest'), (p) => p.gs, (p) => `${fmt(p.gs * 1.852)} km/h`)
+  paint($('#t-rank'), top(say('飛得最高', 'Highest'), (p) => p.alt, (p) => say(`${fmt(p.alt * FT)} 公尺`, `${fmt(p.alt)} ft`), (p) => p.alt !== null)
+    + top(say('飛得最快', 'Fastest'), (p) => p.gs, (p) => `${fmt(p.gs * 1.852)} km/h`, (p) => p.gs !== null)
     + top(say('爬升最快', 'Fastest climb'), (p) => p.vs, (p) => say(`每分 ${fmt(p.vs * FT)} 公尺`, `${fmt(p.vs)} ft/min`), (p) => p.vs > 300)
     + top(say('下降最快', 'Fastest descent'), (p) => -p.vs, (p) => say(`每分 ${fmt(-p.vs * FT)} 公尺`, `${fmt(-p.vs)} ft/min`), (p) => p.vs < -300)
     + `<p class="note">${say('速度是相對地面的速度，順著高空強風飛時會更快。', 'Speeds are measured over the ground, so a strong tailwind makes a flight faster.')}</p>`);
@@ -268,10 +271,11 @@ function freshen() {
   const signed = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v));
   put('phase', p.miss ? say('訊號中斷，停在最後位置', 'Signal lost. Showing last position') : phaseOf(p));
   $('#card header').classList.toggle('alert', p.emg);
-  put('alt', say(`${fmt(p.alt * FT)} 公尺`, `${fmt(p.alt)} ft`)); put('alt2', say(`${fmt(p.alt)} 呎`, `${fmt(p.alt * FT)} m`));
-  put('gs', `${fmt(p.gs * 1.852)} km/h`); put('gs2', say(`${fmt(p.gs)} 節`, `${fmt(p.gs)} kt`));
-  put('trk', `${String(Math.round(p.trk) % 360).padStart(3, '0')}°`); put('trk2', say(`往${compass(p.trk)}`, compass(p.trk)));
-  put('vs', say(`${signed(p.vs * FT)} 公尺`, `${signed(p.vs)} ft`)); put('vs2', say('每分鐘', 'per minute'));
+  const cell = (k, main, sub) => { const ok = p[k] !== null; put(k, ok ? main() : '—'); put(k + '2', ok ? sub() : say('未提供', 'Not reported')); };
+  cell('alt', () => say(`${fmt(p.alt * FT)} 公尺`, `${fmt(p.alt)} ft`), () => say(`${fmt(p.alt)} 呎`, `${fmt(p.alt * FT)} m`));
+  cell('gs', () => `${fmt(p.gs * 1.852)} km/h`, () => say(`${fmt(p.gs)} 節`, `${fmt(p.gs)} kt`));
+  cell('trk', () => `${String(Math.round(p.trk) % 360).padStart(3, '0')}°`, () => say(`往${compass(p.trk)}`, compass(p.trk)));
+  cell('vs', () => say(`${signed(p.vs * FT)} 公尺`, `${signed(p.vs)} ft`), () => say('每分鐘', 'per minute'));
   $('#card [data-follow]').setAttribute('aria-pressed', follow);
   $('#card [data-follow] span').textContent = follow ? say('跟隨中', 'Following') : say('跟著它', 'Follow');
 }
@@ -325,7 +329,7 @@ $('.tabs').addEventListener('keydown', (e) => {
   next.focus(); next.click();
 });
 $('#random').addEventListener('click', () => {
-  const air = [...planes.values()].filter((p) => !parked(p) && p.cs);
+  const air = [...planes.values()].filter((p) => !parked(p) && !p.miss && p.cs && p.gs !== null && p.trk !== null);
   if (air.length) select(air[Math.floor(Math.random() * air.length)].hex);
 });
 $('#q').addEventListener('input', (e) => { query = e.target.value.trim(); renderFound(); if (query) openPanel(true); });
@@ -419,7 +423,7 @@ function tick(ts) {
   const now = Date.now(), features = [];
   for (const p of planes.values()) {
     p.pos = predict(p, now);
-    features.push({ type: 'Feature', properties: { hex: p.hex, cs: label(p), trk: p.trk, alt: p.alt, shape: p.shape, size: p.size, emg: +p.emg, sel: +(p.hex === selected), dim: +(!!only && p.airline !== only) }, geometry: { type: 'Point', coordinates: p.pos } });
+    features.push({ type: 'Feature', properties: { hex: p.hex, cs: label(p), trk: p.trk ?? 0, alt: p.alt ?? 0, shape: p.shape, size: p.size, emg: +p.emg, sel: +(p.hex === selected), dim: +(!!only && p.airline !== only) }, geometry: { type: 'Point', coordinates: p.pos } });
   }
   map.getSource('planes').setData({ type: 'FeatureCollection', features });
   const s = planes.get(selected);

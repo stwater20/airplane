@@ -1,7 +1,7 @@
 """即時航班地圖：產生 /live/ 與 /en/live/。由 build_pages.py 呼叫。"""
 import json, os
 
-LIVE_V = 2
+LIVE_V = 3
 MAPLIBRE = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl'
 SRI = {'js': 'sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj',
        'css': 'sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V'}

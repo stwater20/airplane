@@ -113,7 +113,7 @@ html { -webkit-text-size-adjust:100%; }
 #card dt { font-size:13px; color:var(--soft); }
 #card dd { margin:0; font-variant-numeric:tabular-nums; line-height:1.4; }
 #card dd b { font-size:18px; white-space:nowrap; }
-.model { display:flex; align-items:center; gap:12px; margin:6px 20px 0; padding:10px 12px; border-radius:10px; background:#e8eee0; font-size:14px; font-weight:600; line-height:1.4; }
+#card .model { display:flex; align-items:center; gap:12px; margin:6px 20px 0; padding:10px 12px; border-radius:10px; background:#e8eee0; font-size:14px; font-weight:600; line-height:1.4; }
 .model img { flex:none; width:92px; height:44px; padding:5px; object-fit:contain; border-radius:6px; background:#0f4540; }
 .model span { flex:1; }
 .model .glyph { width:15px; height:15px; color:var(--jade); }
@@ -148,7 +148,7 @@ a.model:hover { background:#dbe8d8; }
   #card h2 { font-size:29px; }
   #card dl { grid-template-columns:1fr 1fr; padding:7px 18px 0; }
   #card dl div { padding:5px 0; }
-  .model { margin-inline:18px; }
+  #card .model { margin-inline:18px; }
   .acts { padding:10px 18px 14px; }
   .live .maplibregl-ctrl-bottom-right { bottom:calc(131px + var(--sb)); }
   .picked .maplibregl-ctrl-bottom-right { visibility:hidden; }

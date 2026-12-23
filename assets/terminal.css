@@ -135,7 +135,6 @@
 #startBtn:hover { background:#004c42; }
 #startBtn .glyph { width:24px; height:24px; transition:transform .25s; }
 #startBtn:hover .glyph { transform:translateX(4px); }
-.localeNote { display:block; margin-top:12px; text-align:center; font-size:12px; color:#526862; }
 :lang(en) .airports small { font-size:12px; letter-spacing:0; }
 :lang(en) #startBtn { letter-spacing:.01em; }
 
@@ -270,7 +269,6 @@ body:not(.playing) dialog :is(a:not(.btn),h3) { color:#b2ede0; }
   .lounge small { font-size:12px; }
   .ground { flex-wrap:wrap; gap:8px; padding:10px 0; font-size:11px; }
   .ground>* { min-height:32px; gap:4px; }
-  .localeNote { font-size:11px; }
   body:not(.playing) dialog { padding:21px 16px; }
   #fleet .profile { width:84px; }
 }
@@ -432,7 +430,6 @@ body:not(.playing) dialog :is(a:not(.btn),h3) { color:#b2ede0; }
   .home .optionRow strong { grid-area:2 / 1; font-size:12px; color:var(--ink); margin:0; text-align:left; }
   .home .optionRow .arrow { display:block; width:11px; grid-area:1 / 2 / 3; }
   .home #startBtn { min-height:42px; margin-top:4px; font-size:15px; }
-  .home .localeNote { font-size:10px; margin-top:6px; }
   .home .ground { width:100%; max-width:none; min-height:37px; font-size:11px; }
 }
 @media (min-width:600px) and (max-width:900px) and (min-height:576px) {

@@ -1,8 +1,8 @@
-import { t, chapterText, missionText, stopName, ranks } from './terminal-text.js?v=20261223000759';
-import { DESTS } from './geo.js?v=20261223000759';
-import { progress } from './progress.js?v=20261223000759';
-import { CHAPTERS, GUIDES, MISSIONS, itinerary, rank } from './journeys.js?v=20261223000759';
-import { readPhotos } from './album.js?v=20261223000759';
+import { t, chapterText, guideText, missionText, stopName, ranks } from './terminal-text.js?v=20261223102439';
+import { DESTS } from './geo.js?v=20261223102439';
+import { progress } from './progress.js?v=20261223102439';
+import { CHAPTERS, GUIDES, MISSIONS, itinerary, rank } from './journeys.js?v=20261223102439';
+import { readPhotos } from './album.js?v=20261223102439';
 
 const $ = id => document.getElementById(id);
 const CHECK = '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -82,9 +82,9 @@ export async function openPassport() {
           $('printTitle').textContent = stopName(name);
           $('printPhoto').src = photo.url;
           $('printPhoto').alt = stopName(name);
-          $('printGuide').textContent = photo.date + t('　'+guide,'');
+          $('printGuide').textContent = photo.date + '　' + guideText(name,guide);
           $('printDownload').href = photo.url;
-          $('printDownload').download = 'SecTools-'+name+'.jpg';
+          $('printDownload').download = 'SecTools-'+stopName(name)+'.jpg';
           $('print').showModal();
         };
       } else {
@@ -108,20 +108,23 @@ export function arrivalReport(sim, completed) {
   panel.replaceChildren();
   if (ac.crashed || !ac.landed || ac.landed.rw.airport !== ap.dest) return;
   if (sim.jumped) {
-    panel.textContent='本趟使用跳關，不累計里程與紀念章。';
+    panel.textContent=t('本趟使用跳關，不累計里程與紀念章。','You skipped a stage, so this flight earns no miles or stamps.');
     return;
   }
   const {distance, rank:r, promoted, unlocked} = progress.arrive(ap.dest,plan.branch,completed);
   const message = [];
-  if (promoted) message.push('升級為'+r.name);
-  for (const chapter of unlocked) message.push('解鎖「'+chapter.extra+'」');
+  if (promoted) message.push(t('升級為','Promoted to ')+t(r.name,ranks[r.level-1]));
+  for (const chapter of unlocked) {
+    const code = Object.keys(CHAPTERS).find(key => CHAPTERS[key] === chapter);
+    message.push(t('解鎖「'+chapter.extra+'」','Unlocked '+chapterText(code,chapter).extra));
+  };
   const tasks = sim.casual ? Object.entries(MISSIONS).map(([id,m])=>{
-    const label = completed.includes(id) ? '+'+m.points : id==='weather' && !game.rainTask ? '無雨' : '—';
-    return `<span>${m.title}<b>${label}</b></span>`;
+    const label = completed.includes(id) ? '+'+m.points : id==='weather' && !game.rainTask ? t('無雨','No rain') : '—';
+    return `<span>${missionText(id,m).title}<b>${label}</b></span>`;
   }).join('') : '';
-  panel.innerHTML=`<div class="arrivalLine"><b>${ap.dest}　入境紀念章</b><strong>+${distance.toLocaleString()} km</strong></div>
-    <small>Lv.${r.level}　${r.name}　·　累計 ${book.km.toLocaleString()} km</small>
+  panel.innerHTML=`<div class="arrivalLine"><b>${ap.dest}${t('　入境紀念章',' arrival stamp')}</b><strong>+${distance.toLocaleString()} km</strong></div>
+    <small>Lv.${r.level}　${t(r.name,ranks[r.level-1])}　·　${t('累計 '+book.km.toLocaleString()+' km',book.km.toLocaleString()+' km in total')}</small>
     ${message.length ? '<p>'+message.join('　·　')+'</p>':''}
     <div class="missionScores">${tasks}</div>`;
-  if (!progress.stored) panel.append('本機儲存空間無法使用。');
+  if (!progress.stored) panel.append(t('本機儲存空間無法使用。','Browser storage is unavailable.'));
 }

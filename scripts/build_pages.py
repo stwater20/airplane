@@ -90,7 +90,6 @@ def terminal(en):
         {row("journey","route",t("航線任務","Itinerary"),"chapterLabel")}
         {row("preferences","sliders",t("飛行設定","Settings"),"conditions")}
         <button id="startBtn"><span>{t("開始飛行","Start flight")}</span>{icon("forward")}</button>
-        {'<small class="localeNote">In-flight menus are in Traditional Chinese.</small>' if en else ''}
       </div>
     </section>
     <div class="lounge">
@@ -288,13 +287,13 @@ urls.append(page('/faq/', 'zh-Hant', '常見問題：免費嗎？手機能玩嗎
 
 # ── English ──
 en_body = '''<section class="card"><h2>How to play</h2>
-<p>Take off from Taiwan Taoyuan and fly to Tokyo Narita, Osaka Kansai or Okinawa Naha. In-flight menus are in Traditional Chinese. Choose a mode on your boarding pass, then press Start flight.</p>
-<h3>Casual flight · 輕鬆飛行</h3><p>Takeoff and landing are automatic. Drag or use the arrow keys to fly through eight rings on the climb and eight more on approach. Aim for the center to score a PERFECT. Chain hits for up to a ×5 multiplier.</p>
-<h3>Sightseeing · 自動觀光</h3><p>The plane flies itself from takeoff to landing in about four minutes. Press O to toggle automatic guidance. Steer during a ring section to take over. Assisted flights earn coins but do not set records.</p>
-<h3>Cinematic flight · 療癒飛行</h3><p>Watch the landscape with music, ambient sounds and automatic shots. Tap the screen or press I to restore the controls. The plane stays on autopilot until you take over.</p>
-<h3>Professional · 專業模式</h3><p>Manage the throttle, gear, flaps and autopilot along a full route. Use a keyboard and open the controls guide in the mode menu.</p></section>
+<p>Take off from Taiwan Taoyuan and fly to Tokyo Narita, Osaka Kansai or Okinawa Naha. Choose a mode on your boarding pass, then press Start flight.</p>
+<h3>Casual flight</h3><p>Takeoff and landing are automatic. Drag or use the arrow keys to fly through eight rings on the climb and eight more on approach. Aim for the center to score a PERFECT. Chain hits for up to a ×5 multiplier.</p>
+<h3>Sightseeing</h3><p>The plane flies itself from takeoff to landing in about four minutes. Press O to toggle automatic guidance. Steer during a ring section to take over. Assisted flights earn coins but do not set records.</p>
+<h3>Cinematic flight</h3><p>Watch the landscape with music, ambient sounds and automatic shots. Tap the screen or press I to restore the controls. The plane stays on autopilot until you take over.</p>
+<h3>Professional</h3><p>Manage the throttle, gear, flaps and autopilot along a full route. Use a keyboard and open the controls guide in the mode menu.</p></section>
 <section class="card"><h2>Destinations</h2><p>Casual and sightseeing flights include three short flybys. Start at Taipei 101, then pass Mount Fuji and Tokyo Skytree, Yakushima and the Akashi Kaikyo Bridge, or the Kerama Islands and the west coast of Okinawa.</p>
-<p>Press C to change views. In the landmark view, tap the camera or press F for 100 points per stop. Wait for the gold zone to earn 300 instead. Your passport (旅行護照) keeps the latest photo of each stop in this browser. Download favorites before clearing site data.</p><p>Landing earns a city stamp and mileage, including on automated flights. The stage jump menu disables both rewards. At 650, 1,700 and 3,500 km, choose Itinerary to add a fourth stop on the Okinawa, Osaka and Tokyo routes respectively.</p></section>'''
+<p>Press C to change views. In the landmark view, tap the camera or press F for 100 points per stop. Wait for the gold zone to earn 300 instead. Your passport keeps the latest photo of each stop in this browser. Download favorites before clearing site data.</p><p>Landing earns a city stamp and mileage, including on automated flights. The stage jump menu disables both rewards. At 650, 1,700 and 3,500 km, choose Itinerary to add a fourth stop on the Okinawa, Osaka and Tokyo routes respectively.</p></section>'''
 game = Path(ROOT, 'index.html')
 zh = game.read_text(encoding='utf-8')
 def insert_terminal(html, en):
@@ -369,13 +368,32 @@ def english_game(source):
         '開始挑戰':'Start challenge','準備飛行中…':'Preparing for departure…','正在載入 3D 場景':'Loading the 3D world','重新載入':'Reload',
         '機庫與扭蛋':'Hangar','用飛行賺到的金幣轉扭蛋，收集限定塗裝。金幣':'Spend coins to collect liveries. Coins',
         '已收集':'Collected','轉一次扭蛋':'Draw a livery','資安航空標準塗裝':'SecTools standard livery',
-        '成就':'Achievements','資安航空扭蛋 ↗':'Airlines Gacha ↗','完成':'Done','關閉':'Close'
+        '成就':'Achievements','資安航空扭蛋 ↗':'Airlines Gacha ↗','完成':'Done','關閉':'Close',
+        # 飛行中的介面
+        '圓環 0 / 0':'Rings 0 / 0','準備中':'Getting ready','乘客 100%':'Comfort 100%','繫好安全帶':'Seatbelt','時速':'Speed','高度 0 ft':'Alt 0 m',
+        '暫停':'Pause','切換視角':'Change view','語音廣播':'Voice','背景音樂':'Music','自動飛行':'Autopilot','跳到階段':'Skip to a stage','拍照':'Take a photo',
+        '療癒飛行（I）':'Cinematic (I)','傾斜手機操控':'Tilt control','空服員・小晴':'Xiaoqing, cabin crew','輕觸畫面或按 I 恢復介面':'Tap the screen or press I to show the controls',
+        '切換療癒飛行':'Switch to cinematic flight?','開啟療癒飛行':'Start cinematic flight','保留目前模式':'Keep this mode',
+        '飛機會接手操控、隱藏介面並自動拍照。保留金幣與里程，本局不列入最佳紀錄。輕觸畫面或按 I 可恢復介面。':'The plane flies itself, hides the controls and takes photos. You keep your coins and miles, but this flight will not set a record. Tap the screen or press I to show the controls again.',
+        '飛行暫停':'Flight paused','繼續飛行':'Resume','結束並回到大廳':'End flight',
+        '跳關不計最佳成績、里程與紀念章':'Skipping gives up records, miles and stamps','起飛':'Takeoff','爬升圓環':'Climb','巡航拍照':'Photo stops','進場降落':'Approach',
+        '方向按鈕':'Direction buttons','爬升':'Climb','左轉':'Turn left','右轉':'Turn right','下降':'Descend',
+        '自動駕駛 (K)':'Autopilot (K)','自動油門 (U)':'Autothrottle (U)','航路導航 (N)':'Route navigation (N)','ILS 進場 (L)':'ILS approach (L)',
+        '油門+':'Thrust+','起落架':'Gear','襟翼+':'Flaps+','油門−':'Thrust−','煞車':'Brakes','襟翼−':'Flaps−','視角':'View','加速':'Time','減速板':'Spoilers',
+        '鍵盤操作':'Keyboard','轉向／爬升下降':'Turn, climb, descend','或':'or','滑鼠':'Mouse','按住拖曳＝搖桿':'Hold and drag to steer','跳過登機／滑行':'Skip boarding or taxi',
+        '視角・暫停':'View, pause','自動飛行・跳階段':'Autopilot, skip stage','拍照・語音・音樂':'Photo, voice, music','按':'Press','顯示／隱藏':'to show or hide',
+        '地形：USGS SRTM/GMTED2010、NOAA ETOPO1（Mapzen/AWS Terrain Tiles）・地表影像：NASA Blue Marble（NASA GIBS）':'Terrain: USGS SRTM/GMTED2010, NOAA ETOPO1 (Mapzen/AWS Terrain Tiles) · Imagery: NASA Blue Marble (NASA GIBS)',
+        '再飛一次':'Fly again','分享成績':'Share','機庫・扭蛋':'Hangar','查看旅行護照':'View passport','降落後來轉一顆資安航空扭蛋 ›':'Draw a capsule at Airlines Gacha ›','回主選單':'Main menu',
+        '喜歡嗎？看看 sectools.tw 的更多作品':'Enjoyed it? See more from sectools.tw',
     }
-    # 僅翻譯大廳選單中的完整文字節點。飛行中保留原版遊戲。
+    # 只翻譯完整的文字節點與標籤，前後空白保留。
     def localize(match):
-        return re.sub(r'(?<=>)[^<>]+(?=<)|(?<=aria-label=")[^"]+(?=")',
-                      lambda m: translations.get(m[0].strip(), m[0]), match[0])
-    html = re.sub(r'<dialog id="(?:preferences|journey|passport|print|modes|challenge|loading|hangar)".*?</dialog>', localize, html, flags=re.S)
+        return re.sub(r'(?<=>)[^<>]+(?=<)|(?<=aria-label=")[^"]+(?=")|(?<=title=")[^"]+(?=")',
+                      lambda m: m[0].replace(m[0].strip(), translations.get(m[0].strip(), m[0].strip())) if m[0].strip() else m[0], match[0])
+    html = re.sub(r'<body>.*</body>', localize, html, flags=re.S)
+    for zh_text, en_text in (('跳過滑行 ›', 'Skip taxi ›'), ('跳過登機 ›', 'Skip boarding ›'), ('略過觀景 ›', 'Skip sightseeing ›'), ('跳過安全示範 ›', 'Skip briefing ›')):
+        assert zh_text in html
+        html = html.replace(zh_text, en_text)
     html = html.replace('・ 已收集', '· Collected')
     html = re.sub(r'<noscript>.*?</noscript>', '<noscript>Please enable JavaScript to play Fly to Japan.</noscript>', html)
     return html

@@ -1,4 +1,4 @@
-// Lobby copy only. Keep the original Chinese keys in the flight log and photo store.
+// 大廳與飛行中的英文文案。航跡、相簿與進度的存檔一律以中文原名為鍵，兩種語言共用同一份紀錄。
 export const en = document.documentElement.lang === 'en';
 export const t = (zh, english) => en ? english : zh;
 const chapters = {
@@ -16,6 +16,20 @@ const stops = {
   '龜山島':'Turtle Island','慶良間群島':'Kerama Islands','沖繩西海岸':'West Okinawa',
 };
 export const stopName = name => t(name,stops[name] || name);
+export const cityName = dest => t(dest.zh,dest.city);
+const guides = {
+  '台北 101':'See the tower that rises in stacked sections? Taipei 101 is shaped like a stalk of bamboo.',
+  '富士山':'Dark green forest begins below the snow line. Wait until the wing drops below the summit, then take the photo.',
+  '隅田川櫻堤':'Cherry trees line the Sumida River, and two red bridges frame the view.',
+  '東京晴空塔':'Skytree has two observation decks high above the packed streets. Which one are we level with?',
+  '屋久島':"Yakushima's ridges run all the way to the coast. Watch the cloud shadows drift over the forest.",
+  '明石海峽大橋':'One end of the bridge is on Honshu, the other on Awaji Island. Try to fit both towers in the frame.',
+  '神戶港':'The slim red tower by the pier is Kobe Port Tower. The waterfront lights up after dark.',
+  '龜山島':"That ridge looks like a turtle's back above the water. We're just off the coast of Yilan.",
+  '慶良間群島':'The dark water is open sea and the bright turquoise is shallow reef. Look for white sand around the small islands.',
+  '沖繩西海岸':'Naha is just around the coast. Take one last photo where the sea meets the sky.',
+};
+export const guideText = (name, zh) => t(zh,guides[name] || zh);
 const tasks = {
   weather:['Through the rain','Fly through ring 4 in rain and stay level in turbulence.'],
   explore:['Explorer','Take a photo at every stop on the same flight.'],

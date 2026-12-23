@@ -42,7 +42,7 @@ dialog .grabber { margin-top:-13px; }
 .options button[aria-pressed=true] { background:#00958052; border-color:#7fe3c9; }
 .options button:not(:disabled):hover { border-color:#88e9cd; }
 .options small { display:block; font-size:13px; line-height:1.5; margin-top:4px; color:#ffffffc7; }
-.autoTag { display:block; font-size:13px; color:#98edda; margin-top:7px; font-weight:500; }
+.autoTag { display:block; width:fit-content; margin:7px auto 0; padding:2px 10px; font-size:13px; color:#98edda; font-weight:500; }
 #dailyRoute { font-size:16px; font-weight:600; }
 #dailyInfo, #taskReport b, #missionBrief b { color:#94edda; }
 #taskReport p { margin:6px 0; }
@@ -154,16 +154,20 @@ body.pro #toast { bottom:auto; top:calc(120px + var(--st)); }
 .playing #cbar button[data-c=auto] { width:auto; padding:0 10px; display:flex; gap:6px; font-size:13px; font-weight:650; }
 .playing #cbar [data-c=auto]::after { content:"自動飛行"; }
 .playing.auto #cbar [data-c=auto]::after { content:"自動中"; }
+.playing:lang(en) #cbar [data-c=auto]::after { content:"Autopilot"; }
+.playing.auto:lang(en) #cbar [data-c=auto]::after { content:"Auto on"; }
 @media(max-width:1199px) {
   .playing #cbar button[data-c=auto] { width:44px; padding:0; display:grid; gap:0; align-content:center; }
   .playing #cbar [data-c=auto] svg { width:18px; height:18px; }
   .playing #cbar [data-c=auto]::after { content:"自動"; font-size:10px; }
+  .playing:lang(en) #cbar [data-c=auto]::after, .playing.auto:lang(en) #cbar [data-c=auto]::after { content:"Auto"; }
 }
 @media(max-width:679px) {
   .playing #cbar button[data-c=auto] { width:min(40px, (100vw - 36px)/8); }
   .playing #toast { bottom:calc(126px + var(--sb)); }
   body.casual.playing #credits { bottom:calc(63px + var(--sb)); font-size:0; right:12px; }
   body.casual.playing #credits::after { content:'地形 USGS / NOAA · 影像 NASA Blue Marble'; font-size:8px; }
+  body.casual.playing:lang(en) #credits::after { content:'Terrain USGS / NOAA · Imagery NASA Blue Marble'; }
 }
 @media(max-width:599px) {
   body.btnmode.playing:is([data-stage="climb"], [data-stage="approach"]) #toast { bottom:calc(277px + var(--sb)); }
@@ -178,6 +182,7 @@ body.pro #toast { bottom:auto; top:calc(120px + var(--st)); }
 #storyGuide.show { display:flex; align-items:center; gap:12px; width:min(435px,90vw); border-radius:20px; bottom:calc(87px + var(--sb)); padding:10px 14px; }
 #storyGuide b { font-size:13px; color:#b5f1e3; }
 #storyGuide p { font-size:14px; margin:3px 0 0; line-height:1.45; }
+body.playing:has(#jumpSheet:not(.hidden)) #toast,
 body.playing:has(#result:not(.hidden)) #storyGuide,
 body.cinema.playing :is(#hud,#chud,#hSub,#postcard,#skipBtn,#hProg,#cbar,#kbHelp,#toast,#dpad,#credits,#storyGuide) { display:none !important; }
 body.playing:has(#storyGuide.show) #toast { bottom:calc(185px + var(--sb)); }

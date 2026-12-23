@@ -1,6 +1,7 @@
-import { ROUTE, ROUTES, toWorld } from './geo.js?v=20261223000759';
-import { runways, RUNWAY_Y, terrainHeight } from './world.js?v=20261223000759';
-import { GEAR_H } from './aircraft.js?v=20261223000759';
+import { t as tr } from './terminal-text.js?v=20261223102439';
+import { ROUTE, ROUTES, toWorld } from './geo.js?v=20261223102439';
+import { runways, RUNWAY_Y, terrainHeight } from './world.js?v=20261223102439';
+import { GEAR_H } from './aircraft.js?v=20261223102439';
 
 const D2R = Math.PI / 180, R2D = 180 / Math.PI;
 const KT = 0.514444, FT = 0.3048;
@@ -56,7 +57,7 @@ export class Autopilot {
 
   toggleAP(ac) {
     const agl = ac.pos.y - GEAR_H - terrainHeight(ac.pos.x, ac.pos.z);
-    if (!this.ap && (ac.onGround || agl < 120)) { this.msg = '自動駕駛需離地 400 ft 以上'; return; }
+    if (!this.ap && (ac.onGround || agl < 120)) { this.msg = tr('自動駕駛需離地 400 ft 以上', 'Autopilot needs at least 400 ft above ground'); return; }
     this.ap = !this.ap;
     if (this.ap) {
       const att = ac.attitude();
@@ -87,8 +88,8 @@ export class Autopilot {
     // ── ILS 截獲 ──
     if (this.appArmed && ils && ils.dist > 0 && ils.dist < 50000) {
       const hdgDiff = Math.abs(wrap180(att.heading - ils.r.heading));
-      if (this.lat !== 'LOC' && Math.abs(ils.xtk) < 2500 && hdgDiff < 70) { this.lat = 'LOC'; this.msg = 'LOC 截獲'; }
-      if (this.lat === 'LOC' && this.vert === 'ALT' && ils.gsDev > -0.1 && ils.gsDev < 1.5 && Math.abs(ils.locDev) < 2) { this.vert = 'GS'; this.msg = 'G/S 截獲'; }
+      if (this.lat !== 'LOC' && Math.abs(ils.xtk) < 2500 && hdgDiff < 70) { this.lat = 'LOC'; this.msg = tr('LOC 截獲', 'LOC captured'); }
+      if (this.lat === 'LOC' && this.vert === 'ALT' && ils.gsDev > -0.1 && ils.gsDev < 1.5 && Math.abs(ils.locDev) < 2) { this.vert = 'GS'; this.msg = tr('G/S 截獲', 'G/S captured'); }
     }
 
     // ── 側向 ──
@@ -163,7 +164,7 @@ export class Autopilot {
       if (ac.onGround) {
         this.ap = false; this.athr = false; this.appArmed = false;
         ac.spoilers = true; ac.brakes = true; ac.throttle = 0; ac.input.pitch = 0;
-        this.msg = '接地！減速板與自動煞車啟動';
+        this.msg = tr('接地！減速板與自動煞車啟動', 'Touchdown! Speedbrakes and autobrakes on');
       }
       return;
     }
@@ -185,7 +186,7 @@ export class Autopilot {
       this.prevIas = ias;
       ac.throttle = clamp(ac.throttle + (err * 0.01 - dIas * 0.12) * dt, 0, 1);
       if (err < -15 && ac.throttle < 0.02 && !ac.spoilers) {
-        if (!this.warnedSpd) this.msg = '速度過快：放減速板 (H)';
+        if (!this.warnedSpd) this.msg = tr('速度過快：放減速板 (H)', 'Too fast: extend the speedbrakes (H)');
         this.warnedSpd = true;
       } else if (err > -5) this.warnedSpd = false;
     } else this.prevIas = null;

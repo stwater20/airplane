@@ -1,5 +1,6 @@
+import { t as tr } from './terminal-text.js?v=20261223102439';
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261223000759';
+import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261223102439';
 
 // 單位：SI。機身座標：-Z 前、+Y 上、+X 右
 const G = 9.81;
@@ -470,18 +471,18 @@ export class Aircraft {
     // 接地判定
     const groundY = RUNWAY_Y + GEAR_H;
     const terrain = terrainHeight(this.pos.x, this.pos.z);
-    if (terrain > 5 && this.pos.y - 2 < terrain) return this.crash('撞山');
+    if (terrain > 5 && this.pos.y - 2 < terrain) return this.crash(tr('撞山', 'The aircraft hit a mountain'));
     if (this.pos.y <= groundY) {
       const rw = runwayAt(this.pos.x, this.pos.z);
       const vs = this.vel.y;
       if (!this.onGround) {
         const pitchDeg = att.pitch * 180 / Math.PI, bankDeg = att.bank * 180 / Math.PI;
-        if (!rw) return this.crash(this.pos.y < 3 ? '墜入地面／海面（不在跑道上）' : '墜毀');
-        if (!this.gearDown || this.gearPos < 0.95) return this.crash('未放起落架，機腹著地');
-        if (vs < -4.5) return this.crash(`重落地 (${Math.round(vs * 196.85)} fpm)`);
-        if (Math.abs(bankDeg) > 10) return this.crash('翼尖觸地');
-        if (pitchDeg > 11.5) return this.crash('機尾擦地');
-        if (pitchDeg < -3) return this.crash('前輪先著地，結構損壞');
+        if (!rw) return this.crash(this.pos.y < 3 ? tr('墜入地面／海面（不在跑道上）', 'The aircraft came down away from the runway') : tr('墜毀', 'The aircraft crashed'));
+        if (!this.gearDown || this.gearPos < 0.95) return this.crash(tr('未放起落架，機腹著地', 'Landed on the belly with the gear up'));
+        if (vs < -4.5) return this.crash(`${tr('重落地', 'Hard landing')} (${Math.round(vs * 196.85)} fpm)`);
+        if (Math.abs(bankDeg) > 10) return this.crash(tr('翼尖觸地', 'A wingtip hit the ground'));
+        if (pitchDeg > 11.5) return this.crash(tr('機尾擦地', 'Tail strike'));
+        if (pitchDeg < -3) return this.crash(tr('前輪先著地，結構損壞', 'The nose wheel touched first and the structure failed'));
         this.touchdown = { vs: vs * 196.85, rw, ias: this.ias * 1.94384 };
         this.onGround = true;
       }
@@ -491,14 +492,14 @@ export class Aircraft {
       const a2 = this.attitude();
       let pitch = a2.pitch;
       if (pitch < 0) pitch = 0;
-      if (pitch > 11.5 * Math.PI / 180) return this.crash('機尾擦地');
+      if (pitch > 11.5 * Math.PI / 180) return this.crash(tr('機尾擦地', 'Tail strike'));
       // 前輪落下（無升力時）
       if (pitch > 0 && this.omega.x <= 0.0001) pitch = Math.max(0, pitch - dt * 0.05);
       const e = new THREE.Euler(pitch, -a2.heading * Math.PI / 180, 0, 'YXZ');
       this.quat.setFromEuler(e);
       if (this.omega.x < 0 && pitch <= 0) this.omega.x = 0;
       this.omega.z = 0;
-      if (!rw && this.vel.length() > 5) return this.crash('衝出跑道');
+      if (!rw && this.vel.length() > 5) return this.crash(tr('衝出跑道', 'The aircraft ran off the runway'));
     } else if (this.onGround && this.pos.y > groundY + 0.3) {
       this.onGround = false;
     }

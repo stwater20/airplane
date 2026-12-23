@@ -1,6 +1,6 @@
 // 玩家進度：金幣、最佳分數、塗裝收藏（存在本機瀏覽器，失敗時以記憶體運作）
-import { DESTS } from './geo.js?v=20261223000759';
-import { CHAPTERS, rank } from './journeys.js?v=20261223000759';
+import { DESTS } from './geo.js?v=20261223102439';
+import { CHAPTERS, rank } from './journeys.js?v=20261223102439';
 const KEY = 'sectools-airlines-v1';
 
 // 標準塗裝不進入扭蛋池，保留既有八款的收藏紀錄、機率與成就門檻。

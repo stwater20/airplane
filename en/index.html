@@ -100,12 +100,12 @@
     font-size: 16px; font-weight: 600; color: #fff; background: rgba(0,119,107,0.92); -webkit-backdrop-filter: var(--sat); backdrop-filter: var(--sat);
     box-shadow: 0 8px 24px rgba(0,119,107,0.35); cursor: pointer; }
   body.casual.playing[data-stage="cruise"] #skipBtn, body.casual.playing[data-stage="briefing"] #skipBtn, body.casual.playing[data-stage="boarding"] #skipBtn, body.casual.playing[data-stage="taxi"] #skipBtn { display: block; }
-  body[data-stage="taxi"] #skipBtn::after { content: '跳過滑行 ›'; }
-  body[data-stage="boarding"] #skipBtn::after { content: '跳過登機 ›'; }
-  body[data-stage="cruise"] #skipBtn::after { content: '略過觀景 ›'; }
-  body[data-stage="briefing"] #skipBtn::after { content: '跳過安全示範 ›'; }
+  body[data-stage="taxi"] #skipBtn::after { content: 'Skip taxi ›'; }
+  body[data-stage="boarding"] #skipBtn::after { content: 'Skip boarding ›'; }
+  body[data-stage="cruise"] #skipBtn::after { content: 'Skip sightseeing ›'; }
+  body[data-stage="briefing"] #skipBtn::after { content: 'Skip briefing ›'; }
 
-  #credits { position: fixed; right: 8px; bottom: calc(2px + var(--sb)); font-size: 9px; color: rgba(255,255,255,0.55); pointer-events: none; text-shadow: 0 1px 2px rgba(0,0,0,0.6); max-width: 60vw; text-align: right; z-index: 1; }
+  #credits { position: fixed; right: 8px; bottom: calc(2px + var(--sb)); font-size: 9px; color: rgba(255,255,255,0.55); pointer-events: none; text-shadow: 0 1px 2px rgba(0,0,0,0.6); max-width: 60vw; text-align: right; z-index: 0; }
   @media (max-width: 599px) { #credits { max-width: calc(100vw - 16px); font-size: 8px; bottom: calc(60px + var(--sb)); } }
   /* 按鈕模式：十字方向鍵 */
   #dpad { display: none; position: fixed; left: 50%; bottom: calc(118px + var(--sb)); width: 210px; height: 150px; transform: translateX(-50%); }
@@ -259,7 +259,7 @@
   }
   @media (max-width: 700px) { #fcu { top: 8px; right: 8px; transform: scale(.8); transform-origin: top right; } }
 </style>
-<link rel="stylesheet" href="assets/flight.css?v=20261223000759">
+<link rel="stylesheet" href="assets/flight.css?v=20261223102439">
 <link rel="stylesheet" href="/assets/terminal.css?v=2">
 <script defer src="/js/navigation.js?v=2"></script>
 <script type="importmap">
@@ -295,21 +295,21 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 <div id="chud">
   <div class="cap glass">
     <div class="big"><span class="star"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg></span><span id="hPts">0</span></div>
-    <div class="sub" id="hRings">圓環 0 / 0</div>
+    <div class="sub" id="hRings">Rings 0 / 0</div>
   </div>
   <div class="center">
-    <div class="island" id="hStage">準備中</div>
+    <div class="island" id="hStage">Getting ready</div>
     <div class="pills">
-    <div class="belt" id="hComfortWrap"><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#passenger"/></svg><span id="hComfort">乘客 100%</span></div>
+    <div class="belt" id="hComfortWrap"><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#passenger"/></svg><span id="hComfort">Comfort 100%</span></div>
     <div class="belt" id="hBelt">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.2"/><path d="M8 21v-7a4 4 0 0 1 8 0v7"/><path d="M7 11l10 5"/></svg>
-      <span>繫好安全帶</span>
+      <span>Seatbelt</span>
     </div>
     </div>
   </div>
   <div class="cap glass right">
-    <div class="big"><small>時速</small><span id="hKmh">0</span><small>km/h</small></div>
-    <div class="sub" id="hAlt">高度 0 ft</div>
+    <div class="big"><small>Speed</small><span id="hKmh">0</span><small>km/h</small></div>
+    <div class="sub" id="hAlt">Alt 0 m</div>
   </div>
 </div>
 <div id="hSub" class="glass"><div class="who" id="hWho"></div><div class="en" id="hEn"></div><div class="zh" id="hZh"></div></div>
@@ -320,54 +320,54 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 </div>
 
 <div id="cbar" class="glass">
-  <button data-c="pause" aria-label="暫停">
+  <button data-c="pause" aria-label="Pause">
     <svg class="pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
     <svg class="play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
   </button>
-  <button data-c="cam" aria-label="切換視角"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.5l5-3v9l-5-3z"/></svg></button>
-  <button data-c="voice" aria-label="語音廣播"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
-  <button data-c="music" aria-label="背景音樂"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
-  <button data-c="auto" aria-label="自動飛行" title="自動飛行"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.3"/><path d="m16 7-2.5 6.5L7 16l2.5-6.5Z" fill="currentColor" stroke-width="1"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg></button>
-  <button data-c="jump" aria-label="跳到階段" title="跳到階段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l7 6-7 6z" fill="currentColor"/><path d="M13 6l6 6-6 6"/></svg></button>
-  <button data-c="photo" aria-label="拍照"><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#camera"/></svg></button>
-  <button data-c="cinema" aria-label="療癒飛行" title="療癒飛行（I）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 9V4h5M16 4h5v5M21 15v5h-5M8 20H3v-5M10 8l6 4-6 4Z"/></svg></button>
-  <button data-c="tilt" aria-label="傾斜手機操控" class="tiltbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5" transform="rotate(-18 12 12)"/><path d="M3 9a9 9 0 0 1 3-4M21 15a9 9 0 0 1-3 4"/></svg></button>
+  <button data-c="cam" aria-label="Change view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.5l5-3v9l-5-3z"/></svg></button>
+  <button data-c="voice" aria-label="Voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+  <button data-c="music" aria-label="Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+  <button data-c="auto" aria-label="Autopilot" title="Autopilot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.3"/><path d="m16 7-2.5 6.5L7 16l2.5-6.5Z" fill="currentColor" stroke-width="1"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg></button>
+  <button data-c="jump" aria-label="Skip to a stage" title="Skip to a stage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l7 6-7 6z" fill="currentColor"/><path d="M13 6l6 6-6 6"/></svg></button>
+  <button data-c="photo" aria-label="Take a photo"><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#camera"/></svg></button>
+  <button data-c="cinema" aria-label="Cinematic" title="Cinematic (I)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 9V4h5M16 4h5v5M21 15v5h-5M8 20H3v-5M10 8l6 4-6 4Z"/></svg></button>
+  <button data-c="tilt" aria-label="Tilt control" class="tiltbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5" transform="rotate(-18 12 12)"/><path d="M3 9a9 9 0 0 1 3-4M21 15a9 9 0 0 1-3 4"/></svg></button>
 </div>
 <button data-c="skip" id="skipBtn"></button>
-<div id="storyGuide" class="glass"><i class="portrait attendant"></i><div><b>空服員・小晴</b><p></p></div></div>
-<div id="cinemaHint" class="glass" role="status">輕觸畫面或按 I 恢復介面</div>
+<div id="storyGuide" class="glass"><i class="portrait attendant"></i><div><b>Xiaoqing, cabin crew</b><p></p></div></div>
+<div id="cinemaHint" class="glass" role="status">Tap the screen or press I to show the controls</div>
 <div id="postcard" class="glass">
   <small id="stopIndex"></small>
   <strong id="stopName"></strong>
   <button id="capture" data-c="capture"><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#camera"/></svg><span id="shootLabel"></span></button>
   <div class="timer"><div id="windowBar"></div></div>
 </div>
-<button id="flightPause" class="glass" data-c="pause" aria-label="暫停">Ⅱ</button>
+<button id="flightPause" class="glass" data-c="pause" aria-label="Pause">Ⅱ</button>
 <dialog id="filmConfirm" aria-labelledby="filmTitle">
-  <h2 id="filmTitle">切換療癒飛行</h2>
-  <p>飛機會接手操控、隱藏介面並自動拍照。保留金幣與里程，本局不列入最佳紀錄。輕觸畫面或按 I 可恢復介面。</p>
-  <button id="filmStart" class="btn primary">開啟療癒飛行</button>
-  <button class="btn gray dismiss">保留目前模式</button>
+  <h2 id="filmTitle">Switch to cinematic flight?</h2>
+  <p>The plane flies itself, hides the controls and takes photos. You keep your coins and miles, but this flight will not set a record. Tap the screen or press I to show the controls again.</p>
+  <button id="filmStart" class="btn primary">Start cinematic flight</button>
+  <button class="btn gray dismiss">Keep this mode</button>
 </dialog>
 <dialog id="pauseSheet" aria-labelledby="pauseTitle">
-  <h2 id="pauseTitle">飛行暫停</h2>
+  <h2 id="pauseTitle">Flight paused</h2>
   <p id="pauseInfo"></p>
   <div id="taskReport"></div>
-  <button class="btn primary" data-c="resume">繼續飛行</button>
-  <button class="btn gray" data-c="menu">結束並回到大廳</button>
+  <button class="btn primary" data-c="resume">Resume</button>
+  <button class="btn gray" data-c="menu">End flight</button>
 </dialog>
-<div id="jumpSheet" class="glass hidden" role="menu" aria-label="跳到階段">
-  <div class="jt">跳關不計最佳成績、里程與紀念章</div>
-  <button data-jump="takeoff">起飛</button>
-  <button data-jump="climb">爬升圓環</button>
-  <button data-jump="cruise">巡航拍照</button>
-  <button data-jump="approach">進場降落</button>
+<div id="jumpSheet" class="glass hidden" role="menu" aria-label="Skip to a stage">
+  <div class="jt">Skipping gives up records, miles and stamps</div>
+  <button data-jump="takeoff">Takeoff</button>
+  <button data-jump="climb">Climb</button>
+  <button data-jump="cruise">Photo stops</button>
+  <button data-jump="approach">Approach</button>
 </div>
-<div id="dpad" aria-label="方向按鈕">
-  <button data-key="arrowup" data-hold class="up glass" aria-label="爬升"><svg viewBox="0 0 24 24"><path d="M12 6l7 9H5z" fill="currentColor"/></svg></button>
-  <button data-key="arrowleft" data-hold class="left glass" aria-label="左轉"><svg viewBox="0 0 24 24"><path d="M6 12l9-7v14z" fill="currentColor"/></svg></button>
-  <button data-key="arrowright" data-hold class="right glass" aria-label="右轉"><svg viewBox="0 0 24 24"><path d="M18 12l-9 7V5z" fill="currentColor"/></svg></button>
-  <button data-key="arrowdown" data-hold class="down glass" aria-label="下降"><svg viewBox="0 0 24 24"><path d="M12 18l-7-9h14z" fill="currentColor"/></svg></button>
+<div id="dpad" aria-label="Direction buttons">
+  <button data-key="arrowup" data-hold class="up glass" aria-label="Climb"><svg viewBox="0 0 24 24"><path d="M12 6l7 9H5z" fill="currentColor"/></svg></button>
+  <button data-key="arrowleft" data-hold class="left glass" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M6 12l9-7v14z" fill="currentColor"/></svg></button>
+  <button data-key="arrowright" data-hold class="right glass" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M18 12l-9 7V5z" fill="currentColor"/></svg></button>
+  <button data-key="arrowdown" data-hold class="down glass" aria-label="Descend"><svg viewBox="0 0 24 24"><path d="M12 18l-7-9h14z" fill="currentColor"/></svg></button>
 </div>
 
 <!-- 專業模式 -->
@@ -376,35 +376,35 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <div class="r"><span class="lbl">HDG</span><button data-adj="hdg" data-d="-10">−</button><span class="val" id="apHdg">053</span><button data-adj="hdg" data-d="10">+</button></div>
   <div class="r"><span class="lbl">ALT</span><button data-adj="alt" data-d="-1000">−</button><span class="val" id="apAlt">FL350</span><button data-adj="alt" data-d="1000">+</button></div>
   <div class="modes">
-    <button id="bAP" data-btn="k" title="自動駕駛 (K)">AP</button>
-    <button id="bATHR" data-btn="u" title="自動油門 (U)">A/T</button>
-    <button id="bNAV" data-btn="n" title="航路導航 (N)">NAV</button>
-    <button id="bAPPR" data-btn="l" title="ILS 進場 (L)">APPR</button>
+    <button id="bAP" data-btn="k" title="Autopilot (K)">AP</button>
+    <button id="bATHR" data-btn="u" title="Autothrottle (U)">A/T</button>
+    <button id="bNAV" data-btn="n" title="Route navigation (N)">NAV</button>
+    <button id="bAPPR" data-btn="l" title="ILS approach (L)">APPR</button>
   </div>
 </div>
 <div id="touch">
   <div id="stick"><div class="knob"></div></div>
   <div id="tbtns">
-    <button data-key="r" data-hold>油門+</button><button data-key="g">起落架</button><button data-key="x">襟翼+</button>
-    <button data-key="f" data-hold>油門−</button><button data-key=" " data-hold>煞車</button><button data-key="z">襟翼−</button>
-    <button data-key="c">視角</button><button data-key="t">加速</button><button data-key="h">減速板</button>
+    <button data-key="r" data-hold>Thrust+</button><button data-key="g">Gear</button><button data-key="x">Flaps+</button>
+    <button data-key="f" data-hold>Thrust−</button><button data-key=" " data-hold>Brakes</button><button data-key="z">Flaps−</button>
+    <button data-key="c">View</button><button data-key="t">Time</button><button data-key="h">Spoilers</button>
   </div>
 </div>
 
 <div id="toast" class="glass"></div>
-<div id="kbHelp" class="glass" aria-label="鍵盤操作">
-  <b><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#keyboard"/></svg> 鍵盤操作</b>
-  <div><span>轉向／爬升下降</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或 <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span></div>
-  <div><span>滑鼠</span><span>按住拖曳＝搖桿</span></div>
-  <div><span>跳過登機／滑行</span><span><kbd>Space</kbd></span></div>
-  <div><span>視角・暫停</span><span><kbd>C</kbd> <kbd>P</kbd></span></div>
-  <div><span>自動飛行・跳階段</span><span><kbd>O</kbd> <kbd>J</kbd></span></div>
-  <div><span>療癒飛行</span><kbd>I</kbd></div>
-  <div><span>拍照・語音・音樂</span><span><kbd>F</kbd> <kbd>V</kbd> <kbd>M</kbd></span></div>
-  <small>按 <kbd>H</kbd> 顯示／隱藏</small>
+<div id="kbHelp" class="glass" aria-label="Keyboard">
+  <b><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#keyboard"/></svg> Keyboard</b>
+  <div><span>Turn, climb, descend</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span></div>
+  <div><span>Mouse</span><span>Hold and drag to steer</span></div>
+  <div><span>Skip boarding or taxi</span><span><kbd>Space</kbd></span></div>
+  <div><span>View, pause</span><span><kbd>C</kbd> <kbd>P</kbd></span></div>
+  <div><span>Autopilot, skip stage</span><span><kbd>O</kbd> <kbd>J</kbd></span></div>
+  <div><span>Cinematic</span><kbd>I</kbd></div>
+  <div><span>Photo, voice, music</span><span><kbd>F</kbd> <kbd>V</kbd> <kbd>M</kbd></span></div>
+  <small>Press <kbd>H</kbd> to show or hide</small>
 </div>
 <div id="fade"></div><div id="flash"></div>
-<div id="credits">地形：USGS SRTM/GMTED2010、NOAA ETOPO1（Mapzen/AWS Terrain Tiles）・地表影像：NASA Blue Marble（NASA GIBS）</div>
+<div id="credits">Terrain: USGS SRTM/GMTED2010, NOAA ETOPO1 (Mapzen/AWS Terrain Tiles) · Imagery: NASA Blue Marble (NASA GIBS)</div>
 
 <!-- terminal -->
 <main id="menu" class="home" data-city="NRT">
@@ -446,7 +446,6 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
         <button class="optionRow" data-open="journey"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#route"/></svg>Itinerary<strong id="chapterLabel"></strong><svg class="glyph arrow" aria-hidden="true"><use href="/assets/airline.svg#chevron"/></svg></button>
         <button class="optionRow" data-open="preferences"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#sliders"/></svg>Settings<strong id="conditions"></strong><svg class="glyph arrow" aria-hidden="true"><use href="/assets/airline.svg#chevron"/></svg></button>
         <button id="startBtn"><span>Start flight</span><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></button>
-        <small class="localeNote">In-flight menus are in Traditional Chinese.</small>
       </div>
     </section>
     <div class="lounge">
@@ -475,13 +474,13 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <p>This game is unaffiliated with NASA, USGS and NOAA. For entertainment only. Never use it for navigation.</p>
 </dialog>
 <dialog id="guideEn" aria-label="How to play"><button class="dismiss" aria-label="Close">×</button><section class="card"><h2>How to play</h2>
-<p>Take off from Taiwan Taoyuan and fly to Tokyo Narita, Osaka Kansai or Okinawa Naha. In-flight menus are in Traditional Chinese. Choose a mode on your boarding pass, then press Start flight.</p>
-<h3>Casual flight · 輕鬆飛行</h3><p>Takeoff and landing are automatic. Drag or use the arrow keys to fly through eight rings on the climb and eight more on approach. Aim for the center to score a PERFECT. Chain hits for up to a ×5 multiplier.</p>
-<h3>Sightseeing · 自動觀光</h3><p>The plane flies itself from takeoff to landing in about four minutes. Press O to toggle automatic guidance. Steer during a ring section to take over. Assisted flights earn coins but do not set records.</p>
-<h3>Cinematic flight · 療癒飛行</h3><p>Watch the landscape with music, ambient sounds and automatic shots. Tap the screen or press I to restore the controls. The plane stays on autopilot until you take over.</p>
-<h3>Professional · 專業模式</h3><p>Manage the throttle, gear, flaps and autopilot along a full route. Use a keyboard and open the controls guide in the mode menu.</p></section></dialog>
+<p>Take off from Taiwan Taoyuan and fly to Tokyo Narita, Osaka Kansai or Okinawa Naha. Choose a mode on your boarding pass, then press Start flight.</p>
+<h3>Casual flight</h3><p>Takeoff and landing are automatic. Drag or use the arrow keys to fly through eight rings on the climb and eight more on approach. Aim for the center to score a PERFECT. Chain hits for up to a ×5 multiplier.</p>
+<h3>Sightseeing</h3><p>The plane flies itself from takeoff to landing in about four minutes. Press O to toggle automatic guidance. Steer during a ring section to take over. Assisted flights earn coins but do not set records.</p>
+<h3>Cinematic flight</h3><p>Watch the landscape with music, ambient sounds and automatic shots. Tap the screen or press I to restore the controls. The plane stays on autopilot until you take over.</p>
+<h3>Professional</h3><p>Manage the throttle, gear, flaps and autopilot along a full route. Use a keyboard and open the controls guide in the mode menu.</p></section></dialog>
 <dialog id="routesEn" aria-label="Destinations"><button class="dismiss" aria-label="Close">×</button><section class="card"><h2>Destinations</h2><p>Casual and sightseeing flights include three short flybys. Start at Taipei 101, then pass Mount Fuji and Tokyo Skytree, Yakushima and the Akashi Kaikyo Bridge, or the Kerama Islands and the west coast of Okinawa.</p>
-<p>Press C to change views. In the landmark view, tap the camera or press F for 100 points per stop. Wait for the gold zone to earn 300 instead. Your passport (旅行護照) keeps the latest photo of each stop in this browser. Download favorites before clearing site data.</p><p>Landing earns a city stamp and mileage, including on automated flights. The stage jump menu disables both rewards. At 650, 1,700 and 3,500 km, choose Itinerary to add a fourth stop on the Okinawa, Osaka and Tokyo routes respectively.</p></section></dialog>
+<p>Press C to change views. In the landmark view, tap the camera or press F for 100 points per stop. Wait for the gold zone to earn 300 instead. Your passport keeps the latest photo of each stop in this browser. Download favorites before clearing site data.</p><p>Landing earns a city stamp and mileage, including on automated flights. The stage jump menu disables both rewards. At 650, 1,700 and 3,500 km, choose Itinerary to add a fourth stop on the Okinawa, Osaka and Tokyo routes respectively.</p></section></dialog>
 <dialog id="faqEn" aria-label="FAQ"><button class="dismiss" aria-label="Close">×</button><h2>Flight FAQ</h2>
 <h3>How long is a flight?</h3><p>Allow about five minutes for casual play or four for sightseeing. Boarding and taxiing add time. Professional mode follows the full route.</p>
 <h3>Is this a real flight?</h3><p>No. SecTools Airlines and its flights are fictional. This is a free browser game for entertainment only.</p>
@@ -533,13 +532,13 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <button aria-pressed="false" data-page="photoBook">Photo album</button>
   </div>
   <section id="logBook">
-    <h3>City stamps<small id="stampCount"></small></h3>
+    <h3>City stamps <small id="stampCount"></small></h3>
     <div id="stamps"></div>
     <h3>Detours and missions</h3><div id="branchList"></div>
     <p>Land at your destination to earn miles and unlock detours. Choose one under Itinerary. Checkmarks indicate completed missions.</p>
   </section>
   <section id="photoBook" hidden>
-    <h3>Your photos<small id="photoCount"></small></h3>
+    <h3>Your photos <small id="photoCount"></small></h3>
     <p>The most recent photo of each stop is saved. Select a photo to view or download it.</p>
     <div id="gallery"></div>
   </section>
@@ -589,12 +588,12 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <div id="rExtra"></div>
     <div id="arrival"></div>
     <div id="album"></div><small id="albumStatus" role="status"></small>
-    <button class="btn primary" id="againBtn">再飛一次</button>
-    <div class="twin"><button class="btn gray" id="shareBtn">分享成績</button><button class="btn gray" data-open="hangar">機庫・扭蛋</button></div>
-    <button class="btn gray" data-open="passport">查看旅行護照</button>
-    <a class="btn gacha" href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener">降落後來轉一顆資安航空扭蛋 ›</a>
-    <button class="btn gray" data-c="menu">回主選單</button>
-    <div class="links"><a href="https://sectools.tw/tools" target="_blank" rel="noopener">喜歡嗎？看看 sectools.tw 的更多作品</a></div>
+    <button class="btn primary" id="againBtn">Fly again</button>
+    <div class="twin"><button class="btn gray" id="shareBtn">Share</button><button class="btn gray" data-open="hangar">Hangar</button></div>
+    <button class="btn gray" data-open="passport">View passport</button>
+    <a class="btn gacha" href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener">Draw a capsule at Airlines Gacha ›</a>
+    <button class="btn gray" data-c="menu">Main menu</button>
+    <div class="links"><a href="https://sectools.tw/tools" target="_blank" rel="noopener">Enjoyed it? See more from sectools.tw</a></div>
 <div class="st-support"><a class="st-coffee" href="https://sectools.tw/en/support" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>Donate</span></a></div>
   </div>
 </div>
@@ -604,17 +603,17 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <div class="grabber"></div>
     <button class="dismiss" aria-label="Close">×</button>
     <h2>Hangar</h2>
-    <p class="subtitle">Spend coins to collect liveries. Coins<b class="coinBal">0</b> · Collected <b id="ownCount">1/8</b></p>
+    <p class="subtitle">Spend coins to collect liveries. Coins <b class="coinBal">0</b> · Collected <b id="ownCount">1/8</b></p>
     <div id="spinOut"></div>
     <button class="btn primary" id="spinBtn">Draw a livery</button>
     <button id="companyLivery" aria-pressed="false">SecTools standard livery</button>
     <div id="livGrid"></div>
-    <p class="sectionTitle">Achievements<span id="achCount"></span></p>
+    <p class="sectionTitle">Achievements <span id="achCount"></span></p>
     <div id="achList"></div>
     <a class="btn gacha" href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener">Airlines Gacha ↗</a>
     <button class="btn gray" id="hangarClose">Done</button>
 </dialog>
 
-<script type="module" src="js/lobby.js?v=20261223000759"></script>
+<script type="module" src="js/lobby.js?v=20261223102439"></script>
 </body>
 </html>

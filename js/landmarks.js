@@ -1,11 +1,11 @@
 // 觀景航段的近景。每個街區與橋體以實例繪製，遠離鏡頭時整組剔除。
 import * as THREE from 'three';
-import { architecture, finishFor } from './architecture.js?v=20261229114716';
-import { randomStream } from './blocks.js?v=20261229114716';
-import { lattice, quayside } from './structures.js?v=20261229114716';
-import { neighborhoods } from './districts.js?v=20261229114716';
-import { snowy } from './snow.js?v=20261229114716';
-import { toWorld, TOURS } from './geo.js?v=20261229114716';
+import { architecture, finishFor } from './architecture.js?v=20261229121528';
+import { randomStream } from './blocks.js?v=20261229121528';
+import { lattice, quayside } from './structures.js?v=20261229121528';
+import { neighborhoods } from './districts.js?v=20261229121528';
+import { snowy } from './snow.js?v=20261229121528';
+import { toWorld, TOURS } from './geo.js?v=20261229121528';
 
 function blocks(parts, material) {
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(), material, parts.length);
@@ -171,7 +171,7 @@ function kobeHarbor(build) {
   const { mount, wheel } = ferrisWheel();
   mount.position.set(-326,0,-54);
   port.add(mount);
-  return { port, wheel };
+  return { port, wheel, tower, mount };
 }
 
 function ferrisWheel() {
@@ -299,7 +299,7 @@ function yokohama(material,build) {
   mount.position.set(-15,14,205);
   mount.scale.setScalar(1.42);
   harbor.add(mount);
-  return { harbor, wheel };
+  return { harbor, wheel, mount };
 }
 
 export function landmarks(scene) {
@@ -311,15 +311,47 @@ export function landmarks(scene) {
   const bridgeLights = blocks(lights, new THREE.MeshBasicMaterial({ toneMapped:false }));
   bridge.add(bridgeLights);
   const build=architecture(night);
-  const { port, wheel } = kobeHarbor(build);
-  const { harbor, wheel:bayWheel } = yokohama(material,build);
+  const { port, wheel, tower, mount } = kobeHarbor(build);
+  const { harbor, wheel:bayWheel, mount:bayMount } = yokohama(material,build);
   const towns = neighborhoods(scene,night,build);
-  const districts = [bridge,riverside(),port,harbor];
+  const river=riverside(), districts = [bridge,river,port,harbor];
+  const actualPort=new THREE.Group(),actualBay=new THREE.Group(),arches=new THREE.Group();
+  actualPort.position.copy(port.position);
+  actualBay.position.copy(harbor.position);
+  const sky=toWorld(139.8107,35.7101);
+  arches.position.set(sky.x,0,sky.z);
+  // Two red arches on surveyed Sumida crossings, independent of the fallback river.
+  for(const [a,b,x,z] of [[-1068,42,-1200,-44],[-1420,669,-1574,595]]){
+    const arch=[], span=Math.hypot(x-a,z-b);
+    for(const side of [-1,1]) for(let i=-10;i<=10;i++){
+      const h=4+17*(1-(i/10)**2);
+      arch.push([i*span/21,h,side*8,span/21+1,2,1.5,0xde352c,-i*.047],
+        [i*span/21,h/2,side*8,1,h,1,0xab3028]);
+    }
+    const piece=blocks(arch,new THREE.MeshLambertMaterial({emissive:0x64140b}));
+    piece.rotation.y=-Math.atan2(z-b,x-a);
+    piece.position.set((x+a)/2,6,(b+z)/2);
+    arches.add(piece);
+  }
+  const portTower=tower.clone(), kobeWheel=mount.clone(), cosmo=bayMount.clone();
+  portTower.position.set(-27,0,-291);
+  portTower.scale.setScalar(.9);
+  kobeWheel.position.set(-175,2,145);kobeWheel.scale.setScalar(.66);
+  cosmo.position.set(460,2,67);cosmo.scale.setScalar(.87);
+  cosmo.rotation.y=.59;
+  actualPort.add(portTower,kobeWheel);actualBay.add(cosmo);
+  actualPort.visible=actualBay.visible=arches.visible=false;
+  scene.add(actualPort,actualBay,arches);
+  const lookouts=[];
   function populate(heightAt) {
     const first=districts.length;
     for(const dest of ['HND','FUK','CTS']) {
       const stop=TOURS[dest].at(-1);
-      districts.push(lookout(stop,heightAt,material));
+      const structure=lookout(stop,heightAt,material);
+      if(dest==='CTS'){structure.position.x+=43;structure.position.z-=12;}
+      if(dest==='FUK') structure.position.z-=30;
+      lookouts.push(structure);
+      districts.push(structure);
     }
     towns.populate(heightAt);
     scene.add(...districts.slice(first));
@@ -327,13 +359,30 @@ export function landmarks(scene) {
   scene.add(...districts);
   return {
     populate,
-    update(camera, mode, dt, terrain) {
+    update(camera, mode, dt, terrain, target, ahead) {
       night.value = mode === 'day' ? 0 : mode === 'night' ? 1.04 : .35;
-      towns.update(camera,terrain);
+      const district=towns.update(camera,terrain,target,ahead);
+      actualPort.visible=district==='Kobe';
+      actualBay.visible=district==='Bay';
+      arches.visible=district==='Sumida';
+      if(actualPort.visible) kobeWheel.children[0].rotation.z+=dt*.035;
+      if(actualBay.visible) cosmo.children[0].rotation.z+=dt*.045;
+      // The fallback park is replaced by the real Odori lawn and paths.
+      if(lookouts.length) {
+        const sapporo=lookouts[2];
+        for(const item of sapporo.children) if(item.isInstancedMesh) item.visible=district!=='CTS';
+        for(const towerSite of lookouts) {
+          const p=towerSite.position;
+          if(towerSite.visible) p.y=Math.max(1,terrain.heightAt(p.x,p.z));
+        }
+      }
       if (port.visible) wheel.rotation.z += dt * .035;
       if (harbor.visible) bayWheel.rotation.z += dt * .045;
       bridgeLights.visible = mode !== 'day';
       for (const mesh of districts) mesh.visible = camera.position.distanceToSquared(mesh.position) < 24000 ** 2;
+      if(arches.visible) river.visible=false;
+      if(actualPort.visible) port.visible=false;
+      if(actualBay.visible) harbor.visible=false;
     },
   };
 }

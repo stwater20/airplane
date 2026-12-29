@@ -1,23 +1,26 @@
 // Keep one ground texture for the nearest neighborhood. Streets and projected
 // shadows follow the terrain itself, including when higher resolution tiles arrive.
 import * as THREE from 'three';
-import { finishFor } from './architecture.js?v=20261229114716';
-import { centers, layout, restricted, randomStream } from './blocks.js?v=20261229114716';
-import { AIRPORTS, EXTRA_CITIES, toWorld } from './geo.js?v=20261229114716';
-import { snowy, halo } from './snow.js?v=20261229114716';
-import { runways } from './world.js?v=20261229114716';
+import { streetScenes, coverage } from './streets.js?v=20261229121528';
+import { architecture, finishFor } from './architecture.js?v=20261229121528';
+import { centers, layout, restricted, randomStream } from './blocks.js?v=20261229121528';
+import { AIRPORTS, EXTRA_CITIES, toWorld } from './geo.js?v=20261229121528';
+import { snowy, halo } from './snow.js?v=20261229121528';
+import { runways } from './world.js?v=20261229121528';
 
-export const cityPlan={value:null}, planOrigin={value:new THREE.Vector3()};
+export const cityPlan={value:null}, planOrigin={value:new THREE.Vector4()};
+let fallbackTexture;
 const span=5500;
 function paint(plan) {
-  if(!cityPlan.value) {
+  if(!fallbackTexture) {
     const canvas=document.createElement('canvas');
     canvas.width=canvas.height=matchMedia('(pointer: coarse)').matches ? 1280 : 2048;
     const tex=new THREE.CanvasTexture(canvas);
     tex.flipY=false;
     tex.anisotropy=4;
-    cityPlan.value=tex;
+    fallbackTexture=tex;
   }
+  cityPlan.value=fallbackTexture;
   const canvas=cityPlan.value.image, ctx=canvas.getContext('2d');
   // Linear channels: pavement brightness, tree cover, light pools.
   const k=canvas.width/span;
@@ -139,6 +142,8 @@ function outskirts(scene,build,cy,heightAt) {
 }
 
 export function neighborhoods(scene,night,build) {
+  const survey=streetScenes(scene,night);
+  const suburbsKit=architecture(night,coverage);
   const canopy=new THREE.IcosahedronGeometry(1,0);
   const leaves=snowy(new THREE.MeshLambertMaterial({flatShading:true}),.83,true);
   const groves=[0x568245,0x547447,0x375b38,0x376443,0x426e4d,0x77954e,0x245641,0x759253];
@@ -234,24 +239,31 @@ export function neighborhoods(scene,night,build) {
       heightAt=fn;
       for(const r of runways) perimeter(r);
     },
-    update(camera,terrain) {
+    update(camera,terrain,target,ahead) {
       if(!heightAt) return;
       const pos=camera.position;
+      const mapped=survey(target||pos,terrain,heightAt,ahead);
+      scene.userData.streetSource=mapped?.site.id || null;
+      if(mapped){
+        const {x,z,radius}=mapped.site;
+        coverage.value.set(x,z,radius);
+      } else coverage.value.z=0;
       for(const cy of regions){
         if(cy.built || (cy.x-pos.x)**2+(cy.z-pos.z)**2 > (cy.radius+21500)**2) continue;
         cy.built=true;
-        suburbs.push(outskirts(scene,build,cy,heightAt));
+        suburbs.push(outskirts(scene,suburbsKit,cy,heightAt));
       }
       for(const {group,range} of suburbs)
         group.visible=pos.distanceToSquared(group.position)<range*range;
       let nearest=null, min=Infinity;
       for(const site of centers){
         const dist=(site.x-pos.x)**2+(site.z-pos.z)**2+pos.y**2;
-        if(dist<min && dist<16700**2) {nearest=site; min=dist;}
-        if(dist<16700**2 && !cache.has(site)) cache.set(site,create(site));
+        const replaced=mapped && Math.hypot(site.x-mapped.site.x,site.z-mapped.site.z)<mapped.site.radius+2080;
+        if(!replaced && dist<min && dist<16700**2) {nearest=site; min=dist;}
+        if(!replaced && dist<16700**2 && !cache.has(site)) cache.set(site,create(site));
         const city=cache.get(site);
         if(!city) continue;
-        city.group.visible=dist<16700**2;
+        city.group.visible=!replaced && dist<16700**2;
         if(city.group.visible && !city.settled && terrain.detailedAt(site.x,site.z)){
           city.settle();
           city.settled=true;
@@ -260,12 +272,19 @@ export function neighborhoods(scene,night,build) {
         city.lights.material.opacity=night.value*.89;
         city.trees.visible=dist<8200**2;
       }
+      if(mapped){
+        const {x,z,radius,id}=mapped.site;
+        active=mapped;
+        cityPlan.value=mapped.texture;
+        planOrigin.value.set(x,z,2*radius,1);
+        return id;
+      }
       if(active!==nearest){
         active=nearest;
         if(active){
           paint(cache.get(active).plan);
-          planOrigin.value.set(active.x,active.z,span);
-        } else planOrigin.value.z=0;
+          planOrigin.value.set(active.x,active.z,span,0);
+        } else {planOrigin.value.set(0,0,0,0); cityPlan.value=fallbackTexture||null;}
       }
     },
   };

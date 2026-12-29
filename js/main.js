@@ -1,27 +1,27 @@
-import { cityName, missionText, stopName, t as tr } from './terminal-text.js?v=20261229114716';
+import { cityName, missionText, stopName, t as tr } from './terminal-text.js?v=20261229121528';
 import * as THREE from 'three';
-import { buildWorld, runways, terrainHeight } from './world.js?v=20261229114716';
-import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261229114716';
-import { Autopilot } from './autopilot.js?v=20261229114716';
-import { HUD } from './hud.js?v=20261229114716';
-import { arrivalReport } from './passport.js?v=20261229114716';
-import { storePhoto } from './album.js?v=20261229114716';
-import { MISSIONS, lightAt, missionsFor } from './journeys.js?v=20261229114716';
-import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261229114716';
-import { Casual } from './casual.js?v=20261229114716';
-import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261229114716';
-import { SpeedFX } from './effects.js?v=20261229114716';
-import { Winter } from './winter.js?v=20261229114716';
-import { Taoyuan } from './taoyuan.js?v=20261229114716';
-import { DESTS, ORIGINS } from './geo.js?v=20261229114716';
-import { Boarding } from './boarding.js?v=20261229114716';
-import { progress, todayKey, inSeason } from './progress.js?v=20261229114716';
-import { Terrain } from './terrain.js?v=20261229114716';
-import { Cockpit } from './cockpit.js?v=20261229114716';
-import { EasterEggs } from './eastereggs.js?v=20261229114716';
-import { landmarks } from './landmarks.js?v=20261229114716';
-import { Scenery } from './scenery.js?v=20261229114716';
-import { Traffic } from './traffic.js?v=20261229114716';
+import { buildWorld, runways, terrainHeight } from './world.js?v=20261229121528';
+import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261229121528';
+import { Autopilot } from './autopilot.js?v=20261229121528';
+import { HUD } from './hud.js?v=20261229121528';
+import { arrivalReport } from './passport.js?v=20261229121528';
+import { storePhoto } from './album.js?v=20261229121528';
+import { MISSIONS, lightAt, missionsFor } from './journeys.js?v=20261229121528';
+import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261229121528';
+import { Casual } from './casual.js?v=20261229121528';
+import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261229121528';
+import { SpeedFX } from './effects.js?v=20261229121528';
+import { Winter } from './winter.js?v=20261229121528';
+import { Taoyuan } from './taoyuan.js?v=20261229121528';
+import { DESTS, ORIGINS } from './geo.js?v=20261229121528';
+import { Boarding } from './boarding.js?v=20261229121528';
+import { progress, todayKey, inSeason } from './progress.js?v=20261229121528';
+import { Terrain } from './terrain.js?v=20261229121528';
+import { Cockpit } from './cockpit.js?v=20261229121528';
+import { EasterEggs } from './eastereggs.js?v=20261229121528';
+import { landmarks } from './landmarks.js?v=20261229121528';
+import { Scenery } from './scenery.js?v=20261229121528';
+import { Traffic } from './traffic.js?v=20261229121528';
 const HOME = tr('https://airplane.sectools.tw/', 'https://airplane.sectools.tw/en/');   // 分享用網址
 // 介面圖示用 SVG（不用 emoji／內建符號）
 const STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
@@ -366,7 +366,12 @@ function takePhoto(postcard = false) {
   g.fillStyle = '#fff'; g.font = `600 ${22 * k}px -apple-system, "PingFang TC", sans-serif`; g.textBaseline = 'middle';
   g.fillText(`SecTools Airlines   /   ${sim.plan.origin} → ${ap.dest}   ${shot ? stopName(shot.name) : cityName(DESTS[ap.dest])}`, 20 * k, h - 32 * k);
   g.textAlign = 'right'; g.font = `${18 * k}px -apple-system, sans-serif`; g.fillStyle = '#9fd3ff';
-  g.fillText('airplane.sectools.tw', w - 20 * k, h - 32 * k);
+  g.fillText('airplane.sectools.tw', w - 20 * k, h - (scene.userData.streetSource ? 44 : 32) * k);
+  if (scene.userData.streetSource) {
+    g.fillStyle='#fff';
+    g.font=`${15*k}px system-ui`;
+    g.fillText('© OpenStreetMap contributors · openstreetmap.org/copyright',w-20*k,h-17*k);
+  }
   if (!sim.cinema) {
     const flash = document.getElementById('flash');
     flash.classList.remove('on'); void flash.offsetWidth;
@@ -1017,7 +1022,9 @@ function frame(now = 0) {
   fx.updateTips(ac, camera, sim.started && !sim.paused ? dt * sim.timeScale : 0, sim.timeScale, env.weather === 'rain');
   terrain.update(camera.position, clock.elapsedTime);
   terrain.night.value = env.mode === 'night' ? 1 : env.mode === 'sunset' ? .32 : 0;
-  sights.update(camera, env.mode, sim.paused || still.matches ? 0 : dt, terrain);
+  const nextStop = sim.started && sim.casual && !sim.paused && (casual.tour || casual.stage === 'climb')
+    ? casual.stops[(casual.tour?.index ?? -1) + 1] : null;
+  sights.update(camera, env.mode, sim.paused || still.matches ? 0 : dt, terrain, sim.started && sim.casual ? casual.tour?.target : null, nextStop);
   fx.dim = sim.cinema || casual.tour ? 0 : (env.mode === 'night' ? 0.35 : 1) * (sim.casual && casual.boostT > 0 ? 2.2 : 1);
   fx.update(ac, camera, dt, sim.started && !sim.paused ? dt * sim.timeScale : 0, sim.timeScale);
   if (sim.casual) {

@@ -1,10 +1,10 @@
 // 真實地形：USGS/NOAA 高程（公有領域）＋ NASA Blue Marble 地表顏色，近距離疊加程序細節
 // 圖磚由 scripts/build_tiles.py 產生，放在 tiles/
 import * as THREE from 'three';
-import { centers } from './blocks.js?v=20261229114716';
-import { cityPlan, planOrigin, suburbMap } from './districts.js?v=20261229114716';
-import { cover } from './snow.js?v=20261229114716';
-import { toWorld, toLonLat, AIRPORTS } from './geo.js?v=20261229114716';
+import { centers } from './blocks.js?v=20261229121528';
+import { cityPlan, planOrigin, suburbMap } from './districts.js?v=20261229121528';
+import { cover } from './snow.js?v=20261229121528';
+import { toWorld, toLonLat, AIRPORTS } from './geo.js?v=20261229121528';
 
 const populated=[
   ...centers.map(p=>({...p,r:17200})),
@@ -161,12 +161,16 @@ export class Terrain {
         sh.uniforms.kerama = point(127.35, 26.20);
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying float slope;\nattribute vec2 aFill;\nvarying vec2 vFill;')
           .replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvFill = aFill; slope = 1.-abs(normal.y);');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying float slope;\nvarying vec2 vFill;\nuniform sampler2D detailMap, cityPlan, suburbs; uniform vec3 planOrigin; uniform vec2 fukuoka, yokohama, kerama, river, quay; uniform float nightLights, snowCover;')
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying float slope;\nvarying vec2 vFill;\nuniform sampler2D detailMap, cityPlan, suburbs; uniform vec4 planOrigin; uniform vec2 fukuoka, yokohama, kerama, river, quay; uniform float nightLights, snowCover;')
           .replace('#include <map_fragment>', `#include <map_fragment>
             // 手工橋面、河岸和神戶碼頭下方讓出水面，不讓低解析度地形蓋過實景模型。
+            vec2 block = vWP.xz - planOrigin.xy;
+            float surveyed = planOrigin.w;
+            float edgeDistance = max(abs(block.x),abs(block.y))*2./max(1.,planOrigin.z);
+            bool mapped = surveyed>.5 && edgeDistance<1.;
             vec2 bank = vWP.xz - river, port = vWP.xz - quay;
-            if (abs(bank.y)<2300. && abs(bank.x - 170.*sin(bank.y/500.)) < 151.) discard;
-            if (abs(port.x)<1825. && port.y > -220. && port.y < 1800.) discard;
+            if (!mapped && abs(bank.y)<2300. && abs(bank.x - 170.*sin(bank.y/500.)) < 151.) discard;
+            if (!mapped && abs(port.x)<1825. && port.y > -220. && port.y < 1800.) discard;
             // 填海造陸處（衛星影像是海）改成草地色
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.40, 0.22), vFill.x);
             // Rotate noise layers independently so the ridges are not aligned with the tile axes.
@@ -191,26 +195,32 @@ export class Terrain {
             diffuseColor.rgb = soil*shade*(.66+.41*middle+.29*fine);
             vec2 coast = vWP.xz-fukuoka, bay = vWP.xz-yokohama;
             vec2 wharf = vec2(dot(bay,vec2(.847,-.531)),dot(bay,vec2(.531,.847)));
-            if (abs(wharf.x)<1050.+max(0.,wharf.y-300.)*.84 && wharf.y > -175. && wharf.y < 2100.) discard;
-            if (abs(coast.x)<1600. && coast.y < -174.+40.*sin(coast.x*.004) && coast.y > -2000.) discard;
+            if (!mapped && abs(wharf.x)<1050.+max(0.,wharf.y-300.)*.84 && wharf.y > -175. && wharf.y < 2100.) discard;
+            if (!mapped && abs(coast.x)<1600. && coast.y < -174.+40.*sin(coast.x*.004) && coast.y > -2000.) discard;
             vec2 townUV = rot*vWP.xz/2680.+vec2(.16*broad+.06*patches,.075*grain);
             vec3 town = texture2D(suburbs,townUV).rgb;
             float density = smoothstep(.03,.69,vFill.y+.65*(grain-.5))*(1.-smoothstep(88.,273.,vWP.y))*step(.015,vFill.y);
             vec3 outskirts = mix(town.r*vec3(.48,.458,.45),forest,town.g);
-            vec2 block = vWP.xz - planOrigin.xy;
             float urban = step(1.,planOrigin.z)*(1.-smoothstep(2040.,2730.,length(block)));
+            if(surveyed>.5) urban=1.-smoothstep(.84,1.,edgeDistance);
             density *= (1.-urban)*(.55+.4*smoothstep(.22,.61,broad));
             diffuseColor.rgb = mix(diffuseColor.rgb, outskirts, density);
             totalEmissiveRadiance += vec3(.89,.372,.128)*density*nightLights*town.b*.71;
             vec2 planUV = block/max(1.,planOrigin.z)+.5;
-            vec3 plan = texture2D(cityPlan,planUV).rgb;
-            float road = 1.-smoothstep(.38,.49,plan.r);
+            vec4 planTex = texture2D(cityPlan,planUV);
+            if(mapped && planTex.a<.48) discard;
+            vec3 plan = planTex.rgb;
+            float road = 1.-smoothstep(.31,.45,plan.r);
             vec3 surface = mix(vec3(.58,.55,.50),vec3(.24,.29,.34),road)*plan.r;
             surface = mix(surface,vec3(.037,.147,.063)*(.7+middle*.5),plan.g);
+            if(mapped){
+              surface *= vec3(.91,.96,1.02)*(.65+.62*middle);
+              if(plan.r>.87 && plan.g>.36) surface=vec3(.77,.604,.371)*(.78+.38*fine);
+            }
             diffuseColor.rgb = mix(diffuseColor.rgb,surface*(.68+fine*.6),urban);
-            totalEmissiveRadiance += vec3(.95,.438,.128)*urban*nightLights*plan.b*.83;
+            totalEmissiveRadiance += vec3(.95,.438,.128)*urban*nightLights*plan.b*mix(.83,.56,surveyed);
             float shore = coast.y + 174. - 40.*sin(coast.x*.004);
-            float sand = (1.-smoothstep(29.,68.,shore+fine*31.)) * (1.-smoothstep(1270.,1595.,abs(coast.x))) * step(.0,shore);
+            float sand = (1.-surveyed)*(1.-smoothstep(29.,68.,shore+fine*31.)) * (1.-smoothstep(1270.,1595.,abs(coast.x))) * step(.0,shore);
             diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.89,.706,.441)*(.81+.3*fine),sand);
             float island = 1. - smoothstep(35000.,80000.,distance(vWP.xz,kerama));
             float coastNoise = texture2D(detailMap,vWP.xz/970.).b;
@@ -221,7 +231,7 @@ export class Terrain {
             coral = mix(coral,vec3(.44,.92,.81),smoothstep(.34,.61,shallows));
             coral *= .61 + .67*foam + .28*coastNoise;
             vec3 beach = mix(coral,vec3(.93,.84,.66),smoothstep(.51,.565,shallows));
-            diffuseColor.rgb = mix(diffuseColor.rgb,beach, (1.-smoothstep(.586,.66,mask))*island);
+            diffuseColor.rgb = mix(diffuseColor.rgb,beach, (1.-smoothstep(.586,.66,mask))*island*(1.-urban));
             // 下雪天：平地與山坡積雪，樹林和街道透出底色。
             float drift = smoothstep(.2,.62,grain*.55+foam*.45) * smoothstep(.44,.6,mask) * mix(1.,.8,urban) * mix(1.,.45,road*urban);
             // 中海拔的針葉林留住深色，遠看才有層次
@@ -229,7 +239,7 @@ export class Terrain {
             drift *= 1. - .82*woods;
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.80,.87,.94)*(.86+.2*coastNoise), snowCover*(.4-.12*woods+.56*drift)*smoothstep(.4,.5,mask));`)
           .replace('#include <color_fragment>', `#include <color_fragment>
-            diffuseColor.a = max(urban,step(.50 - island * .29, mask));`);
+            diffuseColor.a = max(mapped ? 1. : urban,step(.50 - island * .29, mask));`);
       };
       this.material.set(key, m);
     }

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { canopy, controlTower } from './structures.js?v=20261229114716';
-import { cover, halo, snowy } from './snow.js?v=20261229114716';
-import { COASTLINES, MOUNTAINS, AIRPORTS, toWorld } from './geo.js?v=20261229114716';
+import { canopy, controlTower } from './structures.js?v=20261229121528';
+import { cover, halo, snowy } from './snow.js?v=20261229121528';
+import { COASTLINES, MOUNTAINS, AIRPORTS, toWorld } from './geo.js?v=20261229121528';
 
 export const RUNWAY_Y = 2.0;      // 跑道表面高度
 const LAND_Y = 1.0;

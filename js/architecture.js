@@ -1,8 +1,8 @@
 // Shared architectural kit. The geometry is built once for each silhouette.
 // Coordinates are local to the lot, with the origin at street level.
 import * as THREE from 'three';
-import { snowy } from './snow.js?v=20261229114716';
-import { randomStream } from './blocks.js?v=20261229114716';
+import { snowy } from './snow.js?v=20261229121528';
+import { randomStream } from './blocks.js?v=20261229121528';
 
 const cream = [0xd0c2a7,0xbab4a7,0x928d89,0xc6bdb3,0x977d6c,0xbda58e,0xacaeaa,0xcdc4ae];
 const steel = [0x708a98,0x8197a6,0x507683,0x879b9e,0x4c626f,0x789995,0xb5c3c4,0x57647a];
@@ -138,18 +138,26 @@ function windows() {
   return map;
 }
 
-function cladding(night) {
+export function cladding(night,mapped=false,clip=null) {
   const panes=windows();
-  const mat=new THREE.MeshLambertMaterial();
+  const mat=new THREE.MeshLambertMaterial({vertexColors:mapped});
   mat.onBeforeCompile=shader=>{
     shader.uniforms.panes={value:panes};
     shader.uniforms.night=night;
+    if(clip) shader.uniforms.clipDistrict=clip;
     const shared='varying vec4 buildingInfo; varying vec3 facadeUV;\n';
-    shader.vertexShader=shared+'attribute vec2 surface;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-      vec3 scaleM=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
-      float hash=fract(dot(instanceMatrix[3].xz,vec2(.04391,.01271)));
-      buildingInfo=vec4(surface.y,hash,position.y,scaleM.y);
-      facadeUV=vec3(uv.x*mix(scaleM.x,scaleM.z,surface.x),uv.y*scaleM.y,0.);
+    shader.vertexShader=shared+'attribute '+(mapped?'vec4':'vec2')+' surface;\n'+
+      (clip?'uniform vec3 clipDistrict;\n':'')+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      #ifdef USE_INSTANCING
+        vec3 scaleM=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+        float hash=fract(dot(instanceMatrix[3].xz,vec2(.04391,.01271)));
+        buildingInfo=vec4(surface.y,hash,position.y,scaleM.y);
+        facadeUV=vec3(uv.x*mix(scaleM.x,scaleM.z,surface.x),uv.y*scaleM.y,0.);
+        ${clip?'if(distance(modelMatrix[3].xz + instanceMatrix[3].xz,clipDistrict.xy)<clipDistrict.z) transformed=vec3(0.);':''}
+      #else
+        buildingInfo=vec4(surface.x,surface.y/255.,surface.z,surface.w);
+        facadeUV=vec3(uv,0.);
+      #endif
       facadeUV.z=dot(inverseTransformDirection(transformedNormal,viewMatrix),vec3(.76,0.,.62));`);
     shader.fragmentShader=shared+'uniform sampler2D panes; uniform float night;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       float kind=buildingInfo.x, seed=buildingInfo.y, level=clamp(buildingInfo.z,0.,1.);
@@ -177,8 +185,27 @@ function cladding(night) {
         float occupied=(.21+seed*seed*.76)*(1.-.70*slab)*(1.-.66*ribs);
         totalEmissiveRadiance+=night*occupied*(w.g*vec3(1.35,.775,.352)+w.b*vec3(.51,.87,1.3));
         totalEmissiveRadiance+=night*vec3(1.,.45,.13)*(1.-smoothstep(.02,.18,level))*.19;
+        #ifndef USE_INSTANCING
+          float cornice = smoothstep(.78,1.0,1.-(1.-level)*buildingInfo.w*.24);
+          color=mix(color,vec3(.46,.49,.47),cornice*.44);
+          totalEmissiveRadiance+=night*cornice*step(65.,buildingInfo.w)*mix(vec3(.055,.21,.33),vec3(.48,.24,.096),seed);
+        #endif
       } else if(kind<1.5){
         color=mix(color,vec3(.25,.29,.30),.65)*(.64+.34*seed);
+        #ifndef USE_INSTANCING
+          vec2 pad=abs(facadeUV.xy);
+          float hvac=step(16.,buildingInfo.w)*step(max(pad.x/4.,pad.y/2.8),1.);
+          color*=.72+.34*seed;
+          vec2 detail=abs(fract(facadeUV.xy/vec2(11.,7.))-.5);
+          float seam=smoothstep(.425,.5,max(detail.x,detail.y));
+          color*=1.-.24*seam;
+          if(buildingInfo.w>66. && seed>.45){
+            float strip=step(4.,pad.x)*step(pad.x,6.)*step(pad.y,5.);
+            color=mix(color,vec3(.11,.17,.19),.72*strip);
+          }
+          color=mix(color,vec3(.114,.133,.14),hvac*.76);
+          color+=vec3(.16)*step(.68,fract(facadeUV.x*.34))*hvac;
+        #endif
       } else if(kind<2.5){
         color=mix(color,vec3(.54,.57,.56),.72);
         totalEmissiveRadiance+=night*step(63.,buildingInfo.w)*step(.47,seed)*mix(vec3(.58,.28,.10),vec3(.11,.52,.78),step(.78,seed))*.51;
@@ -190,11 +217,14 @@ function cladding(night) {
       }
       diffuseColor.rgb=color;`);
   };
-  return snowy(mat,.84);
+  snowy(mat,.84);
+  const key=mat.customProgramCacheKey();
+  mat.customProgramCacheKey=()=>key+mapped+!!clip;
+  return mat;
 }
 
-export function architecture(night) {
-  const material=cladding(night);
+export function architecture(night,clip=null) {
+  const material=cladding(night,false,clip);
   const kit=new Map();
   return function build(lots) {
     const group=new THREE.Group();

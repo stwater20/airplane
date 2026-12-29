@@ -116,6 +116,6 @@ python3 -m http.server 8000
 
 執行 `node --test scripts/*.test.mjs` 可檢查主支線景點、沿途光影、升級門檻、舊存檔轉換、行程網址及全站搜尋資料，無需安裝額外套件。
 
-街景由 `js/blocks.js` 按各城市的固定種子配置。`js/architecture.js` 建立住宅與商辦，`js/structures.js` 繪製地標、航廈和塔台，`js/districts.js` 負責街道、樹木及燈光。重飛同一觀景點會看到相同的街廓。
+16 個觀景及機場區域使用 [OpenStreetMap 圖資](tiles/streets/README.md)，從 Protomaps 區域資料建立建築、道路與岸線。`js/streets-worker.js` 在背景生成網格與地面材質，`js/streets.js` 載入目前街區。資料範圍以外、載入失敗或瀏覽器不支援時，使用 `js/blocks.js` 和 `js/districts.js` 的程序街景。遊戲機場設施、地標、植栽與立面仍由遊戲繪製。
 
 > 地形採 USGS、NOAA 高程資料及 NASA Blue Marble 影像。城市與地標為遊戲繪製，僅供娛樂，不可用於真實飛航。

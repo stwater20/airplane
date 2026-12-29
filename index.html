@@ -285,7 +285,7 @@
   }
   @media (max-width: 700px) { #fcu { top: 8px; right: 8px; transform: scale(.8); transform-origin: top right; } }
 </style>
-<link rel="stylesheet" href="assets/flight.css?v=20261229114716">
+<link rel="stylesheet" href="assets/flight.css?v=20261229121528">
 <link rel="stylesheet" href="/assets/terminal.css?v=5">
 <link rel="stylesheet" href="/assets/routes.css?v=2">
 <script defer src="/js/navigation.js?v=2"></script>
@@ -431,7 +431,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <small>按 <kbd>H</kbd> 顯示／隱藏</small>
 </div>
 <div id="fade"></div><div id="flash"></div>
-<div id="credits">地形：USGS SRTM/GMTED2010、NOAA ETOPO1（Mapzen/AWS Terrain Tiles）・地表影像：NASA Blue Marble（NASA GIBS）</div>
+<div id="credits"><a class="osmCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> 地形：USGS SRTM/GMTED2010、NOAA ETOPO1（Mapzen/AWS Terrain Tiles）・地表影像：NASA Blue Marble（NASA GIBS）</div>
 
 <!-- terminal -->
 <main id="menu" class="home" data-city="NRT">
@@ -575,6 +575,8 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <h2>SecTools Airlines</h2>
   <p>設計與維護 <a href="https://sectools.tw/tools">sectools.tw</a></p>
   <p>地形 · USGS SRTM / GMTED2010, NOAA ETOPO1 (Mapzen / AWS Terrain Tiles)<br>地表影像 · NASA Blue Marble (NASA GIBS)</p>
+  <p>部分觀景區與機場周邊採用真實道路與建築輪廓。缺少高度的建築以面積估算，外牆與植栽由遊戲繪製。</p>
+  <p>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://docs.protomaps.com/basemaps/downloads" target="_blank" rel="noopener">Protomaps</a><br><a href="/tiles/streets/" target="_blank" rel="noopener">下載街景圖資 · ODbL 1.0</a></p>
   <p>本遊戲與 NASA、USGS、NOAA 無關，亦未獲其背書。僅供娛樂，不可用於真實飛航。</p>
 </dialog>
 <!-- /terminal -->
@@ -717,6 +719,6 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <button class="btn gray" id="hangarClose">完成</button>
 </dialog>
 
-<script type="module" src="js/lobby.js?v=20261229114716"></script>
+<script type="module" src="js/lobby.js?v=20261229121528"></script>
 </body>
 </html>

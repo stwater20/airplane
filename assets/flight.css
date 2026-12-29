@@ -253,3 +253,11 @@ dialog :is(p,small,li), .sheet p, #storyGuide p, #hSub div { text-wrap:pretty; }
 @media (max-height:520px) and (min-width:600px) { .playing #credits { bottom:calc(52px + var(--sb)); right:12px; max-width:44vw; } }
 .newPaint { display:flex; align-items:center; justify-content:center; gap:9px; margin:14px 0 0; font-size:14px; line-height:1.45; text-align:left; }
 .newPaint i { flex:none; width:22px; height:22px; border-radius:7px; background:#9b2a2e; border:1px solid #ffffff40; }
+
+
+#credits .osmCredit {
+  color: #fff; pointer-events: auto; font: 500 10px/1.5 system-ui, sans-serif;
+  background: #102126b8; border-radius: 3px; padding: 1px 5px; margin-right: 4px;
+  text-decoration: none; white-space: nowrap;
+}
+#credits .osmCredit:focus-visible, #credits .osmCredit:hover { text-decoration: underline; }

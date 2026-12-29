@@ -173,6 +173,8 @@ def terminal(en):
   <h2>SecTools Airlines</h2>
   <p>{t("設計與維護","Made by")} <a href="https://sectools.tw/tools">sectools.tw</a></p>
   <p>{t("地形","Terrain")} · USGS SRTM / GMTED2010, NOAA ETOPO1 (Mapzen / AWS Terrain Tiles)<br>{t("地表影像","Imagery")} · NASA Blue Marble (NASA GIBS)</p>
+  <p>{t("部分觀景區與機場周邊採用真實道路與建築輪廓。缺少高度的建築以面積估算，外牆與植栽由遊戲繪製。","Selected districts and airport surroundings use mapped streets and building footprints. Missing heights are estimated from footprint area. Façades and vegetation are simulated.")}</p>
+  <p>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://docs.protomaps.com/basemaps/downloads" target="_blank" rel="noopener">Protomaps</a><br><a href="/tiles/streets/" target="_blank" rel="noopener">{t("下載街景圖資","Download street data")} · ODbL 1.0</a></p>
   <p>{t("本遊戲與 NASA、USGS、NOAA 無關，亦未獲其背書。僅供娛樂，不可用於真實飛航。","This game is unaffiliated with NASA, USGS and NOAA. For entertainment only. Never use it for navigation.")}</p>
 </dialog>"""
 
@@ -345,7 +347,7 @@ route_body = '''<section class="card"><h2>六條觀景航線</h2>
 <tr><th>航程時間參考</th><td>約 3 小時，依風向與航路而定，僅作為遊戲背景資料</td></tr>
 <tr><th>遊戲時間</th><td>自動觀光約 4 分鐘，輕鬆飛行約 5 分鐘，登機與滑行另計</td></tr>
 </table></section>
-<section class="card"><h2>地形與場景</h2><p>山脈與海岸使用公開高程資料與 NASA Blue Marble 地表影像。市區建築、橋梁、雪線和淺灘由遊戲繪製，地標大小與場景細節經過調整，方便玩家在小螢幕辨識。</p></section>
+<section class="card"><h2>地形與場景</h2><p>山脈與海岸使用公開高程資料與 NASA Blue Marble 地表影像。台北信義、東京隅田川、橫濱港等觀景區與八座機場周邊，依 <a href="/tiles/streets/">OpenStreetMap 街景圖資</a> 繪製道路、建築外框與岸線。部分樓高為估算值，地標造型、外牆與植栽經過美術調整。</p></section>
 <section class="card"><h2>出發與抵達機場</h2>
 <h3>台北松山機場</h3><p>從市區的 10 跑道向東起飛。點登機證上的出發代碼，就能在松山與桃園之間切換。</p>
 <h3>臺灣桃園國際機場</h3><p>台灣最主要的國際機場，有兩條平行跑道（05L/23R、05R/23L）。遊戲裡會看到停機坪上的飛機、空橋、地勤車輛，以及在跑道旁揮手道別的地勤人員。</p>
@@ -373,7 +375,7 @@ qas = [
     ('可以飛哪些航線？', '點登機證左側的機場代碼，可選松山（TSA）或桃園（TPE）。每座機場都有飛往成田、羽田、大阪關西、沖繩那霸、福岡和札幌新千歲的虛構航班。'),
     ('如何保留照片？', '觀景時按下拍照，結算時點選相片即可下載。「旅行護照」裡的「攝影圖鑑」會在本機瀏覽器保存各景點最新一張照片，沒有上傳到伺服器。若瀏覽器不允許儲存，請在結算時直接下載。'),
     ('為什麼有分數卻沒破紀錄？', '使用自動觀光、療癒飛行、途中開啟自動穿環，或從跳關選單切換階段，都可以賺金幣，但不會更新個人或今日最佳成績。輕鬆飛行內建的自動起降不影響紀錄。'),
-    ('遊戲裡的地形是真的嗎？', '山脈與海岸參考 USGS、NOAA 的公開高程資料與 NASA Blue Marble 影像。城市和地標為遊戲場景，觀景航段會直接切換到拍照地點。'),
+    ('遊戲裡的地形是真的嗎？', '山脈與海岸參考 USGS、NOAA 的公開高程資料與 NASA Blue Marble 影像。部分觀景區及八座機場周邊採用 OpenStreetMap 道路與建築輪廓。缺少樓高時以建築面積估算，外牆、植栽與機場設施為模擬場景。'),
     ('資安航空是真的航空公司嗎？', '不是。「資安航空 SecTools Airlines」是 sectools.tw 為這款遊戲設計的虛構航空公司，與任何真實航空公司無關。'),
     ('怎麼解鎖支線？', '飛抵目的地就能累計里程，滿 650、1,700、2,120、2,600、3,500、4,800 公里會依序開放沖繩、大阪、羽田、福岡、成田與札幌的觀景支線。點「航線任務」切換行程。使用跳關選單不累計里程。'),
     ('進度會保存嗎？', '里程、紀念章、金幣、塗裝、成就與最佳分數會存在你這台裝置的瀏覽器中。換裝置或清除瀏覽器資料後會重新開始。'),
@@ -393,7 +395,7 @@ en_body = '''<section class="card"><h2>How to play</h2>
 <h3>Cinematic flight</h3><p>Watch the landscape with music, ambient sounds and automatic shots. Tap the screen or press I to restore the controls. The plane stays on autopilot until you take over.</p>
 <h3>Professional</h3><p>Manage the throttle, gear, flaps and autopilot along a full route. Use a keyboard and open the controls guide in the mode menu.</p></section>
 <section class="card"><h2>Destinations</h2><p>Casual and sightseeing flights include three short flybys. Start at Taipei 101 and continue to Tokyo Narita, Haneda, Osaka, Okinawa, Fukuoka or Sapporo. Each route has an optional fourth stop.</p>
-<p>Press C to change views. In the landmark view, tap the camera or press F for 100 points per stop. Wait for the gold zone to earn 300 instead. Your passport keeps the latest photo of each stop in this browser. Download favorites before clearing site data.</p><p>Landing earns a city stamp and mileage, including on automated flights. The stage jump menu disables both rewards. Open Itinerary to add a fourth stop. The detours unlock at 650 km for Okinawa, 1,700 for Osaka, 2,120 for Haneda, 2,600 for Fukuoka, 3,500 for Narita and 4,800 for Sapporo.</p></section>'''
+<p>Selected city scenes and airport surroundings use <a href="/tiles/streets/">OpenStreetMap street and building data</a> with estimated heights where necessary. Press C to change views. In the landmark view, tap the camera or press F for 100 points per stop. Wait for the gold zone to earn 300 instead. Your passport keeps the latest photo of each stop in this browser. Download favorites before clearing site data.</p><p>Landing earns a city stamp and mileage, including on automated flights. The stage jump menu disables both rewards. Open Itinerary to add a fourth stop. The detours unlock at 650 km for Okinawa, 1,700 for Osaka, 2,120 for Haneda, 2,600 for Fukuoka, 3,500 for Narita and 4,800 for Sapporo.</p></section>'''
 route_en = '<section class="card"><h2>Six destinations from Taipei</h2>' + gallery(True) + '<p>Choose a guide to see the photo stops, practise the shutter timing and set up your flight. The classic itinerary has three stops. A detour adds a fourth once you reach its mileage requirement.</p></section>'
 route_en += en_body.split('</section>\n', 1)[1]
 route_en += '<section class="card"><h2>Which flight should I choose?</h2>' + ''.join(

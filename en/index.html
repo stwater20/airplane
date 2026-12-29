@@ -265,7 +265,7 @@
   }
   @media (max-width: 700px) { #fcu { top: 8px; right: 8px; transform: scale(.8); transform-origin: top right; } }
 </style>
-<link rel="stylesheet" href="assets/flight.css?v=20261229114716">
+<link rel="stylesheet" href="assets/flight.css?v=20261229121528">
 <link rel="stylesheet" href="/assets/terminal.css?v=5">
 <link rel="stylesheet" href="/assets/routes.css?v=2">
 <script defer src="/js/navigation.js?v=2"></script>
@@ -411,7 +411,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <small>Press <kbd>H</kbd> to show or hide</small>
 </div>
 <div id="fade"></div><div id="flash"></div>
-<div id="credits">Terrain: USGS SRTM/GMTED2010, NOAA ETOPO1 (Mapzen/AWS Terrain Tiles) · Imagery: NASA Blue Marble (NASA GIBS)</div>
+<div id="credits"><a class="osmCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> Terrain: USGS SRTM/GMTED2010, NOAA ETOPO1 (Mapzen/AWS Terrain Tiles) · Imagery: NASA Blue Marble (NASA GIBS)</div>
 
 <!-- terminal -->
 <main id="menu" class="home" data-city="NRT">
@@ -555,6 +555,8 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <h2>SecTools Airlines</h2>
   <p>Made by <a href="https://sectools.tw/tools">sectools.tw</a></p>
   <p>Terrain · USGS SRTM / GMTED2010, NOAA ETOPO1 (Mapzen / AWS Terrain Tiles)<br>Imagery · NASA Blue Marble (NASA GIBS)</p>
+  <p>Selected districts and airport surroundings use mapped streets and building footprints. Missing heights are estimated from footprint area. Façades and vegetation are simulated.</p>
+  <p>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://docs.protomaps.com/basemaps/downloads" target="_blank" rel="noopener">Protomaps</a><br><a href="/tiles/streets/" target="_blank" rel="noopener">Download street data · ODbL 1.0</a></p>
   <p>This game is unaffiliated with NASA, USGS and NOAA. For entertainment only. Never use it for navigation.</p>
 </dialog>
 <dialog id="guideEn" aria-label="How to play"><button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button><section class="card"><h2>How to play</h2>
@@ -696,6 +698,6 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <button class="btn gray" id="hangarClose">Done</button>
 </dialog>
 
-<script type="module" src="js/lobby.js?v=20261229114716"></script>
+<script type="module" src="js/lobby.js?v=20261229121528"></script>
 </body>
 </html>

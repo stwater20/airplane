@@ -1,43 +1,12 @@
 // 彩蛋：地標（台北 101、東京晴空塔）、巨型資安航空扭蛋、夜晚 UFO
-import { t as tr } from './terminal-text.js?v=20261229112318';
+import { t as tr } from './terminal-text.js?v=20261229114716';
 import * as THREE from 'three';
-import { toWorld } from './geo.js?v=20261229112318';
-import { runways, RUNWAY_Y } from './world.js?v=20261229112318';
-import { GEAR_H } from './aircraft.js?v=20261229112318';
+import { taipei101, skytree } from './structures.js?v=20261229114716';
+import { toWorld } from './geo.js?v=20261229114716';
+import { runways, RUNWAY_Y } from './world.js?v=20261229114716';
+import { GEAR_H } from './aircraft.js?v=20261229114716';
 
 const lam = (c, extra = {}) => new THREE.MeshLambertMaterial({ color: c, ...extra });
-
-function taipei101() {
-  const g = new THREE.Group();
-  const glass = lam(0x4f8a82), trim = lam(0xcfd8d4);
-  const base = new THREE.Mesh(new THREE.BoxGeometry(70, 60, 70), glass); base.position.y = 30; g.add(base);
-  const podium = new THREE.Mesh(new THREE.BoxGeometry(120, 20, 90), lam(0x9fb3ad)); podium.position.y = 10; g.add(podium);
-  // 八節上寬下窄的「竹節」
-  for (let i = 0; i < 8; i++) {
-    const seg = new THREE.Mesh(new THREE.CylinderGeometry(33, 25, 36, 4, 1), glass);
-    seg.rotation.y = Math.PI / 4; seg.position.y = 78 + i * 36; g.add(seg);
-    const ring = new THREE.Mesh(new THREE.CylinderGeometry(34, 34, 2, 4, 1), trim);
-    ring.rotation.y = Math.PI / 4; ring.position.y = 96 + i * 36; g.add(ring);
-  }
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(14, 22, 40, 4), glass); top.rotation.y = Math.PI / 4; top.position.y = 388; g.add(top);
-  const spire = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 3, 100, 6), trim); spire.position.y = 458; g.add(spire);
-  return g;
-}
-
-function skytree() {
-  const g = new THREE.Group();
-  const white = lam(0xe8eef3, {emissive:0x4e6993}), deck = lam(0x8fb6d6, {emissive:0xe5aff2});
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(9, 34, 450, 3), white); shaft.position.y = 225; g.add(shaft);
-  const inner = new THREE.Mesh(new THREE.CylinderGeometry(7, 22, 450, 12), lam(0xc9d6e0)); inner.position.y = 225; g.add(inner);
-  for (const [y, r, h] of [[350, 22, 26], [450, 15, 14]]) { const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 24), deck); d.position.y = y; g.add(d); }
-  const glow = new THREE.MeshBasicMaterial({ color:0xfcb8dc });
-  for(let i=0;i<22;i++) {
-    const led = new THREE.Mesh(new THREE.TorusGeometry(32-i,1.65,4,16),glow);
-    led.position.y=20+i*20; led.rotation.x=Math.PI/2; g.add(led);
-  }
-  const spire = new THREE.Mesh(new THREE.CylinderGeometry(2, 6, 180, 8), white); spire.position.y = 545; g.add(spire);
-  return g;
-}
 
 function capsuleTex() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 256;

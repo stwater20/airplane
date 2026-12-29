@@ -1,6 +1,6 @@
 // 台灣上空即時航班。資料：adsb.lol（ODbL 1.0），經 Cloudflare Worker 代理（worker/live-proxy.js）
 /* global maplibregl */
-import { EN, say, LOCALE, FT, esc, fmt, AIRLINES, HOME, TYPES, AIRPORTS, BOARDS, PAGES, airlineOf, typeOf, parked, label, phaseOf, predict, track, feed } from './flights.js?v=20261229112318';
+import { EN, say, LOCALE, FT, esc, fmt, AIRLINES, HOME, TYPES, AIRPORTS, BOARDS, PAGES, airlineOf, typeOf, parked, label, phaseOf, predict, track, feed } from './flights.js?v=20261229114716';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const narrow = matchMedia('(max-width: 760px)');
 

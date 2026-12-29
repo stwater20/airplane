@@ -116,4 +116,6 @@ python3 -m http.server 8000
 
 執行 `node --test scripts/*.test.mjs` 可檢查主支線景點、沿途光影、升級門檻、舊存檔轉換、行程網址及全站搜尋資料，無需安裝額外套件。
 
+街景由 `js/blocks.js` 按各城市的固定種子配置。`js/architecture.js` 建立住宅與商辦，`js/structures.js` 繪製地標、航廈和塔台，`js/districts.js` 負責街道、樹木及燈光。重飛同一觀景點會看到相同的街廓。
+
 > 地形採 USGS、NOAA 高程資料及 NASA Blue Marble 影像。城市與地標為遊戲繪製，僅供娛樂，不可用於真實飛航。

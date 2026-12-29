@@ -1,8 +1,8 @@
 // 機場生活感：停機坪上的飛機、空橋、地勤車輛，以及另一條跑道上起降的飛機
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildAircraftModel, GEAR_H } from './aircraft.js?v=20261229112318';
-import { runways, RUNWAY_Y } from './world.js?v=20261229112318';
+import { buildAircraftModel, GEAR_H } from './aircraft.js?v=20261229114716';
+import { runways, RUNWAY_Y } from './world.js?v=20261229114716';
 
 const D2R = Math.PI / 180;
 const APRON_Y = 1.6;
@@ -35,12 +35,15 @@ function bakedParts() {
 export class Traffic {
   constructor(scene) {
     this.scene = scene;
-    const spots = [];
+    this.ramps = [];
     const bridges = [];
     this.vehicles = [];
     const q = new THREE.Quaternion(), m = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1);
 
     for (const r of runways) {
+      const spots = [], group = new THREE.Group();
+      this.ramps.push({ r, spots, group });
+      scene.add(group);
       const px = -r.dirZ, pz = r.dirX;               // 跑道右側（航廈方向）
       const hr = r.heading * D2R;
       // 停機位：機頭朝向航廈
@@ -62,14 +65,15 @@ export class Traffic {
     }
 
     // 停機坪飛機（Instanced）
-    for (const { mat, geo } of bakedParts()) {
+    for (const { mat, geo } of bakedParts()) for (const { spots, group } of this.ramps) {
       const im = new THREE.InstancedMesh(geo, mat.userData.livery ? new THREE.MeshLambertMaterial({ color: 0xffffff }) : mat, spots.length);
       spots.forEach((sp, i) => {
         q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), sp.yaw);
         im.setMatrixAt(i, m.compose(new THREE.Vector3(sp.x, APRON_Y + GEAR_H, sp.z), q, one));
         if (mat.userData.livery) im.setColorAt(i, new THREE.Color(sp.livery));
       });
-      scene.add(im);
+      im.userData.parked = true;
+      group.add(im);
     }
     // 空橋
     const bGeo = new THREE.BoxGeometry(4, 4, 34);
@@ -99,6 +103,13 @@ export class Traffic {
       const mesh = buildAircraftModel(LIVERIES[this.ai.length * 3]);
       scene.add(mesh);
       this.ai.push({ r, mesh, phase: 'dep', t: 0, s: -r.halfLen + 100, v: 0, h: 0, pitch: 0, delay: code === 'TPE' ? 6 : 0 });
+    }
+  }
+
+  // A single world-sized batch would submit every airport on each frame.
+  setView(pos) {
+    for (const { r, group } of this.ramps) {
+      group.visible = (pos.x-r.cx)**2 + (pos.z-r.cz)**2 + pos.y**2 < 8450**2;
     }
   }
 

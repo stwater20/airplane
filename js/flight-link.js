@@ -1,5 +1,5 @@
 // Only public flight settings travel in a link. Milestones and collections stay local.
-import { DESTS, ORIGINS } from './geo.js?v=20261229112318';
+import { DESTS, ORIGINS } from './geo.js?v=20261229114716';
 const options = {
   origin: Object.keys(ORIGINS),
   dest: Object.keys(DESTS),

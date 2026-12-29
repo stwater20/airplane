@@ -1,9 +1,9 @@
 // 桃園機場特色：地勤揮手道別、機場招牌、塔台、首航布條、觀音海岸風機、機場捷運
 import * as THREE from 'three';
-import { snowy } from './snow.js?v=20261229112318';
-import { runways, RUNWAY_Y } from './world.js?v=20261229112318';
-import { buildAircraftModel, GEAR_H } from './aircraft.js?v=20261229112318';
-import { toWorld } from './geo.js?v=20261229112318';
+import { snowy } from './snow.js?v=20261229114716';
+import { runways, RUNWAY_Y } from './world.js?v=20261229114716';
+import { buildAircraftModel, GEAR_H } from './aircraft.js?v=20261229114716';
+import { toWorld } from './geo.js?v=20261229114716';
 
 
 function textTexture(lines, w, h, bg, fg, font) {
@@ -35,30 +35,15 @@ export class Taoyuan {
     const at = (s, lat, y = 0) => new THREE.Vector3(rw.cx, y, rw.cz).addScaledVector(dir, s).addScaledVector(right, lat);
     const s0 = -rw.halfLen * 0.45;                             // 玩家起點（與 aircraft.placeOnRunway 一致）
 
-    // ── 航廈招牌、塔台 ──
+    // ── 航廈招牌 ──
     const signTex = textTexture([['臺灣桃園國際機場', 92, '#ffffff'], ['TAOYUAN INTERNATIONAL AIRPORT', 54, '#9fd3ff']], 1024, 256, '#16324f', '#fff');
     for (const r of tpe) {
       const rr = new THREE.Vector3(-r.dirZ, 0, r.dirX);
       const sign = new THREE.Mesh(new THREE.PlaneGeometry(260, 65), new THREE.MeshBasicMaterial({ map: signTex }));
-      sign.position.set(r.cx, 0, r.cz).addScaledVector(rr, 538); sign.position.y = 34;
+      sign.position.set(r.cx, 0, r.cz).addScaledVector(rr, 526); sign.position.y = 34;
       sign.lookAt(sign.position.clone().sub(rr));
       scene.add(sign);
-      // 航廈弧形屋頂：半圓柱沿跑道方向，壓扁成拱形
-      const roofGeo = new THREE.CylinderGeometry(60, 60, r.halfLen * 2 * 0.48, 24, 1, false, 0, Math.PI);
-      roofGeo.scale(0.22, 1, 1);
-      roofGeo.rotateZ(Math.PI / 2);
-      const roof = new THREE.Mesh(roofGeo, snowy(new THREE.MeshLambertMaterial({ color: 0xdfe6ee })));
-      roof.rotation.y = Math.PI / 2 - r.heading * Math.PI / 180;
-      roof.position.set(r.cx, 22, r.cz).addScaledVector(rr, 600);
-      scene.add(roof);
     }
-    const towerPos = at(rw.halfLen * 0.25, 520);
-    const cab = new THREE.Mesh(new THREE.CylinderGeometry(13, 9, 9, 12), new THREE.MeshLambertMaterial({ color: 0x1d3c5c }));
-    cab.position.copy(towerPos).setY(74); scene.add(cab);
-    const cabRoof = new THREE.Mesh(new THREE.CylinderGeometry(9, 14, 3, 12), new THREE.MeshLambertMaterial({ color: 0xf0f0f0 }));
-    cabRoof.position.copy(towerPos).setY(80); scene.add(cabRoof);
-    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 14, 6), new THREE.MeshLambertMaterial({ color: 0xff3b30 }));
-    mast.position.copy(towerPos).setY(88); scene.add(mast);
 
     // ── 首航布條 ──
     const banner = new THREE.Mesh(new THREE.PlaneGeometry(60, 12),

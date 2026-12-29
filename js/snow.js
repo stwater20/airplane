@@ -42,7 +42,7 @@ export function snowy(material, amount = .9, frost = false) {
         snowNormal = mat3(instanceMatrix) * snowNormal;
       #endif
       vSnowUp = normalize((modelMatrix * vec4(snowNormal, 0.)).xyz + vec3(0., 1e-5, 0.)).y;`);
-    shader.fragmentShader = 'varying float vSnowUp;\nuniform float snowCover;\n' + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    shader.fragmentShader = 'varying float vSnowUp;\nuniform float snowCover;\n' + shader.fragmentShader.replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
       float snowTone = dot(diffuseColor.rgb, vec3(.3333)), snowMask = snowCover * ${amount.toFixed(2)} * ${frost ? '(.72 + .28 * vSnowUp)' : 'smoothstep(.4, .8, vSnowUp)'};
       ${frost ? 'totalEmissiveRadiance = mix(totalEmissiveRadiance, vec3(.05,.06,.08), snowMask);' : ''}
       diffuseColor.rgb = mix(diffuseColor.rgb, min(vec3(.86,.91,.96) * (.84 + .5 * snowTone), vec3(.96)), snowMask);`);

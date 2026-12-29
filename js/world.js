@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { cover, halo, snowy } from './snow.js?v=20261229112318';
-import { TOURS, COASTLINES, MOUNTAINS, AIRPORTS, EXTRA_CITIES, toWorld } from './geo.js?v=20261229112318';
+import { canopy, controlTower } from './structures.js?v=20261229114716';
+import { cover, halo, snowy } from './snow.js?v=20261229114716';
+import { COASTLINES, MOUNTAINS, AIRPORTS, toWorld } from './geo.js?v=20261229114716';
 
 export const RUNWAY_Y = 2.0;      // 跑道表面高度
 const LAND_Y = 1.0;
@@ -97,7 +98,7 @@ const concreteTex = () => canvasTexture(512, 512, (g, w, h) => {
 });
 // 草地：割草條紋＋深淺斑塊
 const grassTex = () => canvasTexture(512, 512, (g, w, h) => {
-  for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#62903f' : '#6f9d48'; g.fillRect(i * 64, 0, 64, h); }
+  for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#657f47' : '#68814b'; g.fillRect(i * 64, 0, 64, h); }
   for (let k = 0; k < 40; k++) {
     const x = Math.random() * w, y = Math.random() * h, r = 20 + Math.random() * 60;
     const gr = g.createRadialGradient(x, y, 0, x, y, r);
@@ -227,7 +228,7 @@ function cumulus() {
 }
 
 // 手工地形（真實地形載入失敗時的備援）
-const legacy = { land: [], mountains: [], cities: null, cityLights: null };
+const legacy = { land: [], mountains: [] };
 
 export function buildWorld(scene) {
   // 天空與霧
@@ -404,6 +405,7 @@ export function buildWorld(scene) {
   }
 
   // 機場
+  const airfields=[];
   const grassMat = snowy(new THREE.MeshLambertMaterial({ map: grassTex() }), .96);
   const apronMat = snowy(new THREE.MeshLambertMaterial({ map: concreteTex() }), .42);
   const taxiMat = snowy(new THREE.MeshLambertMaterial({ map: taxiTex() }), .22);
@@ -418,12 +420,15 @@ export function buildWorld(scene) {
       const dirX = Math.sin(hr), dirZ = -Math.cos(hr);
       const rot = -hr; // 繞 Y 軸，使 -Z 指向跑道方向
 
+      const field=new THREE.Group();
+      scene.add(field);
+      airfields.push({field,c});
       const gW = 1300, gL = rw.length + 1600;
-      const grass = new THREE.Mesh(scaleUV(new THREE.PlaneGeometry(gW, gL), gW / 96, gL / 96), grassMat);
+      const grass = new THREE.Mesh(scaleUV(new THREE.PlaneGeometry(gW, gL), gW / 243, gL / 531), grassMat);
       grass.rotation.set(-Math.PI / 2, 0, rot);
       grass.position.set(c.x - dirZ * 120, LAND_Y + 0.4 - rwIndex * 0.1, c.z + dirX * 120);
       grass.receiveShadow = true;
-      scene.add(grass);
+      field.add(grass);
 
       let [a, b] = rw.id.split('/');
       if (Math.abs(((parseInt(a, 10) * 10 - rw.heading + 540) % 360) - 180) > 90) [a, b] = [b, a];
@@ -432,13 +437,13 @@ export function buildWorld(scene) {
       strip.rotation.set(-Math.PI / 2, 0, rot);
       strip.position.set(c.x, RUNWAY_Y, c.z);
       strip.receiveShadow = true;
-      scene.add(strip);
+      field.add(strip);
       // 跑道肩（淺色鋪面）
       const shoulder = new THREE.Mesh(new THREE.PlaneGeometry(rw.width + 16, rw.length + 60), snowy(new THREE.MeshLambertMaterial({ color: 0x8a8b86 }), .7));
       shoulder.rotation.set(-Math.PI / 2, 0, rot);
       shoulder.position.set(c.x, RUNWAY_Y - 0.15, c.z);
       shoulder.receiveShadow = true;
-      scene.add(shoulder);
+      field.add(shoulder);
 
       // 機坪與航廈
       const px = -dirZ, pz = dirX; // 右側法向
@@ -446,7 +451,7 @@ export function buildWorld(scene) {
       apron.rotation.set(-Math.PI / 2, 0, rot);
       apron.position.set(c.x + px * 350, LAND_Y + 0.6, c.z + pz * 350);
       apron.receiveShadow = true;
-      scene.add(apron);
+      field.add(apron);
       // 滑行道：從跑道連到停機坪（三條），加上停止線
       for (const f of [-0.36, 0, 0.36]) {
         const tl = 150 - (rw.width / 2 + 4);
@@ -455,7 +460,7 @@ export function buildWorld(scene) {
         const sAl = f * rw.length, mid = rw.width / 2 + 4 + tl / 2;
         tw.position.set(c.x + dirX * sAl + px * mid, LAND_Y + 0.75, c.z + dirZ * sAl + pz * mid);
         tw.receiveShadow = true;
-        scene.add(tw);
+        field.add(tw);
         for (let k = 0; k <= tl; k += 30) for (const side of [-1, 1]) {
           const lx = c.x + dirX * (sAl + side * 13) + px * (rw.width / 2 + 4 + k), lz = c.z + dirZ * (sAl + side * 13) + pz * (rw.width / 2 + 4 + k);
           addLight('b', lx, LAND_Y + 1.1, lz, 0.7);
@@ -470,13 +475,11 @@ export function buildWorld(scene) {
       term.rotation.y = rot;
       term.position.set(c.x + px * 600, 11, c.z + pz * 600);
       term.castShadow = true; term.receiveShadow = true;
-      scene.add(term);
-      const eave = new THREE.Mesh(new THREE.BoxGeometry(136, 1.2, tL + 12), snowy(new THREE.MeshLambertMaterial({ color: 0xe4e7eb })));
-      eave.rotation.y = rot; eave.position.set(c.x + px * 600, 22.6, c.z + pz * 600); eave.castShadow = true;
-      scene.add(eave);
-      const tower = new THREE.Mesh(new THREE.CylinderGeometry(6, 8, 70, 8), new THREE.MeshLambertMaterial({ color: 0xe0e0e0 }));
-      tower.position.set(c.x + px * 520 + dirX * rw.length * 0.25, 35, c.z + pz * 520 + dirZ * rw.length * 0.25);
-      scene.add(tower);
+      field.add(term);
+      term.add(canopy(tL));
+      const tower = controlTower();
+      tower.position.set(c.x + px * 520 + dirX * rw.length * 0.25, 0, c.z + pz * 520 + dirZ * rw.length * 0.25);
+      field.add(tower);
 
       // 跑道燈與進場燈
       const halfLen = rw.length / 2, halfWid = rw.width / 2;
@@ -499,7 +502,7 @@ export function buildWorld(scene) {
     }
   }
 
-  const bulb = new THREE.SphereGeometry(0.42, 8, 6);
+  const bulb = new THREE.IcosahedronGeometry(0.42, 0);
   const lightColors = { w: 0xffffee, r: 0xff3020, g: 0x30ff60, b: 0x3a7bff };
   for (const [kind, list] of Object.entries(lights)) {
     const im = new THREE.InstancedMesh(bulb, new THREE.MeshBasicMaterial({ color: lightColors[kind] }), list.length);
@@ -510,57 +513,6 @@ export function buildWorld(scene) {
 
   const runwayGlow = halo(Object.entries(lights).flatMap(([kind, list]) => list.map(([x, y, z, sc]) => [x, y, z, lightColors[kind], kind === 'b' ? 5 : 7 + sc * 2])));
   scene.add(runwayGlow);
-
-  // 城市（InstancedMesh）
-  const cityList = [...Object.values(AIRPORTS).map((a) => a.city), ...EXTRA_CITIES];
-  let total = 0;
-  for (const cy of cityList) total += cy.count;
-  const bGeo = new THREE.BoxGeometry(1, 1, 1);
-  bGeo.translate(0, 0.5, 0);
-  const bMat = snowy(new THREE.MeshLambertMaterial({ color: 0xffffff }));
-  const inst = new THREE.InstancedMesh(bGeo, bMat, total);
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
-  const col = new THREE.Color();
-  let idx = 0;
-  const lightPts = [];
-  // Custom districts own the buildings beside the sightseeing cameras.
-  const views = [TOURS.HND[1],TOURS.HND[2],TOURS.CTS[2],TOURS.FUK[2]].map(stop=>toWorld(stop.lon, stop.lat));
-  const nearRunway = (x, z) => runways.some((r) => {
-    const dx = x - r.cx, dz = z - r.cz;
-    const along = dx * r.dirX + dz * r.dirZ;
-    const across = dx * -r.dirZ + dz * r.dirX;
-    return Math.abs(along) < r.halfLen + 3000 && Math.abs(across) < 1200;
-  });
-  for (const cy of cityList) {
-    const c = toWorld(cy.lon, cy.lat);
-    for (let i = 0; i < cy.count; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const rad = Math.sqrt(Math.random()) * cy.radius;
-      const x = c.x + Math.cos(ang) * rad, z = c.z + Math.sin(ang) * rad;
-      if (nearRunway(x, z) || views.some(v => (v.x-x)**2+(v.z-z)**2 < 1850**2)) { s.set(0, 0, 0); } else {
-        const centre = 1 - rad / cy.radius;
-        const h = 8 + Math.random() * 30 + Math.pow(Math.random(), 3) * 180 * centre;
-        s.set(30 + Math.random() * 50, h, 30 + Math.random() * 50);
-      }
-      p.set(x, LAND_Y, z);
-      if (s.x > 0 && i % 2 === 0) lightPts.push(x, LAND_Y + 6 + Math.random() * 20, z);
-      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random() * Math.PI);
-      m4.compose(p, q, s);
-      inst.setMatrixAt(idx, m4);
-      const g = 0.6 + Math.random() * 0.35;
-      inst.setColorAt(idx, col.setRGB(g, g * 0.98, g * 0.95));
-      idx++;
-    }
-  }
-  scene.add(inst);
-  legacy.cities = inst;
-  // 夜晚城市燈光
-  const cityGeo = new THREE.BufferGeometry();
-  cityGeo.setAttribute('position', new THREE.Float32BufferAttribute(lightPts, 3));
-  const cityLights = new THREE.Points(cityGeo, new THREE.PointsMaterial({ color: 0xffcf85, size: 22, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending }));
-  cityLights.visible = false;
-  legacy.cityLights = cityLights;
-  scene.add(cityLights);
 
   // 雲（Instanced billboard）
   // 讓雲層分布在飛機周圍，不用繪製整段航路上數千公里外的雲。
@@ -658,13 +610,12 @@ export function buildWorld(scene) {
       seaMat.uniforms.deep.value.set(P.deep); seaMat.uniforms.skyCol.value.set(P.bottom);
       seaMat.uniforms.sunDir.value.copy(this.sunDir); seaMat.uniforms.sunCol.value.set(P.sunCol); seaMat.uniforms.sunInt.value = P.sunI / 2.4;
       cloudMat.uniforms.lit.value.set(P.lit); cloudMat.uniforms.shade.value.set(P.shade);
-      cityLights.visible = runwayGlow.visible = P.city;
+      runwayGlow.visible = P.city;
       runwayGlow.material.opacity = mode === 'night' ? .9 : .45;
-      cityLights.material.opacity = mode === 'night' ? 0.95 : 0.35;
       this.exposure = P.exposure;
       // 雨天：天空與海面變灰暗、能見度降低、陽光減弱
       const rain = rainLevel;
-      scene.fog.near = 2200 - 1300*rain; scene.fog.far = 76000 - 40000*rain;
+      scene.fog.near = 1100 - 740*rain; scene.fog.far = 34600 - 17400*rain;
       if (rain) {
         const gray = new THREE.Color(mode === 'night' ? 0x0a0e16 : 0x6d7682);
         skyMat.uniforms.top.value.lerp(gray, .75*rain); skyMat.uniforms.bottom.value.lerp(gray, .6*rain);
@@ -681,7 +632,7 @@ export function buildWorld(scene) {
       if (snow) {
         const W = WINTER_SKY[mode] || WINTER_SKY.day, k = .88*snow, tint = new THREE.Color();
         const blend = (target, hex, amount = k) => target.lerp(tint.set(hex), amount);
-        scene.fog.near -= 1500*snow; scene.fog.far -= 34000*snow;
+        scene.fog.near -= 790*snow; scene.fog.far -= 15900*snow;
         blend(skyMat.uniforms.top.value, W.top); blend(skyMat.uniforms.bottom.value, W.bottom);
         skyMat.uniforms.stars.value *= 1-.75*snow; skyMat.uniforms.sunSize.value *= 1-.4*snow;
         blend(scene.fog.color, W.fog); scene.background.copy(skyMat.uniforms.bottom.value);
@@ -690,6 +641,9 @@ export function buildWorld(scene) {
         blend(seaMat.uniforms.deep.value, W.sea, .7*snow);
         seaMat.uniforms.skyCol.value.copy(scene.fog.color); seaMat.uniforms.sunInt.value *= 1-.4*snow;
       }
+    },
+    setView(pos) {
+      for(const {c,field} of airfields) field.visible=(pos.x-c.x)**2+(pos.z-c.z)**2 < 43500**2;
     },
     setWeather(w) { this.weather = w; },
     update(t, dt) {
@@ -702,22 +656,10 @@ export function buildWorld(scene) {
         this.setTime(this.mode, ease(this.rainLevel, wet), ease(this.snowLevel, cold));
       }
     },
-    // 真實地形就緒：隱藏手工陸地與山，把建築與城市燈光放到地形高度上
+    // 真實地形就緒：隱藏手工陸地與山
     useTerrain(heightAt) {
       provider = heightAt;
       for (const m of [...legacy.land, ...legacy.mountains]) m.visible = false;
-      const inst = legacy.cities, mm = new THREE.Matrix4(), pp = new THREE.Vector3(), qq = new THREE.Quaternion(), ss = new THREE.Vector3();
-      const neighborhoods = [toWorld(139.8107,35.7101),toWorld(121.5645,25.034),toWorld(135.187,34.68)];
-      for (let i = 0; i < inst.count; i++) {
-        inst.getMatrixAt(i, mm); mm.decompose(pp, qq, ss);
-        pp.y = heightAt(pp.x, pp.z) + 0.5;
-        if (pp.y < .6 || neighborhoods.some(p=>Math.hypot(pp.x-p.x,pp.z-p.z)<3200)) ss.setScalar(0);
-        inst.setMatrixAt(i, mm.compose(pp, qq, ss));
-      }
-      inst.instanceMatrix.needsUpdate = true;
-      const lp = legacy.cityLights.geometry.attributes.position;
-      for (let i = 0; i < lp.count; i++) lp.setY(i, heightAt(lp.getX(i), lp.getZ(i)) + 12 + (i % 7) * 3);
-      lp.needsUpdate = true;
     },
   };
   env.setTime('day');

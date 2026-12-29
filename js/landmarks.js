@@ -1,7 +1,11 @@
 // 觀景航段的近景。每個街區與橋體以實例繪製，遠離鏡頭時整組剔除。
 import * as THREE from 'three';
-import { snowy } from './snow.js?v=20261229112318';
-import { toWorld, TOURS } from './geo.js?v=20261229112318';
+import { architecture, finishFor } from './architecture.js?v=20261229114716';
+import { randomStream } from './blocks.js?v=20261229114716';
+import { lattice, quayside } from './structures.js?v=20261229114716';
+import { neighborhoods } from './districts.js?v=20261229114716';
+import { snowy } from './snow.js?v=20261229114716';
+import { toWorld, TOURS } from './geo.js?v=20261229114716';
 
 function blocks(parts, material) {
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(), material, parts.length);
@@ -103,7 +107,34 @@ function riverside() {
   return group;
 }
 
-function kobeHarbor(material) {
+function waterfront(build,count,rows,spacing,start,seed){
+  const rand=randomStream(seed), lots=[];
+  const units=['arc','loft','garden','crown','office','sail','avenue','spire'];
+  for(let i=-count;i<=count;i++) for(let j=0;j<rows;j++){
+    const kind=units[Math.floor(rand()*units.length)];
+    const h=(['loft','garden','avenue'].includes(kind)?47:113)*(.55+rand());
+    lots.push({x:i*spacing+10*(rand()-.5),z:start-j*78,y:12,w:46+rand()*22,
+      d:42+rand()*22,h,angle:0,kind,color:finishFor(kind,rand)});
+  }
+  return build(lots);
+}
+
+function promenade(width, z, y) {
+  const rand=randomStream(width);
+  const count=Math.floor(width/18)*2;
+  const trees=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),
+    snowy(new THREE.MeshLambertMaterial(),.8,true),count);
+  const m=new THREE.Matrix4();
+  for(let i=0;i<count;i++) {
+    const r=5+rand()*7;
+    trees.setMatrixAt(i,m.makeScale(r*1.21,r*1.47,r).setPosition(
+      Math.floor(i/2)*18-width/2,y+r*.85,z+i%2*21+rand()*6));
+    trees.setColorAt(i,new THREE.Color([0x3e7049,0x365b36,0x6d8f54,0x344e2d][i%4]));
+  }
+  return trees;
+}
+
+function kobeHarbor(build) {
   const p = toWorld(135.187,34.68);
   const port = new THREE.Group();
   port.position.set(p.x,0,p.z);
@@ -115,13 +146,12 @@ function kobeHarbor(material) {
     for (let j=0;j<6;j++) blocksOnShore.push([x-65,15,45+j*23,42,10,14,[0xa94d33,0x4060aa,0xe6d9c4][j%3]]);
     for (let i=-8;i<=8;i++) lamps.push([x+i*11,15,205,4,3,4,0xffbe72]);
   }
-  const skyline=[];
-  for(let i=-20;i<=20;i++) for(let j=0;j<14;j++) {
-    const x=i*87+21*Math.sin(i*j), h=35+127*(Math.cos(19*i+7*j)*.5+.5)**3;
-    skyline.push([x,h/2,-240-j*70,56,h,47,0x96a5bd]);
-  }
+  port.add(waterfront(build,20,14,87,-245,597),promenade(3540,-165,13));
+  const crane=quayside([-1140,760],349);
+  crane.position.z=-412;
+  port.add(crane);
   for(let n=0;n<9;n++) blocksOnShore.push([159+n*12,19,-38,16,85-n*7,52,0xdce5dd,-.25]);
-  port.add(blocks(skyline,material),blocks(blocksOnShore,new THREE.MeshLambertMaterial()),blocks(lamps,new THREE.MeshBasicMaterial()));
+  port.add(blocks(blocksOnShore,new THREE.MeshLambertMaterial()),blocks(lamps,new THREE.MeshBasicMaterial()));
   const tower = new THREE.Group();
   const red = new THREE.MeshLambertMaterial({color:0xbf3b23,emissive:0xf61e09,emissiveIntensity:1.12,toneMapped:false});
   const white = new THREE.MeshBasicMaterial({color:0xffdeae});
@@ -185,40 +215,6 @@ function towerMaterial() {
   return { material, night };
 }
 
-// 在城市中心沿街廓放置高低錯落的樓群。保持固定亂數種子，重飛仍能找到相同街口。
-function city(center, heightAt, material, seed, district) {
-  const rand = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296);
-  const buildings = [];
-  const colors = [0xd2dce1, 0xa0b5c9, 0xc7bfac, 0x85a6c4, 0xbacbdd, 0xe2ded5];
-  for (let i = -30; i <= 30; i++) {
-    for (let j = -30; j <= 30; j++) {
-      const r = Math.hypot(i, j);
-      if (r < 2.2 || r > 30 || rand() < .065) continue;
-      const x = (i + Math.floor(i / 3) * .32) * 78;
-      const z = (j + Math.floor(j / 3) * .32) * 78;
-      // Keep the park, waterfront and flyby sight lines open.
-      if (district && r>23) continue;
-      if (district==='CTS' && Math.abs(z)<100 && x<0) continue;
-      if (district==='FUK' && z < -90) continue;
-      if (district==='bay' && (.53*x+.85*z > -235 || r<6)) continue;
-      const riverZ = center.z + z - bank.z;
-      if (Math.abs(riverZ) < 2360 && Math.abs(center.x + x - bank.x - bend(riverZ)) < 212) continue;
-      const ground = heightAt(center.x + x, center.z + z);
-      if (ground > 180 || (district && ground <= 0)) continue;
-      const tall = rand() ** 4 * (1 - r / 32);
-      const h = 16 + 34 * rand() + tall * (district === 'CTS' ? 52 : district ? 99 : 178);
-      const width = 31 + rand() * 34;
-      buildings.push([x, ground + h / 2 - 6, z, width, h + 12, 29 + rand() * 35, colors[Math.floor(rand() * colors.length)]]);
-      if (tall > .22) buildings.push([x, ground + h + 4, z, width * .65, 10, 20, 0x8295a1]);
-    }
-  }
-  const mesh = blocks(buildings, material);
-  mesh.position.set(center.x, 0, center.z);
-  return mesh;
-}
-
-// Lattice faces use two crossed instanced meshes. The light bands and observation decks
-// retain their silhouettes at the sightseeing camera's distance.
 function lookout(stop, heightAt, material) {
   const {x,z} = toWorld(stop.lon,stop.lat);
   const site = new THREE.Group();
@@ -235,39 +231,16 @@ function lookout(stop, heightAt, material) {
       const edge=new THREE.Group();
       edge.rotation.y=i*2*Math.PI/3;
       const strips=[];
-      for(let j=0;j<14;j++) strips.push([0,12+15*j,14,46,1.4,1.6,0xb0d9e5]);
-      strips.push([0,130,14,47,6,3,white],[0,218,14,47,4,3,white]);
+      for(let j=0;j<14;j++) strips.push([0,12+15*j,-15+j*.13,47,1.1,1.2,0x8ab9cc]);
+      for(let j=-2;j<=2;j++) strips.push([j*10,113,-14.8,1.25,226,2,0x335d74]);
+      strips.push([0,130,-15,49,6,3,white],[0,218,-14,47,4,3,white]);
       edge.add(blocks(strips,glow));
       site.add(edge);
     }
     light.push([0,230,0,3,22,3,white],[0,242,0,3,4,3,red]);
   } else {
     const north = stop.name === '札幌電視塔';
-    const foot = north ? 31 : 51;
-    const height = north ? 111 : 246;
-    const struts = [];
-    const width = i => 5 + (foot - 5) * (1-i/12)**2;
-    const dy=height/12;
-    for (let i=0;i<12;i++) {
-      const a=width(i), b=width(i+1), y=(i+.5)*dy;
-      for (const side of [-1,1]) {
-        struts.push([side*(a+b)/2,y,0,4,Math.hypot(dy,a-b)+1,4,red,side*Math.atan2(a-b,dy)]);
-        struts.push([side*(a-b)/2,y,0,2,Math.hypot(dy,a+b),2,i%3?red:amber,side*Math.atan2(a+b,dy)]);
-      }
-      if(i) struts.push([0,i*dy,0,2*a,2,2,red]);
-    }
-    for(const angle of [0,Math.PI/2]){
-      const face=blocks(struts,glow);
-      face.rotation.y=angle;
-      site.add(face);
-    }
-    for (const y of north?[68,90]:[145,243]) {
-      const size=north ? (y<80?29:24) : (y<160?43:24);
-      solid.push([0,y,0,size,15,size,0x344056]);
-      for(const offset of [-6,1,6]) light.push([0,y+offset,0,size+2,3,size+2,white]);
-    }
-    const antenna=(north?148:333)-height;
-    for(let i=0;i<9;i++) light.push([0,height+(i+.5)*antenna/9,0,6-i*.5,antenna/9,6-i*.5,i%2?white:red]);
+    site.add(lattice(north));
     if (north) {
       for(let i=0;i<23;i++){
         const dx=-70-i*45;
@@ -277,19 +250,21 @@ function lookout(stop, heightAt, material) {
     }
   }
   if(solid.length) site.add(blocks(solid,material));
-  site.add(blocks(light,glow));
+  if(light.length) site.add(blocks(light,glow));
   return site;
 }
 
-function yokohama(material) {
+function yokohama(material,build) {
   const p=toWorld(139.632,35.456);
   const harbor=new THREE.Group();
   harbor.position.set(p.x,0,p.z);
   harbor.rotation.y=.56;
   const skyline=[[0,5,0,1930,18,740,0x607687]];
-  for(let i=-12;i<=12;i++){
-    const h=42+105*(.5+.5*Math.sin(i*15))**2;
-    skyline.push([80*i,h/2,-190,66,h,76,0x8ca3bc]);
+  harbor.add(waterfront(build,11,1,82,-182,316),quayside([-793,710],338),
+    promenade(1860,-113,14),promenade(1860,310,14));
+  for(const z of [93,259,292]){
+    skyline.push([0,14.4,z,1905,1,23,0x334850]);
+    for(let i=-36;i<=36;i++) skyline.push([i*26,15.2,z,12,.5,1.7,0xf3e7ba]);
   }
   for(const side of [-1,1]) {
     skyline.push([255+side*31,150,0,52,299,75,0x91a7bd]);
@@ -335,26 +310,26 @@ export function landmarks(scene) {
   for (let x=-1980;x<=1980;x+=24) lights.push([x,86,24,5,5,5,0xffc577],[x,86,-24,5,5,5,0xffeab3]);
   const bridgeLights = blocks(lights, new THREE.MeshBasicMaterial({ toneMapped:false }));
   bridge.add(bridgeLights);
-  const { port, wheel } = kobeHarbor(material);
-  const { harbor, wheel:bayWheel } = yokohama(material);
+  const build=architecture(night);
+  const { port, wheel } = kobeHarbor(build);
+  const { harbor, wheel:bayWheel } = yokohama(material,build);
+  const towns = neighborhoods(scene,night,build);
   const districts = [bridge,riverside(),port,harbor];
   function populate(heightAt) {
     const first=districts.length;
     for(const dest of ['HND','FUK','CTS']) {
       const stop=TOURS[dest].at(-1);
-      districts.push(lookout(stop,heightAt,material),
-        city(toWorld(stop.lon,stop.lat),heightAt,material,Math.round(stop.lon*1000),dest));
+      districts.push(lookout(stop,heightAt,material));
     }
-    districts.push(city(toWorld(139.632,35.456),heightAt,material,532,'bay'));
-    districts.push(city(toWorld(121.5645, 25.034), heightAt, material, 101),
-      city(toWorld(139.8107, 35.7101), heightAt, material, 634));
+    towns.populate(heightAt);
     scene.add(...districts.slice(first));
   }
   scene.add(...districts);
   return {
     populate,
-    update(camera, mode, dt) {
+    update(camera, mode, dt, terrain) {
       night.value = mode === 'day' ? 0 : mode === 'night' ? 1.04 : .35;
+      towns.update(camera,terrain);
       if (port.visible) wheel.rotation.z += dt * .035;
       if (harbor.visible) bayWheel.rotation.z += dt * .045;
       bridgeLights.visible = mode !== 'day';

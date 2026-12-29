@@ -1,8 +1,8 @@
-import { t as tr } from './terminal-text.js?v=20261229105738';
-import { COASTLINES, ROUTE, toLonLat } from './geo.js?v=20261229105738';
-import { FLAP_NAMES, GEAR_H } from './aircraft.js?v=20261229105738';
-import { terrainHeight } from './world.js?v=20261229105738';
-import { wrap180 } from './autopilot.js?v=20261229105738';
+import { t as tr } from './terminal-text.js?v=20261229112318';
+import { COASTLINES, ROUTE, toLonLat } from './geo.js?v=20261229112318';
+import { FLAP_NAMES, GEAR_H } from './aircraft.js?v=20261229112318';
+import { terrainHeight } from './world.js?v=20261229112318';
+import { wrap180 } from './autopilot.js?v=20261229112318';
 
 const R2D = 180 / Math.PI;
 const GREEN = '#3dff8a', CYAN = '#4fe3ff', MAG = '#ff5cf0', AMBER = '#ffb52e', WHITE = '#f4f7fb';
@@ -82,7 +82,7 @@ export class HUD {
     if (ils && ils.dist > -500 && ils.dist < 60000 && Math.abs(wrap180(att.heading - ils.r.heading)) < 90) {
       this.ilsDiamonds(g, cx, cy, ils, 150 * S);
       g.fillStyle = MAG; g.font = `${13 * S}px ui-monospace, monospace`; g.textAlign = 'left';
-      g.fillText(`ILS 34L  ${(ils.dist / 1852).toFixed(1)} NM`, cx - 150 * S, cy - 160 * S);
+      g.fillText(`ILS ${ils.r.ils}  ${(ils.dist / 1852).toFixed(1)} NM`, cx - 150 * S, cy - 160 * S);
     }
     // 無線電高度
     const ra = (ac.pos.y - GEAR_H - Math.max(2, terrainHeight(ac.pos.x, ac.pos.z))) * 3.28084;
@@ -287,8 +287,8 @@ export class HUD {
     if (apple) g.roundRect(x0, y0, size, size, 22); else g.rect(x0, y0, size, size);
     g.fill(); g.clip();
     const me = toLonLat(ac.pos.x, ac.pos.z);
-    const spanDeg = [24, 8, 2, 0.5][this.mapZoom];
-    const cxm = this.mapZoom === 0 ? 131 : me.lon, cym = this.mapZoom === 0 ? 30.3 : me.lat;
+    const spanDeg = [ap.dest === 'CTS' ? 27 : 24, 8, 2, 0.5][this.mapZoom];
+    const cxm = this.mapZoom === 0 ? 131 : me.lon, cym = this.mapZoom === 0 ? (ap.dest === 'CTS' ? 33.8 : 30.3) : me.lat;
     const k = size / spanDeg;
     const P = (lon, lat) => [x0 + size / 2 + (lon - cxm) * k * Math.cos(30 * Math.PI / 180), y0 + size / 2 - (lat - cym) * k];
     g.fillStyle = apple ? '#3d4a3c' : '#2e4b2a'; g.strokeStyle = apple ? 'rgba(255,255,255,0.18)' : '#6f8f5a'; g.lineWidth = 1;

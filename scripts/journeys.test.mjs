@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CHAPTERS, GUIDES, itinerary, lightAt, rank } from '../js/journeys.js';
 
-test('三條主線各有三站，支線只插入一站，十個景點都有導覽', () => {
+test('六條主線各有三站，支線只插入一站，十八個景點都有導覽', () => {
   const names = new Set();
   for (const [code, chapter] of Object.entries(CHAPTERS)) {
     const main = itinerary(code, false);
@@ -17,11 +17,14 @@ test('三條主線各有三站，支線只插入一站，十個景點都有導�
     assert.deepEqual(branch, main);
     assert.deepEqual(itinerary(code, false), main);
   }
-  assert.equal(names.size, 10);
+  assert.equal(names.size, 18);
 });
 
 test('支線依行程切換光線，降落時沿用最後一站的時段', () => {
   const times = {
+    HND: ['day','day','sunset','night'],
+    FUK: ['day','day','day','sunset'],
+    CTS: ['day','day','sunset','night'],
     NRT: ['day', 'day', 'sunset', 'night'],
     KIX: ['day', 'day', 'sunset', 'night'],
     OKA: ['dawn', 'dawn', 'day', 'sunset'],
@@ -67,8 +70,8 @@ test('舊版每個城市只補登一次，重新載入不重複給里程或任�
   const { progress } = await import('../js/progress.js?upgrade');
   assert.equal(progress.data.passport.km, 650);
   assert.equal(progress.data.passport.stamps.OKA.count, 1);
-  assert.deepEqual(progress.arrive('KIX', false, ['low']).unlocked[0], CHAPTERS.KIX);
-  assert.deepEqual(progress.arrive('KIX', true, ['low', 'explore']).unlocked[0], CHAPTERS.NRT);
+  assert.deepEqual(progress.arrive('KIX', false, ['low']).unlocked, [CHAPTERS.KIX, CHAPTERS.HND]);
+  assert.deepEqual(progress.arrive('KIX', true, ['low', 'explore']).unlocked, [CHAPTERS.FUK, CHAPTERS.NRT]);
   const { progress: restored } = await import('../js/progress.js?reload');
   assert.deepEqual(restored.data, progress.data);
   const { coins, best, passport } = restored.data;

@@ -1,7 +1,7 @@
 // 額外場景：海上船隻與航跡、落地輪胎煙、夜間進場「兔子燈」
 import * as THREE from 'three';
-import { ROUTES, toWorld } from './geo.js?v=20261229105738';
-import { runways, RUNWAY_Y } from './world.js?v=20261229105738';
+import { ROUTES, toWorld } from './geo.js?v=20261229112318';
+import { runways, RUNWAY_Y } from './world.js?v=20261229112318';
 
 function softTex() {
   const c = document.createElement('canvas'); c.width = c.height = 64;
@@ -44,7 +44,10 @@ export class Scenery {
     this.night = false;
 
     // ── 目的地機場航廈招牌 ──
-    const SIGNS = { NRT: ['成田国際空港', 'NARITA INTERNATIONAL AIRPORT'], KIX: ['関西国際空港', 'KANSAI INTERNATIONAL AIRPORT'], OKA: ['那覇空港', 'NAHA AIRPORT'] };
+    const SIGNS = {
+      TSA:['臺北松山機場','TAIPEI SONGSHAN AIRPORT'], HND:['東京国際空港','HANEDA AIRPORT'],
+      FUK:['福岡空港','FUKUOKA AIRPORT'], CTS:['新千歳空港','NEW CHITOSE AIRPORT'],
+      NRT: ['成田国際空港', 'NARITA INTERNATIONAL AIRPORT'], KIX: ['関西国際空港', 'KANSAI INTERNATIONAL AIRPORT'], OKA: ['那覇空港', 'NAHA AIRPORT'] };
     for (const [code, [jp, en]] of Object.entries(SIGNS)) {
       const r = runways.find((x) => x.airport === code);
       if (!r) continue;

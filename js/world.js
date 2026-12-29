@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { cover, halo, snowy } from './snow.js?v=20261229105738';
-import { COASTLINES, MOUNTAINS, AIRPORTS, EXTRA_CITIES, toWorld } from './geo.js?v=20261229105738';
+import { cover, halo, snowy } from './snow.js?v=20261229112318';
+import { TOURS, COASTLINES, MOUNTAINS, AIRPORTS, EXTRA_CITIES, toWorld } from './geo.js?v=20261229112318';
 
 export const RUNWAY_Y = 2.0;      // 跑道表面高度
 const LAND_Y = 1.0;
@@ -409,11 +409,10 @@ export function buildWorld(scene) {
   const taxiMat = snowy(new THREE.MeshLambertMaterial({ map: taxiTex() }), .22);
   const facade = facadeTex();
   const roofMat = snowy(new THREE.MeshLambertMaterial({ color: 0x8f969f }));
-  let rwIndex = 0;
   const lights = { w: [], r: [], g: [], b: [] };
   const addLight = (kind, x, y, z, sc = 1) => lights[kind].push([x, y, z, sc]);
   for (const [code, ap] of Object.entries(AIRPORTS)) {
-    for (const rw of ap.runways) {
+    for (const [rwIndex, rw] of ap.runways.entries()) {
       const c = toWorld(rw.lon, rw.lat);
       const hr = rw.heading * Math.PI / 180;
       const dirX = Math.sin(hr), dirZ = -Math.cos(hr);
@@ -425,7 +424,6 @@ export function buildWorld(scene) {
       grass.position.set(c.x - dirZ * 120, LAND_Y + 0.4 - rwIndex * 0.1, c.z + dirX * 120);
       grass.receiveShadow = true;
       scene.add(grass);
-      rwIndex++;
 
       let [a, b] = rw.id.split('/');
       if (Math.abs(((parseInt(a, 10) * 10 - rw.heading + 540) % 360) - 180) > 90) [a, b] = [b, a];
@@ -497,7 +495,7 @@ export function buildWorld(scene) {
           addLight('w', c.x + dirX * s, RUNWAY_Y + 3, c.z + dirZ * s, d % 150 === 0 ? 3.2 : 2);
         }
       }
-      runways.push({ cx: c.x, cz: c.z, dirX, dirZ, halfLen, halfWid, heading: rw.heading, id: rw.id, airport: code, ils: rw.ils });
+      runways.push({ cx: c.x, cz: c.z, dirX, dirZ, halfLen, halfWid, lineUp:code === 'TSA' ? .92 : .45, heading: rw.heading, id: rw.id, airport: code, ils: rw.ils });
     }
   }
 
@@ -525,6 +523,8 @@ export function buildWorld(scene) {
   const col = new THREE.Color();
   let idx = 0;
   const lightPts = [];
+  // Custom districts own the buildings beside the sightseeing cameras.
+  const views = [TOURS.HND[1],TOURS.HND[2],TOURS.CTS[2],TOURS.FUK[2]].map(stop=>toWorld(stop.lon, stop.lat));
   const nearRunway = (x, z) => runways.some((r) => {
     const dx = x - r.cx, dz = z - r.cz;
     const along = dx * r.dirX + dz * r.dirZ;
@@ -537,7 +537,7 @@ export function buildWorld(scene) {
       const ang = Math.random() * Math.PI * 2;
       const rad = Math.sqrt(Math.random()) * cy.radius;
       const x = c.x + Math.cos(ang) * rad, z = c.z + Math.sin(ang) * rad;
-      if (nearRunway(x, z)) { s.set(0, 0, 0); } else {
+      if (nearRunway(x, z) || views.some(v => (v.x-x)**2+(v.z-z)**2 < 1850**2)) { s.set(0, 0, 0); } else {
         const centre = 1 - rad / cy.radius;
         const h = 8 + Math.random() * 30 + Math.pow(Math.random(), 3) * 180 * centre;
         s.set(30 + Math.random() * 50, h, 30 + Math.random() * 50);

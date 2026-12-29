@@ -1,6 +1,6 @@
 // 玩家進度：金幣、最佳分數、塗裝收藏（存在本機瀏覽器，失敗時以記憶體運作）
-import { DESTS } from './geo.js?v=20261229105738';
-import { CHAPTERS, rank } from './journeys.js?v=20261229105738';
+import { DESTS } from './geo.js?v=20261229112318';
+import { CHAPTERS, rank } from './journeys.js?v=20261229112318';
 const KEY = 'sectools-airlines-v1';
 
 // 標準塗裝不進入扭蛋池，保留既有八款的收藏紀錄、機率與成就門檻。
@@ -38,7 +38,8 @@ export const ACHIEVEMENTS = [
   { id: 'comfort', name: '五星服務', desc: '乘客滿意度 95% 以上完成飛行' },
   { id: 'kix', name: '關西達人', desc: '降落大阪關西機場' },
   { id: 'oka', name: '沖繩假期', desc: '降落沖繩那霸機場' },
-  { id: 'allroutes', name: '環遊資安航線', desc: '三條航線都飛過一次' },
+  { id: 'allroutes', name: '環遊資安航線', desc: '飛抵任三個目的地' },
+  { id:'japan', name:'日本全制霸', desc:'親自駕駛飛抵六座日本機場' },
   { id: 'rain', name: '雨中飛行', desc: '在雨天完成一次飛行' },
   { id: 'snow', name: '初雪', desc: '在下雪天完成一次飛行' },
   { id: 'sleigh', name: '雪橇快遞', desc: '在聖誕夜航追上雪橇' },
@@ -92,7 +93,7 @@ export const progress = {
     const earned = book.missions[dest] ||= [];
     for (const id of missions) if (!earned.includes(id)) earned.push(id);
     this.save();
-    const unlocked = Object.values(CHAPTERS).filter(c => c.km > before && c.km <= book.km);
+    const unlocked = Object.values(CHAPTERS).filter(c => c.km > before && c.km <= book.km).sort((a,b) => a.km - b.km);
     return { distance, rank:rank(book.km), promoted:rank(before).level < rank(book.km).level, unlocked };
   },
   addCoins(n) { this.data.coins += n; this.save(); },

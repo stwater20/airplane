@@ -6,7 +6,7 @@
 <base href="/">
 <title>Fly to Japan | Free 3D flight simulator | SecTools Airlines</title>
 <meta name="theme-color" content="#d0e6da">
-<meta name="description" content="Fly a fictional flight from Taipei to Tokyo, Osaka or Okinawa. Take the controls or watch the scenery on autopilot in this free browser game.">
+<meta name="description" content="Fly fictional routes from Songshan or Taoyuan to Tokyo, Osaka, Okinawa, Fukuoka or Sapporo. Take the controls or watch the scenery on autopilot in this free browser game.">
 <meta name="author" content="sectools.tw">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://airplane.sectools.tw/en/">
@@ -18,17 +18,17 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://airplane.sectools.tw/en/">
 <meta property="og:title" content="Fly to Japan | Free 3D flight simulator | SecTools Airlines">
-<meta property="og:description" content="Fly a fictional flight from Taipei to Tokyo, Osaka or Okinawa. Take the controls or watch the scenery on autopilot in this free browser game.">
+<meta property="og:description" content="Fly fictional routes from Songshan or Taoyuan to Tokyo, Osaka, Okinawa, Fukuoka or Sapporo. Take the controls or watch the scenery on autopilot in this free browser game.">
 <meta property="og:image" content="https://airplane.sectools.tw/assets/postcards/en.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="SecTools Airlines flying over Mount Fuji">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Fly to Japan | Free 3D flight simulator | SecTools Airlines">
-<meta name="twitter:description" content="Fly a fictional flight from Taipei to Tokyo, Osaka or Okinawa. Take the controls or watch the scenery on autopilot in this free browser game.">
+<meta name="twitter:description" content="Fly fictional routes from Songshan or Taoyuan to Tokyo, Osaka, Okinawa, Fukuoka or Sapporo. Take the controls or watch the scenery on autopilot in this free browser game.">
 <meta name="twitter:image" content="https://airplane.sectools.tw/assets/postcards/en.jpg">
 <meta name="twitter:image:alt" content="SecTools Airlines flying over Mount Fuji">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Fly to Japan", "url": "https://airplane.sectools.tw/en/", "inLanguage": ["en", "zh-Hant"], "description": "Fly a fictional flight from Taipei to Tokyo, Osaka or Okinawa. Take the controls or watch the scenery on autopilot in this free browser game.", "genre": ["Simulation", "Casual"], "gamePlatform": ["Web browser", "iOS", "Android"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": "sectools.tw", "url": "https://sectools.tw/"}, "image": "https://airplane.sectools.tw/assets/postcards/en.jpg"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Fly to Japan", "url": "https://airplane.sectools.tw/en/", "inLanguage": ["en", "zh-Hant"], "description": "Fly fictional routes from Songshan or Taoyuan to Tokyo, Osaka, Okinawa, Fukuoka or Sapporo. Take the controls or watch the scenery on autopilot in this free browser game.", "genre": ["Simulation", "Casual"], "gamePlatform": ["Web browser", "iOS", "Android"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": "sectools.tw", "url": "https://sectools.tw/"}, "image": "https://airplane.sectools.tw/assets/postcards/en.jpg"}</script>
 <link rel="icon" href="assets/mark.svg?v=2" type="image/svg+xml">
 <style>
   :root {
@@ -265,9 +265,9 @@
   }
   @media (max-width: 700px) { #fcu { top: 8px; right: 8px; transform: scale(.8); transform-origin: top right; } }
 </style>
-<link rel="stylesheet" href="assets/flight.css?v=20261229105738">
+<link rel="stylesheet" href="assets/flight.css?v=20261229112318">
 <link rel="stylesheet" href="/assets/terminal.css?v=5">
-<link rel="stylesheet" href="/assets/routes.css?v=1">
+<link rel="stylesheet" href="/assets/routes.css?v=2">
 <script defer src="/js/navigation.js?v=2"></script>
 <script type="importmap">
 { "imports": {
@@ -321,7 +321,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 </div>
 <div id="hSub" class="glass"><div class="who" id="hWho"></div><div class="en" id="hEn"></div><div class="zh" id="hZh"></div></div>
 <div id="hProg" class="glass">
-  <span>TPE</span>
+  <span id="hOrigin">TPE</span>
   <div class="track"><div class="fill" id="hFill"></div><div class="plane" id="hPlane"><svg class="jet" aria-hidden="true"><use href="assets/airline.svg#aircraft"/></svg></div></div>
   <span id="hLeft">NRT</span>
 </div>
@@ -432,7 +432,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <div class="poster">
       <div class="eyebrow"><i></i>TAIPEI　／　JAPAN</div>
       <h1>Fly to Japan</h1>
-      <p>Take the controls or sit back and enjoy the view.</p>
+      <p>Depart from Songshan or Taoyuan. Fly your way.</p>
       <div class="quick">
         <button id="previewBtn" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#apron"/></svg><span>3D preview</span></button>
         <button id="winterBtn" data-open="winter" hidden><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8M9.4 4.4 12 6.6l2.6-2.2M9.4 19.6 12 17.4l2.6 2.2M3.9 10.6l3.2-1-.7-3.3M20.1 13.4l-3.2 1 .7 3.3M20.1 10.6l-3.2-1 .7-3.3M3.9 13.4l3.2 1-.7 3.3"/></svg><span>Christmas flight</span></button>
@@ -442,7 +442,10 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
       <div class="stub">
         <div class="stubHead"><span><svg class="jet" aria-hidden="true"><use href="/assets/airline.svg#depart"/></svg> BOARDING PASS</span><b>ST 123</b></div>
         <div class="airports" aria-live="polite">
-          <div><strong>TPE</strong><small>Taipei Taoyuan</small></div>
+          <button id="changeOrigin" data-open="origins" aria-haspopup="dialog" aria-label="Change departure">
+            <strong id="originCode">TPE</strong><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+            <small id="originName">Taipei Taoyuan</small>
+          </button>
           <div class="flightPath"><span id="flightDistance"></span><i><svg class="jet" aria-hidden="true"><use href="/assets/airline.svg#aircraft"/></svg></i></div>
           <div><strong id="arrivalCode">NRT</strong><small id="arrivalName">Tokyo Narita</small></div>
         </div>
@@ -452,7 +455,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
       </div>
       <div class="booking">
         <div class="bookingTitle"><b>Destination</b><span><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#clock"/></svg><span id="destInfo"></span></span></div>
-        <div class="destCards" role="group" aria-label="Destination"><button class="destCard" data-dest="NRT"><img class="dIcon" src="/assets/postcards/tokyo.svg" alt=""><b>Tokyo</b></button><button class="destCard" data-dest="KIX"><img class="dIcon" src="/assets/postcards/osaka.svg" alt=""><b>Osaka</b></button><button class="destCard" data-dest="OKA"><img class="dIcon" src="/assets/postcards/okinawa.svg" alt=""><b>Okinawa</b></button></div>
+        <div class="destCards" role="group" aria-label="Destination"><button class="destCard" data-dest="NRT"><img class="dIcon" src="/assets/postcards/tokyo.svg" alt=""><b>Narita</b></button><button class="destCard" data-dest="KIX"><img class="dIcon" src="/assets/postcards/osaka.svg" alt=""><b>Osaka</b></button><button class="destCard" data-dest="OKA"><img class="dIcon" src="/assets/postcards/okinawa.svg" alt=""><b>Okinawa</b></button><button class="destCard" data-dest="HND"><img class="dIcon" src="/assets/postcards/haneda.svg" alt=""><b>Haneda</b></button><button class="destCard" data-dest="FUK"><img class="dIcon" src="/assets/postcards/fukuoka.svg" alt=""><b>Fukuoka</b></button><button class="destCard" data-dest="CTS"><img class="dIcon" src="/assets/postcards/sapporo.svg" alt=""><b>Sapporo</b></button></div>
         <button class="optionRow" data-open="fleet"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#sideview"/></svg>Aircraft<strong id="aircraftLabel"></strong><svg class="glyph arrow" aria-hidden="true"><use href="/assets/airline.svg#chevron"/></svg></button>
         <button class="optionRow" data-open="modes"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#yoke"/></svg>Flight mode<strong id="modeLabel"></strong><svg class="glyph arrow" aria-hidden="true"><use href="/assets/airline.svg#chevron"/></svg></button>
         <button class="optionRow" data-open="journey"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#route"/></svg>Itinerary<strong id="chapterLabel"></strong><svg class="glyph arrow" aria-hidden="true"><use href="/assets/airline.svg#chevron"/></svg></button>
@@ -481,7 +484,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <p>Explore the photo stops, practise your shutter timing and unlock scenic detours in the flight simulator.</p>
   <div class="cityGallery"><a class="illustrationCard" href="/en/route/tokyo/">
           <img src="/assets/postcards/tokyo.svg" width="720" height="405" loading="lazy" alt="Mount Fuji and Tokyo Skytree behind a red bridge on the Sumida River">
-          <span class="cityPair"><b>Tokyo</b><small>NRT · 2,180 km</small></span>
+          <span class="cityPair"><b>Tokyo Narita</b><small>NRT · 2,180 km</small></span>
           <span class="cityNote">Snow and city lights<svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></span>
         </a><a class="illustrationCard" href="/en/route/osaka/">
           <img src="/assets/postcards/osaka.svg" width="720" height="405" loading="lazy" alt="A ferry passing under the Akashi Kaikyo Bridge at sunset">
@@ -491,9 +494,28 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
           <img src="/assets/postcards/okinawa.svg" width="720" height="405" loading="lazy" alt="A sailboat in a turquoise Okinawan lagoon">
           <span class="cityPair"><b>Okinawa</b><small>OKA · 650 km</small></span>
           <span class="cityNote">The coral coast<svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></span>
+        </a><a class="illustrationCard" href="/en/route/haneda/">
+          <img src="/assets/postcards/haneda.svg" width="720" height="405" loading="lazy" alt="A harbour at dusk, a Ferris wheel and Tokyo Tower">
+          <span class="cityPair"><b>Tokyo Haneda</b><small>HND · 2,120 km</small></span>
+          <span class="cityNote">Port lights<svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></span>
+        </a><a class="illustrationCard" href="/en/route/fukuoka/">
+          <img src="/assets/postcards/fukuoka.svg" width="720" height="405" loading="lazy" alt="Fukuoka Tower overlooking sailboats and pine trees at sunset">
+          <span class="cityPair"><b>Fukuoka</b><small>FUK · 1,300 km</small></span>
+          <span class="cityNote">Volcanic coast<svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></span>
+        </a><a class="illustrationCard" href="/en/route/sapporo/">
+          <img src="/assets/postcards/sapporo.svg" width="720" height="405" loading="lazy" alt="Sapporo TV Tower, street lights and pine trees beneath snowy peaks">
+          <span class="cityPair"><b>Sapporo</b><small>CTS · 2,720 km</small></span>
+          <span class="cityNote">Northern dusk<svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></span>
         </a></div>
 </section>
 </main>
+<dialog id="origins" aria-labelledby="originTitle">
+  <button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
+  <h2 id="originTitle">Choose departure</h2>
+  <button data-origin="TPE"><b>TPE</b><span>Taiwan Taoyuan<small>RCTP　/　Runway 05R</small></span><svg class="jet" aria-hidden="true"><use href="/assets/airline.svg#depart"/></svg></button>
+  <button data-origin="TSA"><b>TSA</b><span>Taipei Songshan<small>RCSS　/　Runway 10</small></span><svg class="jet" aria-hidden="true"><use href="/assets/airline.svg#depart"/></svg></button>
+  <p>Both airports serve all six fictional routes. Game mileage depends on the destination.</p>
+</dialog>
 <dialog id="sharePlan" aria-labelledby="shareTitle">
   <button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2 id="shareTitle">Share your flight</h2>
@@ -536,7 +558,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <p>This game is unaffiliated with NASA, USGS and NOAA. For entertainment only. Never use it for navigation.</p>
 </dialog>
 <dialog id="guideEn" aria-label="How to play"><button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button><section class="card"><h2>How to play</h2>
-<p>Take off from Taiwan Taoyuan and fly to Tokyo Narita, Osaka Kansai or Okinawa Naha. Choose a mode on your boarding pass, then press Start flight.</p>
+<p>Select the departure code to switch between Taipei Songshan and Taiwan Taoyuan. Choose from six airports in Japan. Choose a mode on your boarding pass, then press Start flight.</p>
 <h3>Casual flight</h3><p>Takeoff and landing are automatic. Drag or use the arrow keys to fly through eight rings on the climb and eight more on approach. Aim for the center to score a PERFECT. Chain hits for up to a ×5 multiplier.</p>
 <h3>Sightseeing</h3><p>The plane flies itself from takeoff to landing in about four minutes. Press O to toggle automatic guidance. Steer during a ring section to take over. Assisted flights earn coins but do not set records.</p>
 <h3>Cinematic flight</h3><p>Watch the landscape with music, ambient sounds and automatic shots. Tap the screen or press I to restore the controls. The plane stays on autopilot until you take over.</p>
@@ -675,6 +697,6 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <button class="btn gray" id="hangarClose">Done</button>
 </dialog>
 
-<script type="module" src="js/lobby.js?v=20261229105738"></script>
+<script type="module" src="js/lobby.js?v=20261229112318"></script>
 </body>
 </html>

@@ -5,16 +5,16 @@ const path = require('node:path');
 const base = new URL(process.argv[2] || 'http://127.0.0.1:8000');
 if (!['127.0.0.1','localhost'].includes(base.hostname)) throw new Error('Use a local preview server.');
 const cards = [
-  ['home', '飛向日本', '桃園出發　｜　免費 3D 飛行模擬遊戲'],
+  ['home', '飛向日本', '松山・桃園出發　｜　免費 3D 飛行模擬遊戲'],
   ['en', 'Fly to Japan', 'Free 3D flight simulator from Taipei'],
   ['faq', '常見問題', '飛向日本　｜　遊戲說明與存檔'],
   ['guide', '飛行攻略', '模擬飛行　｜　操控、穿環與拍照'],
-  ['route', '桃園飛日本', '東京・大阪・沖繩　｜　航線指南'],
-  ['en-route', 'Routes to Japan', 'Tokyo, Osaka and Okinawa'],
+  ['route', '台北飛日本', '六座機場　｜　觀景航線指南'],
+  ['en-route', 'Routes to Japan', 'Six airports from Okinawa to Hokkaido'],
 ];
-const codes = { tokyo:'NRT', osaka:'KIX', okinawa:'OKA' };
-for (const [region, title, english] of [['tokyo','東京','Tokyo'],['osaka','大阪','Osaka'],['okinawa','沖繩','Okinawa']]) {
-  cards.push(['route-'+region, '桃園飛'+title, '模擬航線指南　｜　觀景與拍照', region]);
+const codes = { tokyo:'NRT', osaka:'KIX', okinawa:'OKA', haneda:'HND', fukuoka:'FUK', sapporo:'CTS' };
+for (const [region, title, english] of [['tokyo','東京成田','Tokyo Narita'],['osaka','大阪','Osaka'],['okinawa','沖繩','Okinawa'],['haneda','東京羽田','Haneda'],['fukuoka','福岡','Fukuoka'],['sapporo','札幌','Sapporo']]) {
+  cards.push(['route-'+region, '台北飛'+title, '模擬航線指南　｜　觀景與拍照', region]);
   cards.push(['en-route-'+region, 'Taipei to '+english, 'Scenic flight and photo guide', region]);
 }
 
@@ -45,7 +45,7 @@ async function render() {
           footer{position:absolute;bottom:46px;font-size:19px;letter-spacing:.04em}
         </style></head>
         <body><main>${scene}<img class="jet" src="/assets/sky/jet.svg"><header><img src="/assets/mark.svg">SecTools Airlines</header>
-          <div class="pair">TPE　/　${codes[region]||'JAPAN'}</div><h1>${title}</h1><div>${note}</div>
+          <div class="pair">TSA · TPE　/　${codes[region]||'JAPAN'}</div><h1>${title}</h1><div>${note}</div>
           <footer>${en?'Fictional flight · Simulation only':'虛構航班｜僅供遊戲模擬'}</footer>
         </main></body></html>`,{ waitUntil:'load' });
       await tab.evaluate(async()=>{await Promise.all(Array.from(document.images,img=>img.decode()));await document.fonts.ready});

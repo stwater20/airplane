@@ -1,9 +1,9 @@
 // 桃園機場特色：地勤揮手道別、機場招牌、塔台、首航布條、觀音海岸風機、機場捷運
 import * as THREE from 'three';
-import { snowy } from './snow.js?v=20261229105738';
-import { runways, RUNWAY_Y } from './world.js?v=20261229105738';
-import { buildAircraftModel, GEAR_H } from './aircraft.js?v=20261229105738';
-import { toWorld } from './geo.js?v=20261229105738';
+import { snowy } from './snow.js?v=20261229112318';
+import { runways, RUNWAY_Y } from './world.js?v=20261229112318';
+import { buildAircraftModel, GEAR_H } from './aircraft.js?v=20261229112318';
+import { toWorld } from './geo.js?v=20261229112318';
 
 
 function textTexture(lines, w, h, bg, fg, font) {
@@ -62,7 +62,7 @@ export class Taoyuan {
 
     // ── 首航布條 ──
     const banner = new THREE.Mesh(new THREE.PlaneGeometry(60, 12),
-      new THREE.MeshBasicMaterial({ map: textTexture([['資安航空 SecTools Airlines 首航', 64, '#ffffff'], ['TPE  →  NRT', 56, '#ffd60a']], 1024, 205, '#0a84ff', '#fff'), side: THREE.DoubleSide }));
+      new THREE.MeshBasicMaterial({ map: textTexture([['資安航空 SecTools Airlines 首航', 64, '#ffffff'], ['TPE  →  JAPAN', 56, '#ffd60a']], 1024, 205, '#0a84ff', '#fff'), side: THREE.DoubleSide }));
     banner.position.copy(at(s0 + 170, rw.halfWid + 70, 14));
     banner.rotation.y = yaw - Math.PI / 2;   // 正面朝向跑道
     scene.add(banner);

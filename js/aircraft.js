@@ -1,6 +1,6 @@
-import { t as tr } from './terminal-text.js?v=20261229105738';
+import { t as tr } from './terminal-text.js?v=20261229112318';
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261229105738';
+import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261229112318';
 
 // 單位：SI。機身座標：-Z 前、+Y 上、+X 右
 const G = 9.81;
@@ -318,7 +318,7 @@ export class Aircraft {
   }
 
   placeOnRunway(rw, fromEnd = -1) {
-    const s = fromEnd * rw.halfLen * 0.45;   // 從靠近停機坪的滑行道口進跑道（仍有約 2.8 km 可用）
+    const s = fromEnd * rw.halfLen * rw.lineUp;  // 松山從跑道端起飛
     this.pos.set(rw.cx + rw.dirX * s, RUNWAY_Y + GEAR_H, rw.cz + rw.dirZ * s);
     const hr = rw.heading * Math.PI / 180;
     this.quat.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -hr);

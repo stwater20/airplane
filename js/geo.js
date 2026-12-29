@@ -96,6 +96,26 @@ export const MOUNTAINS = [
 
 // 機場與跑道。heading = 真航向（度）
 export const AIRPORTS = {
+  TSA: {
+    name: '臺北松山機場', icao: 'RCSS',
+    runways: [{ id:'10/28', lon:121.5525, lat:25.0694, heading:95, length:2605, width:60 }],
+    city: { lon:121.55, lat:25.049, radius:2600, count:250 },
+  },
+  HND: {
+    name:'東京羽田機場', icao:'RJTT', flat:'box',
+    runways:[{ id:'16R/34L', lon:139.779, lat:35.546, heading:337, length:3000, width:60, ils:'34L' }],
+    city:{ lon:139.733, lat:35.555, radius:3600, count:310 },
+  },
+  FUK: {
+    name:'福岡機場', icao:'RJFF',
+    runways:[{ id:'16L/34R', lon:130.451, lat:33.585, heading:151, length:2800, width:60, ils:'16L' }],
+    city:{ lon:130.401, lat:33.59, radius:5200, count:900 },
+  },
+  CTS: {
+    name:'新千歲機場', icao:'RJCC',
+    runways:[{ id:'01L/19R', lon:141.689, lat:42.775, heading:0, length:3000, width:60, ils:'01L' }],
+    city:{ lon:141.645, lat:42.822, radius:3200, count:245 },
+  },
   TPE: {
     name: '臺灣桃園國際機場', icao: 'RCTP',
     runways: [
@@ -130,6 +150,12 @@ export const AIRPORTS = {
   },
 };
 
+// These are simplified game airfields and fictional routes, unsuitable for navigation.
+export const ORIGINS = {
+  TPE:{ zh:'桃園', name:'台灣桃園', city:'Taipei Taoyuan', tower:'Taipei', rwyId:'05R', rwy:'zero five right' },
+  TSA:{ zh:'松山', name:'台北松山', city:'Taipei Songshan', tower:'Songshan', rwyId:'10', rwy:'one zero' },
+};
+
 // 目的地（廣播、介面用文字）
 export const DESTS = {
   NRT: { code: 'NRT', zh: '東京成田', full: 'Tokyo Narita International Airport', fullZh: '東京成田國際機場', city: 'Tokyo Narita',
@@ -138,9 +164,17 @@ export const DESTS = {
     tower: 'Kansai Tower', approach: 'Kansai Approach', rwy: 'zero six right', rwyId: '06R', time: 'about two and a half hours', timeZh: '約兩個半小時', km: 1720 },
   OKA: { code: 'OKA', zh: '沖繩那霸', full: 'Naha Airport', fullZh: '沖繩那霸機場', city: 'Okinawa Naha',
     tower: 'Naha Tower', approach: 'Naha Approach', rwy: 'one eight', rwyId: '18', time: 'about one hour and fifteen minutes', timeZh: '約一小時十五分', km: 650 },
+  HND: { code:'HND', zh:'東京羽田', full:'Tokyo Haneda Airport', fullZh:'東京羽田機場', city:'Tokyo Haneda',
+    tower:'Tokyo Tower', approach:'Tokyo Approach', rwy:'three four left', rwyId:'34L', time:'about three hours', timeZh:'約三小時', km:2120 },
+  FUK: { code:'FUK', zh:'福岡', full:'Fukuoka Airport', fullZh:'福岡機場', city:'Fukuoka',
+    tower:'Fukuoka Tower', approach:'Fukuoka Approach', rwy:'one six left', rwyId:'16L', time:'about two hours', timeZh:'約兩小時', km:1300 },
+  CTS: { code:'CTS', zh:'札幌新千歲', full:'New Chitose Airport', fullZh:'新千歲機場', city:'Sapporo Chitose',
+    tower:'Chitose Tower', approach:'Chitose Approach', rwy:'zero one left', rwyId:'01L', time:'about four hours', timeZh:'約四小時', km:2720 },
 };
 
 export const EXTRA_CITIES = [
+  { lon:141.35, lat:43.06, radius:6500, count:720 },
+  { lon:140.73, lat:41.77, radius:3200, count:270 },
   { lon: 121.52, lat: 25.05, radius: 12000, count: 1400 }, // 臺北
   { lon: 139.75, lat: 35.68, radius: 22000, count: 2600 }, // 東京
   { lon: 140.12, lat: 35.61, radius: 9000, count: 700 },   // 千葉
@@ -192,9 +226,42 @@ export const ROUTE = [
 ];
 ROUTES.NRT = ROUTE;
 
+// Line up the last leg on the simulated runway using the game's flat projection.
+function arrival(code, legs) {
+  const {lon,lat,heading} = AIRPORTS[code].runways[0];
+  const angle = heading * Math.PI / 180;
+  const {x,z} = toWorld(lon,lat);
+  const intercept = distance => toLonLat(x - Math.sin(angle)*distance,z + Math.cos(angle)*distance);
+  return [...legs, { name:'ALIGN', ...intercept(36500) }, { name:'FINAL', ...intercept(18200) }, { name:code, lon, lat }];
+}
+ROUTES.HND = arrival('HND', [...ROUTE.slice(0,9), { name:'BAY', lon:139.94, lat:35.02 }]);
+ROUTES.FUK = arrival('FUK', [...ROUTE.slice(0,5),
+  { name:'SATSUMA', lon:129.55, lat:31.49 }, { name:'NAGASAKI', lon:129.59, lat:32.84 },
+  { name:'GENKAI', lon:129.85, lat:33.91 }]);
+ROUTES.CTS = arrival('CTS', [...ROUTE.slice(0,8),
+  { name:'ALPS', lon:137.65, lat:36.42 }, { name:'NIIGATA', lon:139.02, lat:37.94 },
+  { name:'AKITA', lon:140.11, lat:39.71 }, { name:'TSUGARU', lon:140.84, lat:41.43 },
+  { name:'HIDAKA', lon:141.69, lat:42.02 }]);
+
+export function flightRoute(dest, origin = 'TPE') {
+  const route = ROUTES[dest];
+  if (origin !== 'TSA') return route;
+  const {lon,lat} = AIRPORTS.TSA.runways[0];
+  return [{ name:'TSA',lon,lat }, { name:'EAST',lon:121.91,lat:25.045 }, ...route.slice(1)];
+}
+
 // 輕鬆模式的觀景中心與飛越高度（公尺）
 const taipei = { name: '台北 101', lon: 121.5645, lat: 25.034, height: 350, altitude: 650, range: 1250 };
 export const TOURS = {
+  HND: [taipei,
+    { name:'橫濱港', lon:139.632, lat:35.456, height:180, altitude:765, range:1910, heading:55 },
+    { name:'東京鐵塔', lon:139.7454, lat:35.6586, height:206, altitude:575, range:1030, heading:10, speed:105 }],
+  FUK: [taipei,
+    { name:'櫻島', lon:130.66, lat:31.592, height:800, altitude:3150, range:10800, rate:4 },
+    { name:'福岡塔', lon:130.3515, lat:33.593, height:135, altitude:452, range:920, heading:275, speed:105 }],
+  CTS: [taipei,
+    { name:'函館灣', lon:140.709, lat:41.77, height:60, altitude:2420, range:5440, heading:200, rate:3 },
+    { name:'札幌電視塔', lon:141.356, lat:43.061, height:120, altitude:393, range:850, heading:20, speed:100 }],
   NRT: [taipei,
     { name: '富士山', lon: 138.73, lat: 35.36, height: 2900, altitude: 4900, range: 11500, speed: 210, rate: 5 },
     { name: '東京晴空塔', lon: 139.8107, lat: 35.7101, height: 400, altitude: 710, range: 1330 }],

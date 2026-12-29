@@ -62,7 +62,8 @@ def terminal(en):
     def t(zh, eng):
         return eng if en else zh
 
-    destinations = [('NRT','tokyo','東京','Tokyo'), ('KIX','osaka','大阪','Osaka'), ('OKA','okinawa','沖繩','Okinawa')]
+    short = {'NRT':('成田','Narita'), 'HND':('羽田','Haneda')}
+    destinations = [(r['code'], slug, *short.get(r['code'], r['city'])) for slug,r in ROUTES.items()]
     cards = ''.join(f'<button class="destCard" data-dest="{code}"><img class="dIcon" src="/assets/postcards/{scene}.svg" alt=""><b>{t(zh,eng)}</b></button>' for code,scene,zh,eng in destinations)
     planes = [('narrow','a320','空中巴士 A320','Airbus A320','窄體客機，操控均衡','Balanced narrow-body'),
               ('wide','b777','波音 777','Boeing 777','廣體客機，飛行平穩','Stable wide-body'),
@@ -80,7 +81,7 @@ def terminal(en):
     <div class="poster">
       <div class="eyebrow"><i></i>TAIPEI　／　JAPAN</div>
       <h1>{t('飛向日本', 'Fly to Japan')}</h1>
-      <p>{t('從桃園起飛，親手駕駛或自動遊覽。', 'Take the controls or sit back and enjoy the view.')}</p>
+      <p>{t('從松山或桃園起飛，親手駕駛或自動遊覽。', 'Depart from Songshan or Taoyuan. Fly your way.')}</p>
       <div class="quick">
         <button id="previewBtn" aria-pressed="false">{icon("apron")}<span>{t('3D 停機坪','3D preview')}</span></button>
         <button id="winterBtn" data-open="winter" hidden><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8M9.4 4.4 12 6.6l2.6-2.2M9.4 19.6 12 17.4l2.6 2.2M3.9 10.6l3.2-1-.7-3.3M20.1 13.4l-3.2 1 .7 3.3M20.1 10.6l-3.2-1 .7-3.3M3.9 13.4l3.2 1-.7 3.3"/></svg><span>{t('聖誕夜航','Christmas flight')}</span></button>
@@ -90,7 +91,10 @@ def terminal(en):
       <div class="stub">
         <div class="stubHead"><span>{icon('depart','jet')} BOARDING PASS</span><b>ST 123</b></div>
         <div class="airports" aria-live="polite">
-          <div><strong>TPE</strong><small>{t('台灣桃園','Taipei Taoyuan')}</small></div>
+          <button id="changeOrigin" data-open="origins" aria-haspopup="dialog" aria-label="{t('變更出發機場','Change departure')}">
+            <strong id="originCode">TPE</strong><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+            <small id="originName">{t('台灣桃園','Taipei Taoyuan')}</small>
+          </button>
           <div class="flightPath"><span id="flightDistance"></span><i>{icon('aircraft','jet')}</i></div>
           <div><strong id="arrivalCode">NRT</strong><small id="arrivalName">{t('東京成田','Tokyo Narita')}</small></div>
         </div>
@@ -123,6 +127,13 @@ def terminal(en):
 </div>
 {shelf(en)}
 </main>
+<dialog id="origins" aria-labelledby="originTitle">
+  <button class="dismiss" aria-label="{t('關閉','Close')}"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
+  <h2 id="originTitle">{t('選擇出發機場','Choose departure')}</h2>
+  <button data-origin="TPE"><b>TPE</b><span>{t('台灣桃園國際機場','Taiwan Taoyuan')}<small>RCTP　/　{t('跑道','Runway')} 05R</small></span>{icon('depart','jet')}</button>
+  <button data-origin="TSA"><b>TSA</b><span>{t('台北松山機場','Taipei Songshan')}<small>RCSS　/　{t('跑道','Runway')} 10</small></span>{icon('depart','jet')}</button>
+  <p>{t('兩座機場都可飛往六個日本目的地。遊戲里程依目的地計算。','Both airports serve all six fictional routes. Game mileage depends on the destination.')}</p>
+</dialog>
 <dialog id="sharePlan" aria-labelledby="shareTitle">
   <button class="dismiss" aria-label="{t('關閉','Close')}"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2 id="shareTitle">{t('分享行程','Share your flight')}</h2>
@@ -199,7 +210,7 @@ def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行
 <link rel="icon" href="/assets/mark.svg?v=2" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/terminal.css?v=5">
 <link rel="stylesheet" href="/assets/site.css?v={TODAY}-4">
-<link rel="stylesheet" href="/assets/routes.css?v=1">
+<link rel="stylesheet" href="/assets/routes.css?v=2">
 <script defer src="/js/navigation.js?v=2"></script>
 {lds}</head>
 <body class="manual">
@@ -248,7 +259,7 @@ urls = [SITE + '/']
 
 # ── 遊戲攻略 ──
 guide_steps = [
-    ('選擇目的地與機型', '從桃園出發，選東京、大阪或沖繩。展開「飛行設定」，可選隨景點變換的「沿途光影」，也可指定日出、白天、夕陽或夜晚，也可以決定要從登機開始，或直接上跑道。想先認識飛機，到<a href="/fleet/">機隊圖鑑</a>看尺寸、航程與辨認方法。'),
+    ('選擇目的地與機型', '點登機證左側的出發代碼切換松山或桃園，再從成田、羽田、大阪、沖繩、福岡和札幌中選一站。展開「飛行設定」，可選隨景點變換的「沿途光影」，也可指定日出、白天、夕陽或夜晚，也可以決定要從登機開始，或直接上跑道。想先認識飛機，到<a href="/fleet/">機隊圖鑑</a>看尺寸、航程與辨認方法。'),
     ('選擇飛行模式', '點「飛行模式」。想玩穿環，選「輕鬆飛行」。想專心看風景，選「自動觀光」，飛機會自行起飛、穿環和降落。想隱藏介面、聽風聲與音樂，選「療癒飛行」，機組會沿途替你拍照。想親自控制油門和起落架，選「專業模式」，展開操作指南查看各項按鍵。'),
     ('對準圓環', '輕鬆飛行會自動起飛。爬升與進場各有 8 個圓環，先沿金幣的方向飛，接近圓環時把手指往起點收，避免轉過頭。'),
     ('拍下沿途風景', '主線有三站，支線有四站。巡航時會自動切到地標跟拍視角。每站有 14 秒，按下拍照可得 100 分，等指針進入金色區域再拍可得 300 分。每站計分一次。'),
@@ -271,9 +282,9 @@ guide_body += '''<section class="card"><h2>飛行與觀景操作</h2><table>
 <h3>航線探索 · 300 分</h3><p>同一趟飛行中，每一站都要拍下照片。支線多一站，別忘了留意空服員的提示。</p>
 <h3>低空飛越 · 250 分</h3><p>進場的最後三環，至少穿過兩環，並在穿環時讓機翼左右傾斜不超過 10°。</p></section>
 <section class="card"><h2>旅行護照</h2>
-<p>抵達目的地可取得城市紀念章，累計里程可從見習飛行員一路升到榮譽機長，共六級。滿 650 公里開放沖繩「東北角追日」，1,700 公里開放大阪「神戶港夜航」，3,500 公里開放東京「隅田川花見」。</p>
+<p>抵達目的地可取得城市紀念章，累計里程可從見習飛行員一路升到榮譽機長，共六級。支線依累計里程解鎖。沖繩 650 公里、大阪 1,700 公里、羽田 2,120 公里、福岡 2,600 公里、成田 3,500 公里、札幌 4,800 公里。</p>
 <p>自動觀光和療癒飛行也有里程。從跳關選單切換階段會放棄本趟紀錄、里程與紀念章。今日挑戰固定飛主線。</p>
-<p>攝影圖鑑在此瀏覽器保存十個景點各自最新的一張相片。若要長期保留，請點開相片下載。</p></section>
+<p>攝影圖鑑在此瀏覽器保存十八個景點各自最新的一張相片。若要長期保留，請點開相片下載。</p></section>
 <section class="card"><h2>怎樣拿高分？</h2><div class="grid">
 <div class="tile"><b>連續命中</b>每環 100 分，連續穿環的倍率最高 ×5。從中心穿過可得 PERFECT，另加 100 分。</div>
 <div class="tile"><b>藍色圓環</b>每段第 4 環讓下一環得分加倍，第 8 環另加 300 分。穿過藍環後 5 秒內，金幣的分數也會加倍。</div>
@@ -285,13 +296,13 @@ howto = {'@context': 'https://schema.org', '@type': 'HowTo', 'name': '如何玩�
          'step': [{'@type': 'HowToStep', 'name': t, 'text': d} for t, d in guide_steps]}
 urls.append(page('/guide/', 'zh-Hant', '飛向日本遊戲攻略｜自動觀光、穿環、拍照與今日挑戰',
                  '學會切換自動飛行、瞄準圓環和使用機翼視角，完成航線任務、累計里程並解鎖觀景支線。手機和鍵盤都能操作。',
-                 '遊戲攻略', '資安航空・飛行手冊', '從桃園出發，跟著金幣穿過圓環，沿途拍照，收集城市紀念章。', guide_body, [howto]))
+                 '遊戲攻略', '資安航空・飛行手冊', '從松山或桃園出發，跟著金幣穿過圓環，沿途拍照，收集城市紀念章。', guide_body, [howto]))
 
 # ── 聖誕夜航（冬季活動）──
 winter_qas = [
     ('聖誕夜航什麼時候可以飛？', '首頁的「聖誕夜航」按鈕每年 12 月 1 日到 1 月 10 日出現，以台灣時間為準。活動期間以外，從本頁的按鈕進入仍然可以飛。'),
     ('怎麼拿到「聖誕紅」塗裝？', '完成一次聖誕夜航並平安落地就會送出，自動觀光和療癒飛行也算。使用跳關選單切換階段則不會取得。塗裝存在這個瀏覽器裡，之後可在「機庫與扭蛋」切換。'),
-    ('其他航線也能下雪嗎？', '可以。打開首頁的「飛行設定」，天氣選「下雪」，東京、大阪、沖繩三條航線和專業模式都適用。'),
+    ('其他航線也能下雪嗎？', '可以。打開首頁的「飛行設定」，天氣選「下雪」，六條航線和專業模式都適用。'),
     ('桃園機場真的會下雪嗎？', '平地幾乎不會。遊戲裡的雪景是節慶設定，航班也是虛構的。'),
 ]
 winter_body = '''<section class="card"><img class="shot" src="/assets/winter/sleigh.jpg" width="1200" height="600" alt="夕陽下的雪地上空，資安航空客機追上由六隻馴鹿拉著的雪橇">
@@ -306,7 +317,7 @@ winter_body = '''<section class="card"><img class="shot" src="/assets/winter/sle
 <section class="card"><h2>限定獎勵</h2><div class="grid">
 <div class="tile"><b>聖誕紅塗裝</b>第一次完成聖誕夜航時取得，不占扭蛋的八款收藏。</div>
 <div class="tile"><b>雪橇快遞</b>追上雪橇後解鎖的成就。</div>
-<div class="tile"><b>初雪</b>在下雪天自行駕駛並完成航班的成就，三條航線都可以。</div>
+<div class="tile"><b>初雪</b>在下雪天自行駕駛並完成航班的成就，六條航線都可以。</div>
 <div class="tile"><b>東京紀念章與里程</b>和一般航班一樣累計，跳關則不計。</div>
 </div></section>
 <section class="card"><h2>常見問題</h2>''' + ''.join(f'<h3>{q}</h3><p>{a}</p>' for q, a in winter_qas) + '''
@@ -317,14 +328,17 @@ urls.append(page('/winter/', 'zh-Hant', '聖誕節飛行小遊戲｜聖誕夜航
                  cta='搭乘聖誕夜航', href='/?event=winter', image='/assets/winter/sleigh.jpg', image_height=600))
 
 # ── 航線介紹 ──
-route_body = '''<section class="card"><h2>三條觀景航線</h2>
+route_body = '''<section class="card"><h2>六條觀景航線</h2>
 <p>輕鬆飛行、自動觀光與療癒飛行都會飛過台北 101。接下來的景點由目的地和支線決定，每站都有一次拍照加分的機會。</p>
 ''' + gallery(False) + '''
-<h3>東京成田 · NRT</h3><p>從台北 101 轉往富士山。等雪頂移到機身上方再按快門，入夜後從東京的街廓間找到晴空塔。「隅田川花見」支線在入夜前飛過櫻堤與紅橋。直線約 2,180 公里。</p>
-<h3>大阪關西 · KIX</h3><p>飛過台北 101 後，看屋久島的山稜延伸入海。飛越明石海峽大橋時，試著把兩座橋塔一起收進畫面。「神戶港夜航」支線會接著飛往點燈的港灣。直線約 1,720 公里。</p>
-<h3>沖繩那霸 · OKA</h3><p>從台北 101 飛向慶良間群島，選「東北角追日」支線還會先經過龜山島。接著沿沖繩西海岸觀察淺灘與深海的色差。切換機翼視角，可以看到海岸線從機翼下方掠過。直線約 650 公里。</p>
+<h3>東京成田 · NRT</h3><p>從台北 101 轉往富士山。等雪頂移到機身上方再按快門，入夜後從東京的街廓間找到晴空塔。「隅田川花見」支線在入夜前飛過櫻堤與紅橋。遊戲里程約 2,180 公里。</p>
+<h3>大阪關西 · KIX</h3><p>飛過台北 101 後，看屋久島的山稜延伸入海。飛越明石海峽大橋時，試著把兩座橋塔一起收進畫面。「神戶港夜航」支線會接著飛往點燈的港灣。遊戲里程約 1,720 公里。</p>
+<h3>沖繩那霸 · OKA</h3><p>從台北 101 飛向慶良間群島，選「東北角追日」支線還會先經過龜山島。接著沿沖繩西海岸觀察淺灘與深海的色差。切換機翼視角，可以看到海岸線從機翼下方掠過。遊戲里程約 650 公里。</p>
+<h3>東京羽田 · HND</h3><p>從橫濱港的摩天輪飛到亮燈的東京鐵塔。選「富士山繞飛」可在日落前多看一站雪頂。</p>
+<h3>福岡 · FUK</h3><p>從鹿兒島灣的櫻島向北，沿海岸尋找福岡塔。「阿蘇山巡遊」會帶你繞過九州中部的山稜。</p>
+<h3>札幌新千歲 · CTS</h3><p>越過函館灣，循大通公園找札幌電視塔。「支笏湖暮光」能在入夜前拍攝湖岸。</p>
 <p class="muted">主線有三個拍照點，支線有四個，段落間會直接轉場。專業模式使用完整航路，沒有穿環或拍照計分。</p></section>
-<section class="card"><h2>東京成田航線概要</h2><table>
+<section class="card"><h2>桃園飛成田範例</h2><table>
 <tr><th>出發</th><td>臺灣桃園國際機場（TPE / RCTP），遊戲使用 05R 跑道起飛</td></tr>
 <tr><th>抵達</th><td>東京成田國際機場（NRT / RJAA），遊戲使用 34L 跑道 ILS 進場</td></tr>
 <tr><th>直線距離</th><td>約 2,180 公里（約 1,180 海里）</td></tr>
@@ -332,15 +346,19 @@ route_body = '''<section class="card"><h2>三條觀景航線</h2>
 <tr><th>遊戲時間</th><td>自動觀光約 4 分鐘，輕鬆飛行約 5 分鐘，登機與滑行另計</td></tr>
 </table></section>
 <section class="card"><h2>地形與場景</h2><p>山脈與海岸使用公開高程資料與 NASA Blue Marble 地表影像。市區建築、橋梁、雪線和淺灘由遊戲繪製，地標大小與場景細節經過調整，方便玩家在小螢幕辨識。</p></section>
-<section class="card"><h2>四座機場</h2>
+<section class="card"><h2>出發與抵達機場</h2>
+<h3>台北松山機場</h3><p>從市區的 10 跑道向東起飛。點登機證上的出發代碼，就能在松山與桃園之間切換。</p>
 <h3>臺灣桃園國際機場</h3><p>台灣最主要的國際機場，有兩條平行跑道（05L/23R、05R/23L）。遊戲裡會看到停機坪上的飛機、空橋、地勤車輛，以及在跑道旁揮手道別的地勤人員。</p>
 <h3>東京成田國際機場</h3><p>位於千葉縣，是東京的主要國際門戶之一。遊戲中從南方經房總半島對準 34L 跑道，以 ILS 儀器進場降落。</p>
 <h3>大阪關西國際機場</h3><p>建在大阪灣的海上人工島，跑道四面環海。遊戲中從西南方的海面進場 06R 跑道。</p>
-<h3>沖繩那霸機場</h3><p>沖繩的主要機場，緊鄰海岸。遊戲中從北方沿海岸進場 18 號跑道。</p></section>'''
-urls.append(page('/route/', 'zh-Hant', '桃園飛東京成田、大阪關西、沖繩那霸航線介紹：距離與飛行時間｜飛向日本',
-                 '桃園（TPE）飛東京成田（NRT）、大阪關西（KIX）、沖繩那霸（OKA）航線介紹：三條觀景航線與拍照景點，包括富士山、明石海峽大橋和慶良間群島。在瀏覽器免費體驗。',
-                 '桃園飛日本航線', 'TPE → NRT・KIX・OKA', '從桃園出發，飛往東京成田、大阪關西或沖繩那霸。在遊戲裡幾分鐘就能飛完，沿途看真實的海岸與山脈。',
-                 route_body, [{'@context': 'https://schema.org', '@type': 'Article', 'headline': '桃園飛日本航線介紹',
+<h3>沖繩那霸機場</h3><p>沖繩的主要機場，緊鄰海岸。遊戲中從北方沿海岸進場 18 號跑道。</p>
+<h3>東京羽田機場</h3><p>沿著東京灣飛向 34L 跑道，留意海岸邊的燈光。</p>
+<h3>福岡機場</h3><p>從海面轉向福岡市區的 16L 跑道。</p>
+<h3>新千歲機場</h3><p>越過北海道南側海岸，向北對準 01L 跑道。</p></section>'''
+urls.append(page('/route/', 'zh-Hant', '松山、桃園飛日本｜六條模擬航線與拍照攻略｜飛向日本',
+                 '從松山（TSA）或桃園（TPE）出發的虛構航班。比較東京成田、羽田、大阪、沖繩、福岡與札幌的遊戲里程、觀景地標與拍照時機。',
+                 '台北飛日本航線', 'TSA · TPE　/　JAPAN', '從松山或桃園出發，選一座日本機場。每條航線都有專屬的拍照景點與支線，航班僅供遊戲模擬。',
+                 route_body, [{'@context': 'https://schema.org', '@type': 'Article', 'headline': '台北飛日本航線介紹',
                                'author': {'@type': 'Organization', 'name': 'sectools.tw', 'url': 'https://sectools.tw/'},
                                'publisher': {'@type': 'Organization', 'name': 'sectools.tw'}, 'datePublished': '2026-11-04', 'dateModified': ROUTES_UPDATED,
                                'inLanguage': 'zh-Hant', 'mainEntityOfPage': SITE + '/route/'}]))
@@ -352,12 +370,12 @@ qas = [
     ('手機怎麼操作？', '直拿與橫拿都可以。拖曳即可轉向，也能在設定改成方向按鈕，或使用支援的手機傾斜操控。'),
     ('只想看風景，可以全程自動嗎？', '點「飛行模式」，選「自動觀光」可以自己切換鏡頭、拍照或接手操控。選「療癒飛行」會自動運鏡與拍照。輕觸畫面或按 I 可恢復介面，按 O 關閉自動穿環。'),
     ('一局要玩多久？', '從跑道開始，自動觀光約 4 分鐘，輕鬆飛行約 5 分鐘。可在飛行設定選擇是否加上登機與滑行。專業模式依實際操作而定。'),
-    ('可以飛哪些航線？', '三條航線都從桃園出發，分別飛往東京成田、大阪關西與沖繩那霸。'),
+    ('可以飛哪些航線？', '點登機證左側的機場代碼，可選松山（TSA）或桃園（TPE）。每座機場都有飛往成田、羽田、大阪關西、沖繩那霸、福岡和札幌新千歲的虛構航班。'),
     ('如何保留照片？', '觀景時按下拍照，結算時點選相片即可下載。「旅行護照」裡的「攝影圖鑑」會在本機瀏覽器保存各景點最新一張照片，沒有上傳到伺服器。若瀏覽器不允許儲存，請在結算時直接下載。'),
     ('為什麼有分數卻沒破紀錄？', '使用自動觀光、療癒飛行、途中開啟自動穿環，或從跳關選單切換階段，都可以賺金幣，但不會更新個人或今日最佳成績。輕鬆飛行內建的自動起降不影響紀錄。'),
     ('遊戲裡的地形是真的嗎？', '山脈與海岸參考 USGS、NOAA 的公開高程資料與 NASA Blue Marble 影像。城市和地標為遊戲場景，觀景航段會直接切換到拍照地點。'),
     ('資安航空是真的航空公司嗎？', '不是。「資安航空 SecTools Airlines」是 sectools.tw 為這款遊戲設計的虛構航空公司，與任何真實航空公司無關。'),
-    ('怎麼解鎖支線？', '飛抵目的地就能累計里程，滿 650、1,700、3,500 公里會依序開放沖繩、大阪、東京的觀景支線。點「航線任務」切換行程。使用跳關選單不累計里程。'),
+    ('怎麼解鎖支線？', '飛抵目的地就能累計里程，滿 650、1,700、2,120、2,600、3,500、4,800 公里會依序開放沖繩、大阪、羽田、福岡、成田與札幌的觀景支線。點「航線任務」切換行程。使用跳關選單不累計里程。'),
     ('進度會保存嗎？', '里程、紀念章、金幣、塗裝、成就與最佳分數會存在你這台裝置的瀏覽器中。換裝置或清除瀏覽器資料後會重新開始。'),
     ('沒有聲音或語音廣播怎麼辦？', '請確認手機沒有開靜音，並在遊戲內開啟語音與音樂按鈕。語音使用裝置內建的英文語音，聲音會因裝置而異。'),
     ('這是誰做的？', '由 sectools.tw 製作與維護，也歡迎試試同系列的「資安航空扭蛋」gacha-sho.sectools.tw。'),
@@ -369,20 +387,20 @@ urls.append(page('/faq/', 'zh-Hant', '常見問題：免費嗎？手機能玩嗎
 
 # ── English ──
 en_body = '''<section class="card"><h2>How to play</h2>
-<p>Take off from Taiwan Taoyuan and fly to Tokyo Narita, Osaka Kansai or Okinawa Naha. Choose a mode on your boarding pass, then press Start flight.</p>
+<p>Select the departure code to switch between Taipei Songshan and Taiwan Taoyuan. Choose from six airports in Japan. Choose a mode on your boarding pass, then press Start flight.</p>
 <h3>Casual flight</h3><p>Takeoff and landing are automatic. Drag or use the arrow keys to fly through eight rings on the climb and eight more on approach. Aim for the center to score a PERFECT. Chain hits for up to a ×5 multiplier.</p>
 <h3>Sightseeing</h3><p>The plane flies itself from takeoff to landing in about four minutes. Press O to toggle automatic guidance. Steer during a ring section to take over. Assisted flights earn coins but do not set records.</p>
 <h3>Cinematic flight</h3><p>Watch the landscape with music, ambient sounds and automatic shots. Tap the screen or press I to restore the controls. The plane stays on autopilot until you take over.</p>
 <h3>Professional</h3><p>Manage the throttle, gear, flaps and autopilot along a full route. Use a keyboard and open the controls guide in the mode menu.</p></section>
-<section class="card"><h2>Destinations</h2><p>Casual and sightseeing flights include three short flybys. Start at Taipei 101, then pass Mount Fuji and Tokyo Skytree, Yakushima and the Akashi Kaikyo Bridge, or the Kerama Islands and the west coast of Okinawa.</p>
-<p>Press C to change views. In the landmark view, tap the camera or press F for 100 points per stop. Wait for the gold zone to earn 300 instead. Your passport keeps the latest photo of each stop in this browser. Download favorites before clearing site data.</p><p>Landing earns a city stamp and mileage, including on automated flights. The stage jump menu disables both rewards. At 650, 1,700 and 3,500 km, choose Itinerary to add a fourth stop on the Okinawa, Osaka and Tokyo routes respectively.</p></section>'''
-route_en = '<section class="card"><h2>Three routes from Taipei</h2>' + gallery(True) + '<p>Choose a guide to see the photo stops, practise the shutter timing and set up your flight. The classic itinerary has three stops. A detour adds a fourth once you reach its mileage requirement.</p></section>'
+<section class="card"><h2>Destinations</h2><p>Casual and sightseeing flights include three short flybys. Start at Taipei 101 and continue to Tokyo Narita, Haneda, Osaka, Okinawa, Fukuoka or Sapporo. Each route has an optional fourth stop.</p>
+<p>Press C to change views. In the landmark view, tap the camera or press F for 100 points per stop. Wait for the gold zone to earn 300 instead. Your passport keeps the latest photo of each stop in this browser. Download favorites before clearing site data.</p><p>Landing earns a city stamp and mileage, including on automated flights. The stage jump menu disables both rewards. Open Itinerary to add a fourth stop. The detours unlock at 650 km for Okinawa, 1,700 for Osaka, 2,120 for Haneda, 2,600 for Fukuoka, 3,500 for Narita and 4,800 for Sapporo.</p></section>'''
+route_en = '<section class="card"><h2>Six destinations from Taipei</h2>' + gallery(True) + '<p>Choose a guide to see the photo stops, practise the shutter timing and set up your flight. The classic itinerary has three stops. A detour adds a fourth once you reach its mileage requirement.</p></section>'
 route_en += en_body.split('</section>\n', 1)[1]
 route_en += '<section class="card"><h2>Which flight should I choose?</h2>' + ''.join(
     f'<h3>{r["airport"][1]} · {r["km"]:,} km</h3><p>{r["tip"][1]}</p>' for r in ROUTES.values()) + '</section>'
 urls.append(page('/en/route/', 'en', 'Taipei to Japan | Flight simulator routes and photo guides',
-                 'Compare three fictional flights to Tokyo, Osaka and Okinawa. Explore the landmarks, practise taking photos and plan a sightseeing flight from Taipei.',
-                 'Routes to Japan','TPE / NRT · KIX · OKA','Find your next flight from Taipei to Tokyo, Osaka or Okinawa.',
+                 'Compare six fictional flights from Songshan and Taoyuan to Japan. Explore the landmarks, practise taking photos and plan a sightseeing flight from Taipei.',
+                 'Routes to Japan','TSA · TPE / JAPAN','Choose a departure in Taipei and fly to one of six airports in Japan.',
                  route_en, [{'@context':'https://schema.org','@type':'CollectionPage','name':'Routes to Japan','url':SITE + '/en/route/'}],
                  cta='Plan a flight', href='/en/'))
 
@@ -394,8 +412,8 @@ def insert_terminal(html, en):
                   lambda match: '<!-- terminal -->\n' + fragment + '\n<!-- /terminal -->', html, flags=re.S)
 
 zh = insert_terminal(zh, False)
-zh_title = '飛向日本｜免費 3D 飛行模擬遊戲・桃園飛東京、大阪、沖繩'
-zh_desc = '從桃園起飛，駕駛客機穿環、拍富士山或自動遊覽日本。免費 3D 飛行模擬遊戲，手機與電腦瀏覽器都能玩。所有班機皆為虛構。'
+zh_title = '飛向日本｜松山、桃園出發的免費 3D 飛行模擬遊戲'
+zh_desc = '從松山或桃園起飛，飛往東京成田、羽田、大阪、沖繩、福岡或札幌。駕駛客機穿環、拍照或自動觀光。免費 3D 飛行模擬遊戲，手機與電腦瀏覽器都能玩。所有班機皆為虛構。'
 zh = re.sub('<title>.*?</title>', f'<title>{zh_title}</title>', zh)
 zh = re.sub(r'<meta name="description".*?>', f'<meta name="description" content="{zh_desc}">', zh)
 zh = re.sub(r'<meta property="og:title".*?(?=<script type="application/ld)', lambda _: (
@@ -407,7 +425,7 @@ game.write_text(zh, encoding='utf-8')
 # 英文版共用遊戲 DOM、存檔與模組，從根目錄讀取遊戲的相對資源。
 def english_game(source):
     title = 'Fly to Japan | Free 3D flight simulator | SecTools Airlines'
-    description = 'Fly a fictional flight from Taipei to Tokyo, Osaka or Okinawa. Take the controls or watch the scenery on autopilot in this free browser game.'
+    description = 'Fly fictional routes from Songshan or Taoyuan to Tokyo, Osaka, Okinawa, Fukuoka or Sapporo. Take the controls or watch the scenery on autopilot in this free browser game.'
     url = SITE + '/en/'
     ld = {'@context': 'https://schema.org', '@type': 'VideoGame', 'name': 'Fly to Japan',
           'url': url, 'inLanguage': ['en', 'zh-Hant'], 'description': description,

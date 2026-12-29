@@ -1,11 +1,11 @@
 // 輕鬆模式：自動起飛／巡航／降落，玩家只需拖曳讓飛機穿過金色圓環
-import { en, guideText, missionText, stopName, t as tr } from './terminal-text.js?v=20261229105738';
+import { en, guideText, missionText, stopName, t as tr } from './terminal-text.js?v=20261229112318';
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight } from './world.js?v=20261229105738';
-import { GUIDES, MISSIONS, itinerary, lightAt } from './journeys.js?v=20261229105738';
-import { DESTS } from './geo.js?v=20261229105738';
-import { SHOT_SECONDS, flyPast } from './tour.js?v=20261229105738';
-import { GEAR_H, PLANE_TYPES } from './aircraft.js?v=20261229105738';
+import { RUNWAY_Y, terrainHeight } from './world.js?v=20261229112318';
+import { GUIDES, MISSIONS, itinerary, lightAt } from './journeys.js?v=20261229112318';
+import { DESTS, ORIGINS } from './geo.js?v=20261229112318';
+import { SHOT_SECONDS, flyPast } from './tour.js?v=20261229112318';
+import { GEAR_H, PLANE_TYPES } from './aircraft.js?v=20261229112318';
 
 const D2R = Math.PI / 180, KT = 0.514444, FT = 0.3048;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -18,7 +18,7 @@ export function seeded(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2
 
 const STAGE_TEXT = {
   boarding: tr('乘客登機中', 'Boarding'),
-  taxi: tr('滑行到跑道 05R', 'Taxiing to runway 05R'),
+  taxi: tr('滑行到跑道', 'Taxiing to runway'),
   transit: '…',
   briefing: tr('安全示範中…', 'Safety briefing'),
   takeoff: tr('起飛中…準備！', 'Taking off. Get ready!'),
@@ -120,12 +120,13 @@ export class Casual {
   }
 
   // 只講一次的廣播。who：tower / atc / pilot / crew / captain / cabin / gpws；zh：中文字幕；onDone：講完時呼叫
+  get origin() { return ORIGINS[this.sim.plan.origin]; }
   get D() { return DESTS[this.sim.ap.dest] || DESTS.NRT; }
 
   // 把廣播裡的 {CITY}、{TOWER} 等換成目前目的地
   fill(t) {
     const D = this.D;
-    const map = { FULL: D.full, FULLZH: D.fullZh, SHORT: D.tower.replace(' Tower', ''), TOWER: D.tower, APP: D.approach, RWY: D.rwy, RWYID: D.rwyId, CITY: D.city, TIME: D.time, TIMEZH: D.timeZh, ZH: D.zh };
+    const map = { ORIGIN:this.origin.zh, DEP:this.origin.tower, RUNWAY:this.origin.rwy, RUNWAYID:this.origin.rwyId, FULL: D.full, FULLZH: D.fullZh, SHORT: D.tower.replace(' Tower', ''), TOWER: D.tower, APP: D.approach, RWY: D.rwy, RWYID: D.rwyId, CITY: D.city, TIME: D.time, TIMEZH: D.timeZh, ZH: D.zh };
     return (t || '').replace(/\{(\w+)\}/g, (m, k) => map[k] ?? m);
   }
 
@@ -163,17 +164,21 @@ export class Casual {
   // 登機完成：淡出、滑行到跑道（直接切換），開始安全示範
   endBoarding() {
     if (this.stage !== 'boarding') return;
-    const rw = this.sim.boarding?.rw || this.sim.runways.find((r) => r.id.startsWith('05R'));
+    const rw = this.sim.boarding.rw;
     const ac = this.ac;
-    // 滑行路線：停機位 → 斜向滑行道 → 對正跑道 05R 起飛點
+    // 滑行路線：停機位 → 斜向滑行道 → 對正起飛點
     const F = new THREE.Vector3(rw.dirX, 0, rw.dirZ), Rt = new THREE.Vector3(-rw.dirZ, 0, rw.dirX);
     const at = (s, lat) => new THREE.Vector3(rw.cx, 0, rw.cz).addScaledVector(F, s * rw.halfLen).addScaledVector(Rt, lat);
     this.taxi = { pts: [ac.pos.clone().setY(0), at(-0.475, 330), at(-0.468, 230), at(-0.461, 120), at(-0.455, 40), at(-0.451, 6), at(-0.45, 0)], d: 0 };
+    if (rw.lineUp > .45) {
+      // Follow the parallel taxiway to the threshold of the shorter runway.
+      this.taxi.pts.splice(3,4,at(-.5,180),at(.05-rw.lineUp,180),at(-rw.lineUp,140),at(-rw.lineUp,20),at(-rw.lineUp,0));
+    }
     this.taxi.len = this.taxi.pts.slice(1).reduce((a, p, i) => a + p.distanceTo(this.taxi.pts[i]), 0);
     this.sim.boarding?.stop?.();
-    this.setStage('taxi', tr('登機完成，滑行到跑道 05R', 'Boarding complete. Taxiing to runway 05R'));
-    this.say('taxi', `${CS}, Taipei Ground, taxi to holding point runway zero five right via taxiway November.`, 'tower', '資安航空 123，桃園地面，經 N 滑行道滑行至 05R 跑道等待點。');
-    this.say('taxirb', `Taxi to holding point runway zero five right via November, ${CS}.`, 'pilot', '經 N 滑行道滑行至 05R 跑道等待點，資安航空 123。');
+    this.setStage('taxi', tr(`登機完成，滑行到跑道 ${this.origin.rwyId}`, `Boarding complete. Taxiing to runway ${this.origin.rwyId}`));
+    this.say('taxi', `${CS}, {DEP} Ground, taxi to holding point runway {RUNWAY} via taxiway November.`, 'tower', '資安航空 123，{ORIGIN}地面，經 N 滑行道滑行至 {RUNWAYID} 跑道等待點。');
+    this.say('taxirb', `Taxi to holding point runway {RUNWAY} via November, ${CS}.`, 'pilot', '經 N 滑行道滑行至 {RUNWAYID} 跑道等待點，資安航空 123。');
   }
 
   // 滑行（沿折線前進，機頭看著前方）
@@ -200,12 +205,12 @@ export class Casual {
   }
 
   finishTaxi() {
-    const rw = this.sim.boarding?.rw || this.sim.runways.find((r) => r.id.startsWith('05R'));
+    const rw = this.sim.boarding.rw;
     this.sim.ac.taxiing = false;
     this.sim.ac.placeOnRunway(rw, -1);
     this.sim.timeScale = 1; this.sim.briefT = 0;
     this.taxi = null;
-    this.setStage('briefing', tr('對正跑道 05R，空服員安全示範', 'Lined up on runway 05R for the safety briefing'));
+    this.setStage('briefing', tr(`對正跑道 ${this.origin.rwyId}，空服員安全示範`, `Lined up on runway ${this.origin.rwyId} for the safety briefing`));
   }
 
   // 跳過安全示範
@@ -310,8 +315,8 @@ export class Casual {
     }
 
     if (this.stage === 'takeoff') {
-      this.say('clr', `${CS}, Taipei Tower, runway zero five right, wind calm, cleared for takeoff.`, 'tower', '資安航空 123，桃園塔台，05R 跑道，靜風，可以起飛。');
-      this.say('clrrb', `Cleared for takeoff, runway zero five right, ${CS}.`, 'pilot', '05R 跑道可以起飛，資安航空 123。');
+      this.say('clr', `${CS}, {DEP} Tower, runway {RUNWAY}, wind calm, cleared for takeoff.`, 'tower', '資安航空 123，{ORIGIN}塔台，{RUNWAYID} 跑道，靜風，可以起飛。');
+      this.say('clrrb', `Cleared for takeoff, runway {RUNWAY}, ${CS}.`, 'pilot', '{RUNWAYID} 跑道可以起飛，資安航空 123。');
       if (this.sim.timeScale < 3) this.sim.timeScale = 3;   // 縮短起飛時間
       if (ias > 80) this.say('80', 'Eighty knots.', 'crew', '時速 80 節。');
       if (ias > 135) this.say('v1', 'V one.', 'crew', '到達 V1，繼續起飛。');
@@ -426,7 +431,7 @@ export class Casual {
     if (this.sim.plan?.weather === 'dynamic') this.sim.env.setWeather('clear');
     if (stage === 'cruise') { this.startTour(0); return; }
     if (stage === 'approach') { this.toApproach(); return; }
-    const rw = this.sim.runways.find((r) => r.airport === 'TPE' && r.id.startsWith('05R'));
+    const rw = this.sim.boarding.rw;
     if (stage === 'takeoff') {
       ac.placeOnRunway(rw, -1);
       Object.assign(ap, { ap: false, athr: false, lat: 'HDG', vert: 'ALT', appArmed: false, wp: 1 });

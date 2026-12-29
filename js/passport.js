@@ -1,8 +1,8 @@
-import { t, chapterText, guideText, missionText, stopName, ranks } from './terminal-text.js?v=20261229105738';
-import { DESTS } from './geo.js?v=20261229105738';
-import { progress } from './progress.js?v=20261229105738';
-import { CHAPTERS, GUIDES, missionsFor, itinerary, rank } from './journeys.js?v=20261229105738';
-import { readPhotos } from './album.js?v=20261229105738';
+import { t, chapterText, guideText, missionText, stopName, ranks } from './terminal-text.js?v=20261229112318';
+import { DESTS } from './geo.js?v=20261229112318';
+import { progress } from './progress.js?v=20261229112318';
+import { CHAPTERS, GUIDES, missionsFor, itinerary, rank } from './journeys.js?v=20261229112318';
+import { readPhotos } from './album.js?v=20261229112318';
 
 const $ = id => document.getElementById(id);
 const CHECK = '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -10,6 +10,9 @@ const RING = '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentC
 const book = progress.data.passport;
 const tasksById = Object.fromEntries(missionsFor().map(([key, task]) => [key, missionText(key, task)]));
 const seals = {
+  HND:'M14 34Q24 24 25 4Q26 24 36 34M19 23H31M21 13H29M25 1V9M18 34Q25 25 32 34M3 34H47',
+  FUK:'M18 34L20 8L29 5L32 34M25 7V34M20 15H30M5 30H16M34 30H46M2 35H48M7 23Q11 17 15 23M37 17Q40 12 44 17',
+  CTS:'M1 30L16 10L29 30M21 20L31 9L47 30M5 34H45M11 17L16 20L20 15M39 2V12M34 7H44M35 3L43 11M43 3L35 11',
   NRT:'M4 33L25 9 46 33M15 21L22 19 25 22 29 18 35 21M10 30H40M38 6a5 5 0 1 0 .01 0',
   KIX:'M2 21Q7 21 12 8Q25 29 38 8Q43 21 48 21M12 6V29M38 6V29M2 23H48M17 15V23M25 19V23M33 15V23M4 32Q10 28 16 32T28 32T40 32T49 32',
   OKA:'M3 26Q9 22 15 26T27 26T39 26T49 26M5 32Q11 28 17 32T29 32T41 32M15 21a10 10 0 0 1 20 0M25 4V7M11 8L14 11M39 8L36 11M5 19H10M40 19H45',
@@ -51,8 +54,8 @@ function renderPassport() {
   $('rankBar').value = r.next ? (book.km-r.from)/(r.next-r.from) : 1;
   $('rankNext').textContent = r.next ? t('再飛 ','')+(r.next-book.km).toLocaleString()+t(' km 升級',' km to next rank') : t('已達最高等級','Top rank');
   $('stamps').innerHTML = Object.keys(CHAPTERS).map(seal).join('');
-  $('stampCount').textContent = Object.keys(book.stamps).length+' / 3';
-  $('branchList').innerHTML = ['OKA','KIX','NRT'].map(code=>{
+  $('stampCount').textContent = Object.keys(book.stamps).length+' / '+Object.keys(CHAPTERS).length;
+  $('branchList').innerHTML = Object.keys(CHAPTERS).sort((a,b)=>CHAPTERS[a].km-CHAPTERS[b].km).map(code=>{
     const c=chapterText(code, CHAPTERS[code]), done=book.branches.includes(code);
     const label=done ? t('已完成','Completed') : book.km>=c.km ? t('已解鎖','Available') : c.km.toLocaleString()+t(' km 解鎖',' km');
     const tasks=book.missions[code] || [];

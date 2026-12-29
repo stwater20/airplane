@@ -1,27 +1,27 @@
-import { cityName, missionText, stopName, t as tr } from './terminal-text.js?v=20261229105738';
+import { cityName, missionText, stopName, t as tr } from './terminal-text.js?v=20261229112318';
 import * as THREE from 'three';
-import { buildWorld, runways, terrainHeight } from './world.js?v=20261229105738';
-import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261229105738';
-import { Autopilot } from './autopilot.js?v=20261229105738';
-import { HUD } from './hud.js?v=20261229105738';
-import { arrivalReport } from './passport.js?v=20261229105738';
-import { storePhoto } from './album.js?v=20261229105738';
-import { MISSIONS, lightAt, missionsFor } from './journeys.js?v=20261229105738';
-import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261229105738';
-import { Casual } from './casual.js?v=20261229105738';
-import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261229105738';
-import { SpeedFX } from './effects.js?v=20261229105738';
-import { Winter } from './winter.js?v=20261229105738';
-import { Taoyuan } from './taoyuan.js?v=20261229105738';
-import { DESTS } from './geo.js?v=20261229105738';
-import { Boarding } from './boarding.js?v=20261229105738';
-import { progress, todayKey, inSeason } from './progress.js?v=20261229105738';
-import { Terrain } from './terrain.js?v=20261229105738';
-import { Cockpit } from './cockpit.js?v=20261229105738';
-import { EasterEggs } from './eastereggs.js?v=20261229105738';
-import { landmarks } from './landmarks.js?v=20261229105738';
-import { Scenery } from './scenery.js?v=20261229105738';
-import { Traffic } from './traffic.js?v=20261229105738';
+import { buildWorld, runways, terrainHeight } from './world.js?v=20261229112318';
+import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261229112318';
+import { Autopilot } from './autopilot.js?v=20261229112318';
+import { HUD } from './hud.js?v=20261229112318';
+import { arrivalReport } from './passport.js?v=20261229112318';
+import { storePhoto } from './album.js?v=20261229112318';
+import { MISSIONS, lightAt, missionsFor } from './journeys.js?v=20261229112318';
+import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261229112318';
+import { Casual } from './casual.js?v=20261229112318';
+import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261229112318';
+import { SpeedFX } from './effects.js?v=20261229112318';
+import { Winter } from './winter.js?v=20261229112318';
+import { Taoyuan } from './taoyuan.js?v=20261229112318';
+import { DESTS, ORIGINS } from './geo.js?v=20261229112318';
+import { Boarding } from './boarding.js?v=20261229112318';
+import { progress, todayKey, inSeason } from './progress.js?v=20261229112318';
+import { Terrain } from './terrain.js?v=20261229112318';
+import { Cockpit } from './cockpit.js?v=20261229112318';
+import { EasterEggs } from './eastereggs.js?v=20261229112318';
+import { landmarks } from './landmarks.js?v=20261229112318';
+import { Scenery } from './scenery.js?v=20261229112318';
+import { Traffic } from './traffic.js?v=20261229112318';
 const HOME = tr('https://airplane.sectools.tw/', 'https://airplane.sectools.tw/en/');   // 分享用網址
 // 介面圖示用 SVG（不用 emoji／內建符號）
 const STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
@@ -100,9 +100,8 @@ scene.add(ac.mesh);
 const ap = new Autopilot();
 const hud = new HUD(document.getElementById('hud'));
 
-const startRunway = runways.find((r) => r.airport === 'TPE' && r.id.startsWith('05R'));
-ac.placeOnRunway(startRunway, -1);
-ap.hdg = startRunway.heading;
+ac.placeOnRunway(boarding.rw, -1);
+ap.hdg = boarding.rw.heading;
 
 castShadows(scene);
 let camScale = 1;            // 依機型大小調整追蹤距離
@@ -330,7 +329,7 @@ function pause(on) {
   keys.clear(); tapped.clear(); drag.active = false;
   if (on) {
     const status = sim.cinema ? tr('療癒飛行', 'Cinematic') : sim.casual ? (sim.autoFly ? tr('自動飛行', 'Autopilot') : tr('輕鬆飛行', 'Casual')) : tr('專業模式', 'Professional');
-    document.getElementById('pauseInfo').textContent = `${tr('桃園', 'Taipei')} → ${cityName(DESTS[ap.dest])} · ${status}${tr('。結束本次飛行將放棄未結算的分數。', '. If you end the flight now, you lose this score.')}`;
+    document.getElementById('pauseInfo').textContent = `${tr(ORIGINS[sim.plan.origin].zh, ORIGINS[sim.plan.origin].city)} → ${cityName(DESTS[ap.dest])} · ${status}${tr('。結束本次飛行將放棄未結算的分數。', '. If you end the flight now, you lose this score.')}`;
     document.getElementById('taskReport').innerHTML = sim.casual ? missionsFor(sim.plan).map(([id,mission]) => {
       const m = missionText(id, mission);
       const done = casual.completed.has(id);
@@ -365,7 +364,7 @@ function takePhoto(postcard = false) {
   const k = w / 1000;
   g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(0, h - 64 * k, w, 64 * k);
   g.fillStyle = '#fff'; g.font = `600 ${22 * k}px -apple-system, "PingFang TC", sans-serif`; g.textBaseline = 'middle';
-  g.fillText(`SecTools Airlines   /   TPE → ${ap.dest}   ${shot ? stopName(shot.name) : cityName(DESTS[ap.dest])}`, 20 * k, h - 32 * k);
+  g.fillText(`SecTools Airlines   /   ${sim.plan.origin} → ${ap.dest}   ${shot ? stopName(shot.name) : cityName(DESTS[ap.dest])}`, 20 * k, h - 32 * k);
   g.textAlign = 'right'; g.font = `${18 * k}px -apple-system, sans-serif`; g.fillStyle = '#9fd3ff';
   g.fillText('airplane.sectools.tw', w - 20 * k, h - 32 * k);
   if (!sim.cinema) {
@@ -417,24 +416,32 @@ function pickTime() {
 }
 
 // 切換機型時保留既有機體與登機場景，反覆預覽不會重建模型。
-const fleet = new Map([['narrow', { mesh: ac.mesh, boarding }]]);
+const fleet = new Map([['narrow', ac.mesh]]);
+const stands = new Map([['TPE:narrow', boarding]]);
 ac.type = 'narrow';
-function setPlane(type) {
+function setPlane(type, origin) {
   const spec = PLANE_TYPES[type];
   if (ac.type !== type) {
-    scene.remove(ac.mesh, boarding.group);
+    scene.remove(ac.mesh);
     if (!fleet.has(type)) {
       const mesh = buildAircraftModel(progress.livery().color, type);
-      const stand = new Boarding(scene, spec.scale, spec.pax);
       castShadows(mesh);
-      castShadows(stand.group);
-      fleet.set(type, { mesh, boarding:stand });
+      fleet.set(type, mesh);
     }
-    const model = fleet.get(type);
-    ac.mesh = model.mesh;
+    ac.mesh = fleet.get(type);
     ac.type = type;
-    boarding = sim.boarding = model.boarding;
-    scene.add(ac.mesh, boarding.group);
+    scene.add(ac.mesh);
+  }
+  const key = origin + ':' + type;
+  if (stands.get(key) !== boarding) {
+    scene.remove(boarding.group);
+    if (!stands.has(key)) {
+      const stand = new Boarding(scene, spec.scale, spec.pax, origin);
+      castShadows(stand.group);
+      stands.set(key, stand);
+    }
+    boarding = sim.boarding = stands.get(key);
+    scene.add(boarding.group);
   }
   camScale = .75 + spec.scale * .25;
   ap.bankMax = spec.bank;
@@ -443,10 +450,10 @@ function setPlane(type) {
 }
 
 let previewing = false;
-export function previewStand(type, tod, weather) {
+export function previewStand(type, tod, weather, origin = 'TPE') {
   if (sim.started) return;
-  const changed = ac.type !== type;
-  setPlane(type);
+  const changed = ac.type !== type || boarding.rw.airport !== origin;
+  setPlane(type, origin);
   if (!previewing || changed) boarding.start(ac);
   env.weather = ['rain', 'snow'].includes(weather) ? weather : 'clear';
   env.setTime(TODS.includes(tod) ? tod : 'day');
@@ -463,9 +470,10 @@ export function startGame(plan) {
   sim.daily = !!plan.seed;
   sim.ctrl = progress.data.ctrl || 'drag';
   document.body.classList.toggle('btnmode', sim.ctrl === 'buttons');
-  ap.setRoute(plan.dest);
+  ap.setRoute(plan.dest, plan.origin);
+  document.getElementById('hOrigin').textContent = plan.origin;
   ac.dest = plan.dest;
-  setPlane(plan.plane);
+  setPlane(plan.plane, plan.origin);
   const spec = PLANE_TYPES[ac.type];
   sim.casual = easy;
   document.body.classList.toggle('casual', easy);
@@ -558,6 +566,7 @@ function beginFlight(replay) {
   winter.start(!!sim.plan.event);
   sim.audio.festive = !!sim.plan.event;
   boarding.stop();
+  const startRunway = boarding.rw;
   ac.placeOnRunway(startRunway, -1);
   ac.t = 0; ac.ias = 0; ac.tas = 0; ac.mach = 0;
   Object.assign(ap, { ap: false, athr: false, lat: 'HDG', vert: 'ALT', appArmed: false, wp: 1, hdg: startRunway.heading, assistGain: 0, prevIas: null });
@@ -663,6 +672,7 @@ function showResult() {
       const flown = new Set([...(progress.data.routes || []), ap.dest]);
       progress.data.routes = [...flown]; progress.save();
       if (flown.size >= 3) achieve('allroutes');
+      if (Object.keys(DESTS).every(code => flown.has(code))) achieve('japan');
     }
     const newPaint = sim.plan.event && !sim.jumped && progress.giveWinter();
     title.innerHTML = welcome + (assisted ? `<span class="autoTag">${sim.autoUsed ? tr('自動飛行', 'Autopilot') : tr('跳關', 'Skipped')}${tr('・不列入紀錄', ' · Not ranked')}</span>` : '');
@@ -678,8 +688,8 @@ function showResult() {
         <div><b>${Math.round(casual.comfort)}%</b><span>${tr('滿意度', 'Comfort')}</span></div>
         <div><b>+${coins}</b><span>${tr('金幣', 'Coins')}</span></div>
       </div>${newPaint ? `<p class="newPaint"><i></i>${tr('獲得限定塗裝「聖誕紅」，下次起飛就會套用', 'New livery: Christmas red. It is on your plane for the next flight')}</p>` : ''}`;
-    lastShare = tr(`${sim.daily ? `今日挑戰（${todayKey()}）` : sim.plan.event ? '聖誕夜航！' : ''}我開資安航空從桃園飛到${DESTS[ap.dest].zh}，拿到 ${stars} 顆星、${total.toLocaleString()} 分！你也來試試：`,
-      `${sim.daily ? `Daily flight ${todayKey()}: ` : sim.plan.event ? 'Christmas flight! ' : ''}I flew SecTools Airlines from Taipei to ${DESTS[ap.dest].city} and got ${stars} ${stars === 1 ? 'star' : 'stars'} and ${total.toLocaleString()} points. Your turn:`);
+    lastShare = tr(`${sim.daily ? `今日挑戰（${todayKey()}）` : sim.plan.event ? '聖誕夜航！' : ''}我開資安航空從${ORIGINS[sim.plan.origin].zh}飛到${DESTS[ap.dest].zh}，拿到 ${stars} 顆星、${total.toLocaleString()} 分！你也來試試：`,
+      `${sim.daily ? `Daily flight ${todayKey()}: ` : sim.plan.event ? 'Christmas flight! ' : ''}I flew SecTools Airlines from ${ORIGINS[sim.plan.origin].city} to ${DESTS[ap.dest].city} and got ${stars} ${stars === 1 ? 'star' : 'stars'} and ${total.toLocaleString()} points. Your turn:`);
     document.getElementById('shareBtn').classList.remove('hidden');
     refreshCoins();
   } else if (ac.crashed) {

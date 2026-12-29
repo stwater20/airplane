@@ -1,7 +1,7 @@
-import { t as tr } from './terminal-text.js?v=20261229105738';
-import { ROUTE, ROUTES, toWorld } from './geo.js?v=20261229105738';
-import { runways, RUNWAY_Y, terrainHeight } from './world.js?v=20261229105738';
-import { GEAR_H } from './aircraft.js?v=20261229105738';
+import { t as tr } from './terminal-text.js?v=20261229112318';
+import { ROUTE, ROUTES, flightRoute, toWorld } from './geo.js?v=20261229112318';
+import { runways, RUNWAY_Y, terrainHeight } from './world.js?v=20261229112318';
+import { GEAR_H } from './aircraft.js?v=20261229112318';
 
 const D2R = Math.PI / 180, R2D = 180 / Math.PI;
 const KT = 0.514444, FT = 0.3048;
@@ -29,9 +29,9 @@ export class Autopilot {
   }
 
   // 切換目的地：航路與 ILS 跑道
-  setRoute(dest) {
+  setRoute(dest, origin) {
     this.dest = ROUTES[dest] ? dest : 'NRT';
-    this.route = ROUTES[this.dest].map((p) => ({ ...p, ...toWorld(p.lon, p.lat) }));
+    this.route = flightRoute(this.dest, origin).map((p) => ({ ...p, ...toWorld(p.lon, p.lat) }));
     this.ils = null; this.wp = 1;
   }
 

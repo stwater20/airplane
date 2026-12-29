@@ -1,8 +1,8 @@
 // 真實地形：USGS/NOAA 高程（公有領域）＋ NASA Blue Marble 地表顏色，近距離疊加程序細節
 // 圖磚由 scripts/build_tiles.py 產生，放在 tiles/
 import * as THREE from 'three';
-import { cover } from './snow.js?v=20261229105738';
-import { toWorld, toLonLat, AIRPORTS } from './geo.js?v=20261229105738';
+import { cover } from './snow.js?v=20261229112318';
+import { toWorld, toLonLat, AIRPORTS } from './geo.js?v=20261229112318';
 
 const BASE = 'tiles/';
 const REFINE_DIST = 69000;      // 鏡頭距離小於此值時改用高解析度（z11）
@@ -107,8 +107,8 @@ export class Terrain {
 
   async load() {
     const [idx, demBuf] = await Promise.all([
-      fetch(BASE + 'index.json').then((r) => r.json()),
-      fetch(BASE + 'dem9.bin').then((r) => r.arrayBuffer()),
+      fetch(BASE + 'index.json?v=2').then((r) => r.json()),
+      fetch(BASE + 'dem9.bin?v=2').then((r) => r.arrayBuffer()),
     ]);
     this.index = idx;
     const dem9 = new Int16Array(demBuf);
@@ -143,6 +143,10 @@ export class Terrain {
         const point = (lon, lat) => { const p = toWorld(lon, lat); return { value: new THREE.Vector2(p.x, p.z) }; };
         sh.uniforms.taipei = point(121.5645, 25.034);
         sh.uniforms.tokyo = point(139.8107, 35.7101);
+        sh.uniforms.shiba = point(139.7454,35.6586);
+        sh.uniforms.odori = point(141.356,43.061);
+        sh.uniforms.fukuoka = point(130.3515,33.593);
+        sh.uniforms.yokohama = point(139.632,35.456);
         sh.uniforms.nightLights = this.night;
         sh.uniforms.snowCover = cover;
         sh.uniforms.river = point(139.799,35.712);
@@ -150,7 +154,7 @@ export class Terrain {
         sh.uniforms.kerama = point(127.35, 26.20);
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nattribute float aFill;\nvarying float vFill;')
           .replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvFill = aFill;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nvarying float vFill;\nuniform sampler2D detailMap; uniform vec2 taipei, tokyo, kerama, river, quay; uniform float nightLights, snowCover;')
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nvarying float vFill;\nuniform sampler2D detailMap; uniform vec2 taipei, tokyo, shiba, odori, fukuoka, yokohama, kerama, river, quay; uniform float nightLights, snowCover;')
           .replace('#include <map_fragment>', `#include <map_fragment>
             // 手工橋面、河岸和神戶碼頭下方讓出水面，不讓低解析度地形蓋過實景模型。
             vec2 bank = vWP.xz - river, port = vWP.xz - quay;
@@ -169,6 +173,14 @@ export class Terrain {
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.92,.97,1.), snow);
             vec2 block = vWP.xz - taipei, tok = vWP.xz - tokyo;
             if (dot(tok,tok) < dot(block,block)) block = tok;
+            vec2 tower = vWP.xz-shiba, park = vWP.xz-odori, coast = vWP.xz-fukuoka, bay = vWP.xz-yokohama;
+            if (dot(tower,tower)<dot(block,block)) block=tower;
+            if (dot(park,park)<dot(block,block)) block=park;
+            if (dot(coast,coast)<dot(block,block)) block=coast;
+            if (dot(bay,bay)<dot(block,block)) block=bay;
+            vec2 wharf = vec2(dot(bay,vec2(.847,-.531)),dot(bay,vec2(.531,.847)));
+            if (abs(wharf.x)<1050.+max(0.,wharf.y-300.)*.84 && wharf.y > -175. && wharf.y < 2100.) discard;
+            if (abs(coast.x)<1600. && coast.y < -174.+40.*sin(coast.x*.004) && coast.y > -2000.) discard;
             float urban = 1. - smoothstep(2000.,3700.,length(block));
             vec2 grid = abs(fract((block + 38.) / 259.) - .5);
             float road = smoothstep(.43,.47,max(grid.x,grid.y));

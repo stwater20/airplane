@@ -7,7 +7,7 @@ from pathlib import Path
 ROUTES = {
     'tokyo': {
         'code': 'NRT', 'km': 2180, 'unlock': 3500, 'branch': 2,
-        'city': ('東京', 'Tokyo'), 'airport': ('東京成田', 'Tokyo Narita'),
+        'city': ('東京成田', 'Tokyo Narita'), 'airport': ('東京成田', 'Tokyo Narita'),
         'label': ('雪頂與燈火', 'Snow and city lights'),
         'extra': ('隅田川花見', 'Sumida blossoms'),
         'art': ('富士山、晴空塔與隅田川上的紅橋', 'Mount Fuji and Tokyo Skytree behind a red bridge on the Sumida River'),
@@ -56,6 +56,85 @@ ROUTES = {
             ('沖繩西海岸','West Okinawa','沿著海岸線找轉彎處。在沿途光影模式下，最後一段會切到夕陽，讓機鼻朝向海面餘暉。','Look for the bend in the coastline. Scenic lighting turns to sunset on this pass. Time the shot so the nose points toward the reflection.'),
         ],
     },
+    'haneda': {'code': 'HND',
+     'km': 2120,
+     'unlock': 2120,
+     'branch': 1,
+     'city': ['東京羽田', 'Tokyo Haneda'],
+     'airport': ['東京羽田', 'Tokyo Haneda'],
+     'label': ['海港與紅塔', 'Port lights'],
+     'extra': ['富士山繞飛', 'Fuji detour'],
+     'art': ['橫濱港的夕照、摩天輪與亮燈的東京鐵塔', 'A harbour at dusk, a Ferris wheel and Tokyo Tower'],
+     'intro': ['往羽田的班機先繞過橫濱港。摩天輪還映著一點夕陽，抵達東京上空時，橘紅色的鐵塔已經亮了。',
+               'Fly over Yokohama as the last sunlight catches the Ferris wheel. By the time you reach Tokyo, the orange lattice of Tokyo '
+               'Tower glows above the streets.'],
+     'tip': ['想看兩種不同的東京？成田線能拍到晴空塔，羽田線則從橫濱港轉向東京鐵塔。解鎖支線後，途中還能多拍一張富士山。',
+             'Head to Haneda for Tokyo Tower or Narita for Skytree. The Fuji detour gives you a fourth shot before you reach the bay.'],
+     'stops': [['台北 101', 'Taipei 101', '把塔頂留在畫面上方，讓台北的街廓填滿下半部。', 'Leave room above the spire and fill the bottom of the frame with Taipei.'],
+               ['富士山', 'Mount Fuji', '順著山腰找到雪線，等機翼和山坡平行時拍下來。', 'Wait for the wing to follow the slope below the snow line.'],
+               ['橫濱港',
+                'Yokohama Harbor',
+                '沿著海岸找摩天輪，把輪廓和港邊的高樓一起框進去。',
+                'Follow the shoreline to the Ferris wheel. Frame the circle against the tall waterfront buildings.'],
+               ['東京鐵塔',
+                'Tokyo Tower',
+                '從樓房間找橘紅色的塔身，等觀景台離開機翼再拍。',
+                'Look for the orange lattice. Release the shutter as its observation deck clears your wing.']]},
+    'fukuoka': {'code': 'FUK',
+     'km': 1300,
+     'unlock': 2600,
+     'branch': 2,
+     'city': ['福岡', 'Fukuoka'],
+     'airport': ['福岡', 'Fukuoka'],
+     'label': ['火山與海風', 'Volcanic coast'],
+     'extra': ['阿蘇山巡遊', 'Aso loop'],
+     'art': ['福岡塔與海濱的金色夕陽、帆船和松樹', 'Fukuoka Tower overlooking sailboats and pine trees at sunset'],
+     'intro': ['先從空中辨認櫻島伸向海灣的山腳，再沿九州向北。夕陽把海面染成金色時，福岡塔就在海岸邊。',
+               'Trace the slopes of Sakurajima down to the bay, then fly north over Kyushu. Look for the slender Fukuoka Tower on the shore as '
+               'the water turns gold.'],
+     'tip': ['如果喜歡看地形，試試阿蘇山支線。先從櫻島認出單一的山體，再找阿蘇山遠近兩層的山稜，看看哪個角度最容易分辨。',
+             'Try the Aso loop for a lesson in silhouettes. Compare Sakurajima’s single volcanic mass with the ridges surrounding Mount Aso.'],
+     'stops': [['台北 101',
+                'Taipei 101',
+                '以塔身的垂直線條作為起點，拍下離開台北的第一張照片。',
+                'Start your album with the vertical lines of Taipei 101 rising above the city.'],
+               ['櫻島', 'Sakurajima', '找山腳伸進鹿兒島灣的地方，讓一段海岸線留在視野裡。', 'Follow the slopes down to Kagoshima Bay and include a strip of coastline.'],
+               ['阿蘇山', 'Mount Aso', '把近處的山稜放在下緣，讓後排的山峰露出來。', 'Place the nearest ridge low in the frame so the peaks behind it stay visible.'],
+               ['福岡塔',
+                'Fukuoka Tower',
+                '玻璃塔面朝著博多灣。等纖細的塔尖離開機翼，按下快門。',
+                'Watch for the glass spire on Hakata Bay. Shoot when the tip clears the wing.']]},
+    'sapporo': {'code': 'CTS',
+     'km': 2720,
+     'unlock': 4800,
+     'branch': 2,
+     'city': ['札幌', 'Sapporo'],
+     'airport': ['札幌新千歲', 'Sapporo New Chitose'],
+     'label': ['北國暮色', 'Northern dusk'],
+     'extra': ['支笏湖暮光', 'Lake Shikotsu'],
+     'art': ['雪山下的札幌電視塔、街燈與冬夜松林', 'Sapporo TV Tower, street lights and pine trees beneath snowy peaks'],
+     'intro': ['越過津輕海峽，從函館灣一路向北。最後一站在札幌，循著大通公園的燈光，找出紅色的電視塔。',
+               'Cross the Tsugaru Strait and head north from Hakodate Bay. Follow the lights of Odori Park to the red TV tower on the last '
+               'pass over Sapporo.'],
+     'tip': ['選擇「沿途光影」，讓函館灣的白天一路過渡到札幌夜色。想收一張冬季明信片，可以在起飛前把天氣切換成下雪。',
+             'Choose Scenic for daylight over Hakodate and a night pass over Sapporo. For a winter postcard, pick Snow in Settings before '
+             'takeoff.'],
+     'stops': [['台北 101',
+                'Taipei 101',
+                '把台北 101 放在照片中央，到了札幌再用同樣的構圖拍電視塔。',
+                'Centre Taipei 101. Try the same composition for the TV tower at your final stop.'],
+               ['函館灣',
+                'Hakodate Bay',
+                '沿海灣找向外突出的半島，把山與海之間的城市拍進去。',
+                'Find the peninsula jutting into the bay and frame the town between the hills and the sea.'],
+               ['支笏湖',
+                'Lake Shikotsu',
+                '沿著湖岸找被群山包圍的水面，在夕陽下拍出層疊的山影。',
+                'Look for the water enclosed by mountain ranges. Catch their overlapping silhouettes at dusk.'],
+               ['札幌電視塔',
+                'Sapporo TV Tower',
+                '順著公園兩側的燈光找紅色塔架，等塔尖從機身旁出現。',
+                'Follow the park lights to the red tower. Shoot as the antenna emerges beside the aircraft.']]},
 }
 
 
@@ -76,7 +155,7 @@ def gallery(en, skip=None):
 def shelf(en):
     return f"""<section class="shelf" id="scenicRoutes" aria-labelledby="shelfTitle">
   <div class="shelfHeading">
-    <h2 id="shelfTitle">{'Scenic routes from Taipei' if en else '從桃園出發，選一段風景'}</h2>
+    <h2 id="shelfTitle">{'Scenic routes from Taipei' if en else '從松山或桃園，飛往日本'}</h2>
     <button id="toGate">{'Back to boarding pass' if en else '回到登機證'} <span aria-hidden="true">↑</span></button>
   </div>
   <p>{'Explore the photo stops, practise your shutter timing and unlock scenic detours in the flight simulator.' if en else '先看觀景順序，在出發前練習拍照。飛抵目的地累積里程，就能解鎖新的觀景支線。'}</p>
@@ -121,10 +200,10 @@ def build(env):
             url = site + path
             code, city, airport = r['code'], r['city'][en], r['airport'][en]
             image = image_path(path)
-            name = t(f'桃園飛{airport}（TPE–{code}）', f'Taipei to {airport} (TPE–{code})')
+            name = t(f'台北飛{airport}（{code}）', f'Taipei to {airport} ({code})')
             headline = t(f'{name}飛行模擬與拍照攻略', f'{name} flight simulator and photo guide')
             title = headline + t('｜資安航空',' | SecTools Airlines')
-            desc = t(f'在免費 3D 飛行遊戲中體驗桃園飛{airport}的虛構航班。', f'Explore a fictional flight to {airport} in a free 3D simulator. ') + r['intro'][en]
+            desc = t(f'在免費 3D 飛行遊戲中體驗從松山或桃園飛往{airport}的虛構航班。', f'Fly a fictional flight from Songshan or Taoyuan to {airport} in a free 3D simulator. ') + r['intro'][en]
             home = t('飛向日本','Fly to Japan')
             crumb = {'@context':'https://schema.org', '@type':'BreadcrumbList', 'itemListElement':[
                 {'@type':'ListItem', 'position':1, 'name':home, 'item':site + base},
@@ -164,7 +243,7 @@ def build(env):
 <script type="application/ld+json">{json.dumps(crumb, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(article, ensure_ascii=False)}</script>
 <link rel="stylesheet" href="/assets/terminal.css?v=5">
-<link rel="stylesheet" href="/assets/routes.css?v=1">
+<link rel="stylesheet" href="/assets/routes.css?v=2">
 <script defer src="/js/navigation.js?v=2"></script>
 <script defer src="/js/practice.js?v=1"></script>
 </head>
@@ -175,11 +254,15 @@ def build(env):
   <article>
     <header class="routeCover">
       <div class="routeLead">
-        <div class="eyebrow"><i></i>TPE　/　{code}</div>
-        <h1>{t('桃園飛','Taipei to ')}{city}</h1>
+        <div class="eyebrow"><i></i>TSA · TPE　/　{code}</div>
+        <h1>{t('台北飛','Taipei to ')}{city}</h1>
         <p>{r['intro'][en]}</p>
         <div class="routeNumbers"><b>{r['km']:,} km</b> · {t('經典航線 3 站','3 classic stops')} · {t('約 4–5 分鐘','4–5 min')}</div>
-        <a class="routeButton" href="{preset}auto">{t('設定自動觀光','Set up sightseeing')}{env['icon']('forward')}</a>
+        <p class="flyFrom">{t('自動觀光・選擇出發機場','Sightseeing · Choose departure')}</p>
+        <div class="originActions">
+          <a class="routeButton" href="{preset}auto&amp;origin=TSA">{t('松山','Songshan')} TSA{env['icon']('forward')}</a>
+          <a class="routeButton" href="{preset}auto&amp;origin=TPE">{t('桃園','Taoyuan')} TPE{env['icon']('forward')}</a>
+        </div>
         <small>{t('虛構航班｜僅供遊戲模擬','Fictional flight · Simulation only')}</small>
       </div>
       <figure class="postmark">

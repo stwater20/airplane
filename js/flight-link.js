@@ -1,6 +1,8 @@
 // Only public flight settings travel in a link. Milestones and collections stay local.
+import { DESTS, ORIGINS } from './geo.js?v=20261229112318';
 const options = {
-  dest: ['NRT','KIX','OKA'],
+  origin: Object.keys(ORIGINS),
+  dest: Object.keys(DESTS),
   plane: ['narrow','wide','biz','paper'],
   mode: ['casual','auto','cinema','pro'],
   tod: ['story','day','dawn','sunset','night','random'],
@@ -30,7 +32,7 @@ export function flightLink(base, settings) {
   return url.href;
 }
 
-export async function postcard(art, city, details, notice, code) {
+export async function postcard(art, city, details, notice, origin, code) {
   await art.decode();
   const canvas = document.createElement('canvas');
   canvas.width = 1536;
@@ -65,7 +67,7 @@ export async function postcard(art, city, details, notice, code) {
   if (!blob) throw new Error('Postcard unavailable');
   const a = document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download='SecTools-TPE-'+code+'.png';
+  a.download='SecTools-'+origin+'-'+code+'.png';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }

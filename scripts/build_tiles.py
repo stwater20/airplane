@@ -25,6 +25,13 @@ TERRAIN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.p
 IMAGERY = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg'
 
 REGION = (118.0, 21.0, 146.0, 42.0)          # lon0, lat0, lon1, lat1
+# Add only the Hokkaido strip above REGION. Refine whole parent tiles so the
+# renderer can replace them with their children without leaving gaps at shore.
+NORTH = (139.0, 145.5, 44.6)
+SIGHTSEEING = [
+    (141.69,42.775), (141.69,42.56), (141.35,43.061), (141.35,43.1), (141.16,42.76),
+    (140.704,41.76), (130.45,33.58), (130.35,33.59), (130.3,33.86), (131.1,32.89), (130.63,31.59),
+]
 ROUTES = [[(121.236, 25.070), (122.30, 25.75), (124.60, 26.70), (127.70, 27.40), (129.60, 29.10), (131.40, 31.20),
            (133.40, 32.80), (134.60, 33.90), (135.092, 34.353), (135.2445, 34.4320)],          # 關西
           [(121.236, 25.070), (122.30, 25.75), (124.80, 26.40), (126.90, 26.75), (127.646, 26.58),
@@ -147,6 +154,8 @@ def main():
     xs = range(int(lon2x(REGION[0], z)), int(lon2x(REGION[2], z)) + 1)
     ys = range(int(lat2y(REGION[3], z)), int(lat2y(REGION[1], z)) + 1)
     keys9 = [(x, y) for x in xs for y in ys]
+    keys9.extend((x,y) for x in range(int(lon2x(NORTH[0],z)), int(lon2x(NORTH[1],z))+1)
+                 for y in range(int(lat2y(NORTH[2],z)),ys.start))
     print('z9 地形', len(keys9))
     paths = list(pool.map(lambda k: fetch(TERRAIN.format(z=9, x=k[0], y=k[1]), f'{CACHE}/t/9/{k[0]}_{k[1]}.png'), keys9))
     dem9, land9 = {}, []
@@ -160,6 +169,8 @@ def main():
 
     # ── z11：航線兩側 NEAR_Z11 度內的 z9 圖磚，把它們的陸地子圖磚全部加入 ──
     ref9 = [k for k in land9 if route_dist(*center(9, *k)) < NEAR_Z11]
+    extra = {(int(lon2x(lon,9)),int(lat2y(lat,9))) for lon,lat in SIGHTSEEING}
+    ref9.extend(sorted((extra & set(land9)) - set(ref9)))
     cand11 = [(k[0] * 4 + i, k[1] * 4 + j) for k in ref9 for i in range(4) for j in range(4)]
     print('z11 地形候選', len(cand11))
     paths = list(pool.map(lambda k: fetch(TERRAIN.format(z=11, x=k[0], y=k[1]), f'{CACHE}/t/11/{k[0]}_{k[1]}.png'), cand11))

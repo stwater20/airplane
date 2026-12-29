@@ -1,8 +1,8 @@
-// 乘客登機：桃園機場遠端停機位
+// 乘客登機：出發機場遠端停機位
 // 接駁巴士 → 登機梯車 → 左前門；地面有導引線、機位編號、安全錐，引導員揮棒，右側有行李輸送帶車、行李拖車與空廚車
 import * as THREE from 'three';
-import { runways, RUNWAY_Y } from './world.js?v=20261229105738';
-import { GEAR_H } from './aircraft.js?v=20261229105738';
+import { runways, RUNWAY_Y } from './world.js?v=20261229112318';
+import { GEAR_H } from './aircraft.js?v=20261229112318';
 
 const WALKERS = 30;
 const APRON = 1.62;                         // 停機坪地面高度
@@ -16,12 +16,12 @@ function canvasTex(w, h, draw) {
 
 export class Boarding {
   // sc：機型縮放（登機梯高度、門位置都跟著變）；pax：乘客數
-  constructor(scene, sc = 1, pax = 180) {
+  constructor(scene, sc = 1, pax = 180, origin = 'TPE') {
     this.scene = scene; this.sc = sc; this.pax = pax;
     this.group = new THREE.Group();
     this.group.visible = false;
     scene.add(this.group);
-    const rw = runways.find((r) => r.airport === 'TPE' && r.id.startsWith('05R'));
+    const rw = runways.find((r) => r.airport === origin && (origin === 'TSA' || r.id.startsWith('05R')));
     this.rw = rw;
     const F = new THREE.Vector3(rw.dirX, 0, rw.dirZ), R = new THREE.Vector3(-rw.dirZ, 0, rw.dirX), U = new THREE.Vector3(0, 1, 0);
     const O = new THREE.Vector3(rw.cx, APRON, rw.cz).addScaledVector(F, -rw.halfLen * 0.49).addScaledVector(R, 330);

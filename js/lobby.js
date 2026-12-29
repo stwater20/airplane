@@ -1,10 +1,10 @@
-import { readPlan, flightLink, postcard } from './flight-link.js?v=20261229105738';
-import { t, chapterText, badgeText, paintName } from './terminal-text.js?v=20261229105738';
-import { CHAPTERS } from './journeys.js?v=20261229105738';
-import { openPassport, showItinerary } from './passport.js?v=20261229105738';
-import { DESTS } from './geo.js?v=20261229105738';
-import { progress, inSeason, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261229105738';
-import { GameAudio } from './audio.js?v=20261229105738';
+import { readPlan, flightLink, postcard } from './flight-link.js?v=20261229112318';
+import { t, chapterText, badgeText, paintName } from './terminal-text.js?v=20261229112318';
+import { CHAPTERS } from './journeys.js?v=20261229112318';
+import { openPassport, showItinerary } from './passport.js?v=20261229112318';
+import { ORIGINS, DESTS } from './geo.js?v=20261229112318';
+import { progress, inSeason, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261229112318';
+import { GameAudio } from './audio.js?v=20261229112318';
 
 const $ = (id) => document.getElementById(id);
 const menu = $('menu');
@@ -17,7 +17,7 @@ export const audio = new GameAudio();
 let mode = 'casual';
 let game;
 const updatePreview = () => {
-  if (menu.classList.contains('apron')) game?.previewStand(data.plane, data.tod, data.weather);
+  if (menu.classList.contains('apron')) game?.previewStand(data.plane, data.tod, data.weather, data.origin);
 };
 data.branches ||= {};
 if (initial.branch !== undefined && data.passport.km >= CHAPTERS[initial.dest].km) {
@@ -41,6 +41,13 @@ function choose(key, value) {
   });
   if (key === 'mode') mode = selected.dataset.mode;
   else data[key] = selected.dataset[key];
+  if (key === 'origin') {
+    const airport = ORIGINS[data.origin];
+    $('originCode').textContent = data.origin;
+    $('originName').textContent = t(airport.name, airport.city);
+    $('changeOrigin').setAttribute('aria-label', t('變更出發機場，目前為', 'Change departure, currently ') + $('originName').textContent);
+    updatePreview();
+  }
   if (key === 'dest' || key === 'mode') {
     const dest = DESTS[data.dest];
     if (menu.dataset.city !== dest.code) {
@@ -98,12 +105,12 @@ document.querySelector('.brandPill').onclick = () => {
   }
 };
 
-for (const key of ['dest', 'plane', 'mode', 'tod', 'weather', 'ctrl', 'intro']) {
+for (const key of ['origin', 'dest', 'plane', 'mode', 'tod', 'weather', 'ctrl', 'intro']) {
   const fallback = key === 'intro' ? data.intro ?? (data.flights ? 'runway' : 'gate') : data[key];
   choose(key, initial[key] ?? fallback);
   document.querySelectorAll(`[data-${key}]`).forEach((b) => b.onclick = () => {
     choose(key, b.dataset[key]); progress.save();
-    if (key === 'mode' || key === 'plane') b.closest('dialog').close();
+    if (key === 'mode' || key === 'plane' || key === 'origin') b.closest('dialog').close();
   });
 }
 
@@ -121,7 +128,7 @@ localeLink.addEventListener('click', () => {
 
 function preparePostcard() {
   $('shareArt').src = menu.querySelector('[data-dest].on img').src;
-  $('shareCity').textContent = t('桃園', 'Taipei') + ' → ' + $('arrivalName').textContent;
+  $('shareCity').textContent = $('originName').textContent + ' → ' + $('arrivalName').textContent;
   $('shareDetails').textContent = ['aircraftLabel','modeLabel','conditions','flightDistance']
     .map(id => $(id).textContent).join('  /  ');
   $('planUrl').value = planLink(location.href);
@@ -142,7 +149,7 @@ $('copyPlan').onclick = async () => {
 $('saveCard').onclick = async () => {
   try {
     await postcard($('shareArt'), $('shareCity').textContent, $('shareDetails').textContent,
-      $('sharePlan').querySelector('small').textContent, data.dest);
+      $('sharePlan').querySelector('small').textContent, data.origin, data.dest);
     $('shareStatus').textContent = t('明信片已送出下載。', 'Postcard download started.');
   } catch {
     $('shareStatus').textContent = t('圖片無法下載，請稍後再試。', 'Could not save the image. Please try again.');
@@ -158,7 +165,8 @@ $('toGate').onclick = () => scrollToSection(menu.querySelector('.gate'), menu.qu
 
 function dailyPlan() {
   const seed = todaySeed();
-  return { dest: Object.keys(DESTS)[seed % 3], plane: 'narrow', mode: 'casual', seed,
+  const airports = Object.keys(DESTS);
+  return { origin: Math.floor(seed / airports.length) % 2 ? 'TSA' : 'TPE', dest: airports[seed % airports.length], plane: 'narrow', mode: 'casual', seed,
     tod: ['day', 'dawn', 'night'][Math.floor(seed / 3) % 3], weather: seed % 4 === 0 ? 'rain' : inSeason() && seed % 4 === 2 ? 'snow' : 'clear' };
 }
 
@@ -178,7 +186,7 @@ document.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => {
   } else if (box.id === 'challenge') {
     const plan = dailyPlan();
     const light = {day:t('白天','Day'), dawn:t('日出','Dawn'), night:t('夜晚','Night')}[plan.tod];
-    $('dailyRoute').textContent = `${t('桃園', 'Taipei')} → ${t(DESTS[plan.dest].zh, DESTS[plan.dest].city)} · ${light} · ${{ rain:t('雨天','Rain'), snow:t('下雪','Snow'), clear:t('晴天','Clear') }[plan.weather]}`;
+    $('dailyRoute').textContent = `${t(ORIGINS[plan.origin].zh, plan.origin)} → ${t(DESTS[plan.dest].zh, DESTS[plan.dest].city)} · ${light} · ${{ rain:t('雨天','Rain'), snow:t('下雪','Snow'), clear:t('晴天','Clear') }[plan.weather]}`;
     const best = data.daily?.date === todayKey() ? data.daily.best : 0;
     $('dailyInfo').textContent = t('今天最佳 ', "Today's best · ") + best.toLocaleString();
   } else if (box.id === 'winter') {
@@ -202,7 +210,7 @@ $('dailySummary').textContent = data.daily?.date === todayKey() ? t('最佳 ','B
 
 // 開啟停機坪或起飛時才載入 Three.js。兩個入口共用同一個場景。
 async function loadScene() {
-  game ??= await import('./main.js?v=20261229105738');
+  game ??= await import('./main.js?v=20261229112318');
   return game;
 }
 const previewBtn = $('previewBtn');
@@ -228,14 +236,14 @@ previewBtn.onclick = async () => {
 };
 
 // 聖誕夜航固定飛東京主線，光線依航程由夕陽走到夜晚。
-const winterPlan = () => ({ dest:'NRT', plane:data.plane, mode:mode === 'pro' ? 'casual' : mode, tod:'story', weather:'snow', branch:false, event:'winter' });
+const winterPlan = () => ({ origin:'TPE', dest:'NRT', plane:data.plane, mode:mode === 'pro' ? 'casual' : mode, tod:'story', weather:'snow', branch:false, event:'winter' });
 if (inSeason() || query.get('event') === 'winter') {
   $('winterBtn').hidden = false;
   if (query.get('event') === 'winter') $('winterBtn').click();
 }
 
 async function launch(kind) {
-  const plan = kind === 'daily' ? dailyPlan() : kind === 'winter' ? winterPlan() : { dest:data.dest, plane:data.plane, mode, tod:data.tod, weather:data.weather, branch:hasBranch() };
+  const plan = kind === 'daily' ? dailyPlan() : kind === 'winter' ? winterPlan() : { origin:data.origin, dest:data.dest, plane:data.plane, mode, tod:data.tod, weather:data.weather, branch:hasBranch() };
   $('challenge').close(); $('winter').close();
   const loading = $('loading');
   loading.showModal();

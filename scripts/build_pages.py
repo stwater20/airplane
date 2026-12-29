@@ -3,9 +3,14 @@
 import json, os, re, sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_routes import ROUTES, build as build_routes, gallery, shelf, image_path, alternates, preview_tags
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SITE = 'https://airplane.sectools.tw'
 TODAY = '2026-12-23'
+ROUTES_UPDATED = '2026-12-29'
 
 HREFLANG = (f'<link rel="alternate" hreflang="zh-Hant" href="{SITE}/">\n'
             f'<link rel="alternate" hreflang="en" href="{SITE}/en/">\n'
@@ -30,12 +35,12 @@ def masthead(path):
     subtitle = 'AIRLINES' if en else 'SECTOOLS AIRLINES'
     brand = f'<img src="/assets/mark.svg?v=2" width="50" height="45" alt=""><span>{name}<small>{subtitle}</small></span>'
     brand = f'<button class="wordmark brandPill">{brand}</button>' if home else f'<a class="wordmark" href="{"/en/" if en else "/"}">{brand}</a>'
-    links = ''.join(f'<a href="{u}"' + (' aria-current="page"' if u == path or u == '/fleet/' and path.startswith(u) or u == '/live/' and path.startswith('/airport/') else '') + f'>{label}</a>' for u, label in NAV)
+    links = ''.join(f'<a href="{u}"' + (' aria-current="page"' if u == path or u in ('/fleet/', '/route/') and path.startswith(u) or u == '/live/' and path.startswith('/airport/') else '') + f'>{label}</a>' for u, label in NAV)
     if en:
         here = lambda u: ' aria-current="page"' if path.startswith(u) else ''
         guide = f'<a href="/en/fleet/"{here("/en/fleet/")}>Fleet guide</a>' + (f'<a href="/en/live/"{here(("/en/live/", "/en/airport/"))}>Live flights</a>' if LIVE_READY else '')
-        links = guide + ('<button data-open="guideEn">How to play</button><button data-open="routesEn">Destinations</button><button data-open="faqEn">FAQ</button>' if home else '<a href="/en/">Fly to Japan</a>')
-    url, lang, donate, menu = (path[3:], '繁中', 'Donate', 'Menu') if en else ('/en' + path if path.startswith(('/fleet/', '/live/', '/airport/')) else '/en/', 'English', '贊助', '選單')
+        links = guide + ('<button data-open="guideEn">How to play</button><a href="/en/route/">Destinations</a><button data-open="faqEn">FAQ</button>' if home else f'<a href="/en/route/"{here("/en/route/")}>Destinations</a><a href="/en/">Fly to Japan</a>')
+    url, lang, donate, menu = (path[3:], '繁中', 'Donate', 'Menu') if en else ('/en' + path if path.startswith(('/fleet/', '/live/', '/airport/', '/route/')) else '/en/', 'English', '贊助', '選單')
     return f"""<header class="masthead">
   {brand}
   <nav class="headLinks" id="headLinks">{links}</nav>
@@ -58,7 +63,7 @@ def terminal(en):
         return eng if en else zh
 
     destinations = [('NRT','tokyo','東京','Tokyo'), ('KIX','osaka','大阪','Osaka'), ('OKA','okinawa','沖繩','Okinawa')]
-    cards = ''.join(f'<button class="destCard" data-dest="{code}">{icon(scene,"dIcon")}<b>{t(zh,eng)}</b></button>' for code,scene,zh,eng in destinations)
+    cards = ''.join(f'<button class="destCard" data-dest="{code}"><img class="dIcon" src="/assets/postcards/{scene}.svg" alt=""><b>{t(zh,eng)}</b></button>' for code,scene,zh,eng in destinations)
     planes = [('narrow','a320','空中巴士 A320','Airbus A320','窄體客機，操控均衡','Balanced narrow-body'),
               ('wide','b777','波音 777','Boeing 777','廣體客機，飛行平穩','Stable wide-body'),
               ('biz','business','商務噴射機','Business jet','小巧靈活，轉向迅速','Quick and agile'),
@@ -89,7 +94,9 @@ def terminal(en):
           <div class="flightPath"><span id="flightDistance"></span><i>{icon('aircraft','jet')}</i></div>
           <div><strong id="arrivalCode">NRT</strong><small id="arrivalName">{t('東京成田','Tokyo Narita')}</small></div>
         </div>
-        <p class="fiction">{t("虛構航班｜僅供遊戲模擬","Fictional flight · Simulation only")}</p>
+        <div class="fiction"><span>{t("虛構航班｜僅供遊戲模擬","Fictional flight · Simulation only")}</span>
+          <button data-open="sharePlan"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2M7 7l5-5 5 5M6 10H4v11h16V10h-2"/></svg>{t("分享行程","Share")}</button>
+        </div>
       </div>
       <div class="booking">
         <div class="bookingTitle"><b>{t('目的地','Destination')}</b><span>{icon("clock")}<span id="destInfo"></span></span></div>
@@ -109,11 +116,29 @@ def terminal(en):
   </div>
   <footer class="ground">
     <span>{icon("trophy")} {t("最佳分數","Best score")} <b class="bestVal">0</b></span>
+    <button id="seeRoutes">{t('探索航線','Explore routes')} <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
     <button data-open="about">{t("製作與資料來源","Credits")}</button>
     <a target="_blank" rel="noopener" href="https://gacha-sho.sectools.tw/">{t("資安航空扭蛋","Airlines Gacha")} {icon("out")}</a>
   </footer>
 </div>
+{shelf(en)}
 </main>
+<dialog id="sharePlan" aria-labelledby="shareTitle">
+  <button class="dismiss" aria-label="{t('關閉','Close')}"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
+  <h2 id="shareTitle">{t('分享行程','Share your flight')}</h2>
+  <div class="printCard">
+    <img id="shareArt" width="720" height="405" alt="">
+    <b id="shareCity"></b><p id="shareDetails"></p>
+    <small>{t('虛構航班｜僅供遊戲模擬','Fictional flight · Simulation only')}</small>
+  </div>
+  <p>{t('連結只帶入飛行設定。隱藏機型與支線依對方的解鎖進度開放。','The link carries flight settings only. Secret aircraft and detours depend on the recipient’s unlocks.')}</p>
+  <input id="planUrl" aria-label="{t('行程連結','Flight link')}" readonly>
+  <div class="shareButtons">
+    <button id="copyPlan" class="btn primary">{t('複製連結','Copy link')}</button>
+    <button id="saveCard" class="btn gray">{t('下載明信片','Save postcard')}</button>
+  </div>
+  <output id="shareStatus" aria-live="polite"></output>
+</dialog>
 <dialog id="fleet" aria-labelledby="fleetTitle">
   <button class="dismiss" aria-label="{t("關閉","Close")}"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2 id="fleetTitle">{t("選擇機型","Aircraft")}</h2><div class="options">{fleet}</div>
@@ -141,14 +166,17 @@ def terminal(en):
 </dialog>"""
 
 
-def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行', href='/', image=''):
+def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行', href='/', image='', image_height=630):
     url = SITE + path
-    share = f'<meta property="og:image" content="{SITE}{image}">\n<meta name="twitter:card" content="summary_large_image">' if image else '<meta name="twitter:card" content="summary">'
+    en = lang == 'en'
+    share = preview_tags(SITE, image or image_path(path), h1, title, desc, image_height)
+    alt_links = alternates(SITE, 'route/') if path in ('/route/', '/en/route/') else ''
+    if not en and path in ('/guide/', '/faq/'):
+        body += '<section class="card"><h2>航線與拍照練習</h2>' + gallery(False) + '</section>'
     crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
-        {'@type': 'ListItem', 'position': 1, 'name': '飛向日本', 'item': SITE + '/'},
+        {'@type': 'ListItem', 'position': 1, 'name': 'Fly to Japan' if en else '飛向日本', 'item': SITE + ('/en/' if en else '/')},
         {'@type': 'ListItem', 'position': 2, 'name': h1, 'item': url}]}
     lds = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in [crumbs] + ld)
-    # 只有首頁與 /en/ 互為翻譯；攻略、航線、FAQ 沒有英文版，不能宣告 hreflang，否則會與 canonical 互相矛盾
     html = f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -159,7 +187,9 @@ def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行
 <meta name="author" content="sectools.tw">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="{url}">
+{alt_links}
 <meta property="og:type" content="article">
+<meta property="og:locale" content="{'en_US' if en else 'zh_TW'}">
 <meta property="og:site_name" content="sectools.tw">
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{title}">
@@ -169,6 +199,7 @@ def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行
 <link rel="icon" href="/assets/mark.svg?v=2" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/terminal.css?v=5">
 <link rel="stylesheet" href="/assets/site.css?v={TODAY}-4">
+<link rel="stylesheet" href="/assets/routes.css?v=1">
 <script defer src="/js/navigation.js?v=2"></script>
 {lds}</head>
 <body class="manual">
@@ -179,15 +210,15 @@ def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行
   <div class="eyebrow"><i></i>{eyebrow}</div>
   <h1>{h1}</h1>
   <p>{lead}</p>
-  <small>虛構航班｜僅供遊戲模擬</small>
+  <small>{'Fictional flight · Simulation only' if en else '虛構航班｜僅供遊戲模擬'}</small>
   <a class="cta" href="{href}">{cta}{icon("forward")}</a>
 </header>
 </div>
 <main>
 {body}
 <section class="card" style="text-align:center">
-  <h2>準備好起飛了嗎？</h2>
-  <p class="muted">免費、免下載，手機和電腦瀏覽器直接玩。</p>
+  <h2>{'Ready for takeoff?' if en else '準備好起飛了嗎？'}</h2>
+  <p class="muted">{'Play for free in your browser on a phone or computer.' if en else '免費、免下載，手機和電腦瀏覽器直接玩。'}</p>
   <a class="cta" href="{href}">{cta}</a>
 </section>
 </main>
@@ -199,6 +230,8 @@ def page(path, lang, title, desc, h1, eyebrow, lead, body, ld, cta='開始飛行
 </body>
 </html>
 """
+    if en:
+        html = re.sub(r'<footer>.*?</footer>', '<footer><p>Made by <a href="https://sectools.tw/tools">sectools.tw</a> · <a href="/en/fleet/">Fleet guide</a></p><p>Fictional flights for entertainment only. Never use this game for navigation.</p></footer>', html, flags=re.S)
     out = os.path.join(ROOT, path.strip('/'), 'index.html')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, 'w', encoding='utf-8') as f:
@@ -281,16 +314,12 @@ winter_body = '''<section class="card"><img class="shot" src="/assets/winter/sle
 urls.append(page('/winter/', 'zh-Hant', '聖誕節飛行小遊戲｜聖誕夜航：在雪中從桃園飛往東京｜資安航空',
                  '免費的聖誕節網頁遊戲。從下雪的桃園機場起飛，跟著禮物穿過圓環、追上馴鹿雪橇，飛過積雪的台北 101 與富士山，降落在點燈的成田機場。',
                  '聖誕夜航', '資安航空・冬季限定', '桃園難得下雪。傍晚起飛，追上前方的雪橇，入夜後降落東京。', winter_body, [faq_ld(winter_qas)],
-                 cta='搭乘聖誕夜航', href='/?event=winter', image='/assets/winter/sleigh.jpg'))
+                 cta='搭乘聖誕夜航', href='/?event=winter', image='/assets/winter/sleigh.jpg', image_height=600))
 
 # ── 航線介紹 ──
 route_body = '''<section class="card"><h2>三條觀景航線</h2>
 <p>輕鬆飛行、自動觀光與療癒飛行都會飛過台北 101。接下來的景點由目的地和支線決定，每站都有一次拍照加分的機會。</p>
-<div class="routeChoice">
-  <a href="/?dest=NRT"><svg class="dIcon" aria-hidden="true"><use href="/assets/airline.svg#tokyo"/></svg>飛往東京</a>
-  <a href="/?dest=KIX"><svg class="dIcon" aria-hidden="true"><use href="/assets/airline.svg#osaka"/></svg>飛往大阪</a>
-  <a href="/?dest=OKA"><svg class="dIcon" aria-hidden="true"><use href="/assets/airline.svg#okinawa"/></svg>飛往沖繩</a>
-</div>
+''' + gallery(False) + '''
 <h3>東京成田 · NRT</h3><p>從台北 101 轉往富士山。等雪頂移到機身上方再按快門，入夜後從東京的街廓間找到晴空塔。「隅田川花見」支線在入夜前飛過櫻堤與紅橋。直線約 2,180 公里。</p>
 <h3>大阪關西 · KIX</h3><p>飛過台北 101 後，看屋久島的山稜延伸入海。飛越明石海峽大橋時，試著把兩座橋塔一起收進畫面。「神戶港夜航」支線會接著飛往點燈的港灣。直線約 1,720 公里。</p>
 <h3>沖繩那霸 · OKA</h3><p>從台北 101 飛向慶良間群島，選「東北角追日」支線還會先經過龜山島。接著沿沖繩西海岸觀察淺灘與深海的色差。切換機翼視角，可以看到海岸線從機翼下方掠過。直線約 650 公里。</p>
@@ -313,7 +342,7 @@ urls.append(page('/route/', 'zh-Hant', '桃園飛東京成田、大阪關西、�
                  '桃園飛日本航線', 'TPE → NRT・KIX・OKA', '從桃園出發，飛往東京成田、大阪關西或沖繩那霸。在遊戲裡幾分鐘就能飛完，沿途看真實的海岸與山脈。',
                  route_body, [{'@context': 'https://schema.org', '@type': 'Article', 'headline': '桃園飛日本航線介紹',
                                'author': {'@type': 'Organization', 'name': 'sectools.tw', 'url': 'https://sectools.tw/'},
-                               'publisher': {'@type': 'Organization', 'name': 'sectools.tw'}, 'datePublished': '2026-11-04', 'dateModified': TODAY,
+                               'publisher': {'@type': 'Organization', 'name': 'sectools.tw'}, 'datePublished': '2026-11-04', 'dateModified': ROUTES_UPDATED,
                                'inLanguage': 'zh-Hant', 'mainEntityOfPage': SITE + '/route/'}]))
 
 # ── 常見問題 ──
@@ -347,6 +376,16 @@ en_body = '''<section class="card"><h2>How to play</h2>
 <h3>Professional</h3><p>Manage the throttle, gear, flaps and autopilot along a full route. Use a keyboard and open the controls guide in the mode menu.</p></section>
 <section class="card"><h2>Destinations</h2><p>Casual and sightseeing flights include three short flybys. Start at Taipei 101, then pass Mount Fuji and Tokyo Skytree, Yakushima and the Akashi Kaikyo Bridge, or the Kerama Islands and the west coast of Okinawa.</p>
 <p>Press C to change views. In the landmark view, tap the camera or press F for 100 points per stop. Wait for the gold zone to earn 300 instead. Your passport keeps the latest photo of each stop in this browser. Download favorites before clearing site data.</p><p>Landing earns a city stamp and mileage, including on automated flights. The stage jump menu disables both rewards. At 650, 1,700 and 3,500 km, choose Itinerary to add a fourth stop on the Okinawa, Osaka and Tokyo routes respectively.</p></section>'''
+route_en = '<section class="card"><h2>Three routes from Taipei</h2>' + gallery(True) + '<p>Choose a guide to see the photo stops, practise the shutter timing and set up your flight. The classic itinerary has three stops. A detour adds a fourth once you reach its mileage requirement.</p></section>'
+route_en += en_body.split('</section>\n', 1)[1]
+route_en += '<section class="card"><h2>Which flight should I choose?</h2>' + ''.join(
+    f'<h3>{r["airport"][1]} · {r["km"]:,} km</h3><p>{r["tip"][1]}</p>' for r in ROUTES.values()) + '</section>'
+urls.append(page('/en/route/', 'en', 'Taipei to Japan | Flight simulator routes and photo guides',
+                 'Compare three fictional flights to Tokyo, Osaka and Okinawa. Explore the landmarks, practise taking photos and plan a sightseeing flight from Taipei.',
+                 'Routes to Japan','TPE / NRT · KIX · OKA','Find your next flight from Taipei to Tokyo, Osaka or Okinawa.',
+                 route_en, [{'@context':'https://schema.org','@type':'CollectionPage','name':'Routes to Japan','url':SITE + '/en/route/'}],
+                 cta='Plan a flight', href='/en/'))
+
 game = Path(ROOT, 'index.html')
 zh = game.read_text(encoding='utf-8')
 def insert_terminal(html, en):
@@ -355,6 +394,15 @@ def insert_terminal(html, en):
                   lambda match: '<!-- terminal -->\n' + fragment + '\n<!-- /terminal -->', html, flags=re.S)
 
 zh = insert_terminal(zh, False)
+zh_title = '飛向日本｜免費 3D 飛行模擬遊戲・桃園飛東京、大阪、沖繩'
+zh_desc = '從桃園起飛，駕駛客機穿環、拍富士山或自動遊覽日本。免費 3D 飛行模擬遊戲，手機與電腦瀏覽器都能玩。所有班機皆為虛構。'
+zh = re.sub('<title>.*?</title>', f'<title>{zh_title}</title>', zh)
+zh = re.sub(r'<meta name="description".*?>', f'<meta name="description" content="{zh_desc}">', zh)
+zh = re.sub(r'<meta property="og:title".*?(?=<script type="application/ld)', lambda _: (
+    f'<meta property="og:title" content="{zh_title}">\n<meta property="og:description" content="{zh_desc}">\n' +
+    preview_tags(SITE,image_path('/'),'資安航空客機飛越富士山',zh_title,zh_desc) + '\n'), zh, flags=re.S)
+zh = re.sub(r'("alternateName": "SecTools Airlines Flight Simulator",).*?(?=\n  "url")',
+            lambda m: m[1] + '\n  "image": "' + SITE + image_path('/') + '",', zh, flags=re.S)
 game.write_text(zh, encoding='utf-8')
 # 英文版共用遊戲 DOM、存檔與模組，從根目錄讀取遊戲的相對資源。
 def english_game(source):
@@ -366,6 +414,7 @@ def english_game(source):
           'genre': ['Simulation', 'Casual'], 'gamePlatform': ['Web browser', 'iOS', 'Android'],
           'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'},
           'author': {'@type': 'Organization', 'name': 'sectools.tw', 'url': 'https://sectools.tw/'}}
+    ld['image'] = SITE + image_path('/en/')
     html = insert_terminal(source, True).replace('lang="zh-Hant">', 'lang="en">', 1)
     head = f"""<base href="/">
 <title>{title}</title>
@@ -380,12 +429,12 @@ def english_game(source):
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
-<meta name="twitter:card" content="summary">
+{preview_tags(SITE, image_path('/en/'), 'SecTools Airlines flying over Mount Fuji', title, description)}
 <script type="application/ld+json">{json.dumps(ld)}</script>
 """
     html = html[:html.index('<title>')] + head + html[html.index('<link rel="icon"'):]
     html = html.replace('https://sectools.tw/support', 'https://sectools.tw/en/support').replace('小額贊助','Donate')
-    guide, routes = en_body.split('</section>\n')
+    guide = en_body.split('</section>\n')[0]
     faq = """<h2>Flight FAQ</h2>
 <h3>How long is a flight?</h3><p>Allow about five minutes for casual play or four for sightseeing. Boarding and taxiing add time. Professional mode follows the full route.</p>
 <h3>Is this a real flight?</h3><p>No. SecTools Airlines and its flights are fictional. This is a free browser game for entertainment only.</p>
@@ -393,7 +442,7 @@ def english_game(source):
 <h3>Where is my progress saved?</h3><p>Coins, mileage and photos stay in this browser. Download your photos before clearing site data.</p>"""
     dialogs = ''.join(f'<dialog id="{key}" aria-label="{label}"><button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>{body}</dialog>\n'
                       for key,label,body in [('guideEn','How to play',guide+'</section>'),
-                          ('routesEn','Destinations',routes), ('faqEn','FAQ',faq)])
+                          ('faqEn','FAQ',faq)])
     html = html.replace('<!-- /terminal -->', dialogs)
     html = re.sub(r'<details class="settings">.*?</details>', """<details class="settings">
       <summary>Professional controls</summary>
@@ -455,14 +504,13 @@ Path(ROOT, 'en', 'index.html').write_text(english_game(zh), encoding='utf-8')
 
 urls.append(SITE + '/en/')
 
-# ── 機隊圖鑑 ──（-I 模式不會把 scripts/ 放進模組路徑）
-sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# ── 機隊圖鑑 ──
 from build_fleet import build as build_fleet
 from build_live import build as build_live
 from build_airports import build as build_airports
 V = re.search(r'js/lobby\.js\?v=(\d+)', zh)[1]   # bump-version.sh 寫入的版本，即時航班與機場看板一起使用
 env = {'V': V, 'ROOT': ROOT, 'SITE': SITE, 'TODAY': TODAY, 'icon': icon, 'masthead': masthead}
+urls += build_routes(env)
 urls += build_fleet(env)
 urls += build_live(env, LIVE_READY)
 if LIVE_READY:
@@ -472,9 +520,13 @@ with open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8') as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n')
     for u in urls:
         pr = '1.0' if u == SITE + '/' else '0.8'
-        photo = ''
-        if '/fleet/' in u:
-            photo = f"<image:image><image:loc>{SITE}/assets/fleet/og/{'en/' if '/en/' in u else ''}{u.rstrip('/').rsplit('/', 1)[1]}.jpg</image:loc></image:image>"
-        f.write(f'  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod><changefreq>weekly</changefreq><priority>{pr}</priority>{photo}</url>\n')
+        path = u[len(SITE):]
+        page = Path(ROOT, path.strip('/'), 'index.html').read_text(encoding='utf-8')
+        picture = re.search(r'<meta property="og:image" content="([^"]+)"', page)
+        photo = f'<image:image><image:loc>{picture[1]}</image:loc></image:image>' if picture else ''
+        updated = TODAY
+        if path in ('/', '/en/', '/guide/', '/faq/', '/winter/') or path.startswith(('/route/', '/en/route/')):
+            updated = ROUTES_UPDATED
+        f.write(f'  <url><loc>{u}</loc><lastmod>{updated}</lastmod><changefreq>weekly</changefreq><priority>{pr}</priority>{photo}</url>\n')
     f.write('</urlset>\n')
 print('\n'.join(urls))

@@ -2,7 +2,7 @@
 
 瀏覽器 3D 飛行遊戲（Three.js）。所有航班皆為虛構，僅供遊戲模擬。從桃園出發，飛往東京成田、大阪關西或沖繩那霸。
 
-[線上遊玩](https://airplane.sectools.tw/) · [操作說明](guide/index.html) · [機隊圖鑑](fleet/index.html) · [插畫素材與提示詞](assets/art/README.md)
+[線上遊玩](https://airplane.sectools.tw/) · [操作說明](guide/index.html) · [航線指南](route/index.html) · [機隊圖鑑](fleet/index.html) · [插畫素材與提示詞](assets/art/README.md)
 
 ## 選擇航班
 
@@ -16,6 +16,12 @@
 - 巡航時主線觀景三站，支線四站，每站 14 秒。按 C 切換視角，地標跟拍時按 F 拍照，每站可得 100 分，在金色區域拍照可得 300 分。
 - 在「航線任務」選行程。爬升時在雨中平穩穿過第 4 環可得 250 分，全程各站拍照可得 300 分，進場最後三環有兩次以 10° 內的坡度通過可得 250 分。
 - 今日挑戰依台灣日期指定航線、時段、天氣和 A320 機型。
+
+## 航線指南與明信片
+
+大廳的「探索航線」可查看東京、大阪與沖繩的觀景順序、拍攝建議及支線里程。各頁提供 14 秒快門練習，按 F 或點擊拍照。練習不寫入護照。按「設定自動觀光」可將目的地、觀景時段與晴天帶回登機證，確認後再起飛。
+
+登機證的「分享行程」可下載 PNG 明信片，或複製包含目的地、機型、模式、時段、天氣、起飛方式與支線選擇的網址。解鎖條件以接收者的本機存檔為準。連結不含護照、收藏或個人紀錄。
 
 ## 即時航班
 
@@ -103,6 +109,8 @@ python3 -m http.server 8000
 
 大廳、導覽與說明頁共用 `scripts/build_pages.py` 裡的範本。執行 `python3 -I scripts/build_pages.py` 會更新首頁標記區塊，並從中文版產生英文頁、各說明頁與網站地圖。更新遊戲模組後，執行 `sh scripts/bump-version.sh` 同步靜態與動態匯入的版本戳記並重新產生頁面。
 
-執行 `node --test scripts/journeys.test.mjs` 可檢查主支線景點、沿途光影、升級門檻與舊存檔轉換，無需安裝額外套件。
+航線中英文內容在 `scripts/build_routes.py`，插畫與社群分享圖放在 `assets/postcards/`。若要重新產生分享圖，請先建置頁面、開啟上述本機伺服器，在具備 Playwright 與 Chrome 的環境執行 `node scripts/og_routes.cjs http://127.0.0.1:8000`。靜態網站執行時不需要這兩項工具。
+
+執行 `node --test scripts/*.test.mjs` 可檢查主支線景點、沿途光影、升級門檻、舊存檔轉換、行程網址及全站搜尋資料，無需安裝額外套件。
 
 > 地形採 USGS、NOAA 高程資料及 NASA Blue Marble 影像。城市與地標為遊戲繪製，僅供娛樂，不可用於真實飛航。

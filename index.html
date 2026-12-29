@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>飛向日本：桃園飛東京、大阪、沖繩 3D 飛行模擬小遊戲｜資安航空 SecTools Airlines（sectools.tw）</title>
+<title>飛向日本｜免費 3D 飛行模擬遊戲・桃園飛東京、大阪、沖繩</title>
 <meta name="theme-color" content="#d0e6da">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="免費線上 3D 飛行模擬小遊戲，所有航班皆為虛構。從臺灣桃園機場（TPE）飛往東京成田、大阪關西或沖繩那霸。手機、電腦瀏覽器直接玩，穿越金色圓環、巡航拍照或全程自動觀光。由 sectools.tw 製作與維護。">
+<meta name="description" content="從桃園起飛，駕駛客機穿環、拍富士山或自動遊覽日本。免費 3D 飛行模擬遊戲，手機與電腦瀏覽器都能玩。所有班機皆為虛構。">
 <meta name="keywords" content="飛行模擬, 飛行遊戲, 線上遊戲, 免費小遊戲, 手機遊戲, 桃園機場, 成田機場, 東京, 開飛機, flight simulator, sectools">
 <meta name="author" content="sectools.tw">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -19,17 +19,24 @@
 <meta property="og:site_name" content="sectools.tw">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:url" content="https://airplane.sectools.tw/">
-<meta property="og:title" content="飛向日本：桃園飛東京、大阪、沖繩 3D 飛行模擬小遊戲">
-<meta property="og:description" content="手機就能玩的 3D 飛行小遊戲：穿越金色圓環、巡航拍照、全程自動觀光。資安航空 SecTools Airlines × 資安航空扭蛋。">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="飛向日本：桃園飛東京、大阪、沖繩 3D 飛行模擬小遊戲">
-<meta name="twitter:description" content="手機就能玩的 3D 飛行小遊戲，由 sectools.tw 製作與維護。">
+<meta property="og:title" content="飛向日本｜免費 3D 飛行模擬遊戲・桃園飛東京、大阪、沖繩">
+<meta property="og:description" content="從桃園起飛，駕駛客機穿環、拍富士山或自動遊覽日本。免費 3D 飛行模擬遊戲，手機與電腦瀏覽器都能玩。所有班機皆為虛構。">
+<meta property="og:image" content="https://airplane.sectools.tw/assets/postcards/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="資安航空客機飛越富士山">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="飛向日本｜免費 3D 飛行模擬遊戲・桃園飛東京、大阪、沖繩">
+<meta name="twitter:description" content="從桃園起飛，駕駛客機穿環、拍富士山或自動遊覽日本。免費 3D 飛行模擬遊戲，手機與電腦瀏覽器都能玩。所有班機皆為虛構。">
+<meta name="twitter:image" content="https://airplane.sectools.tw/assets/postcards/home.jpg">
+<meta name="twitter:image:alt" content="資安航空客機飛越富士山">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "VideoGame",
   "name": "飛向日本：桃園飛東京、大阪、沖繩 3D 飛行模擬",
   "alternateName": "SecTools Airlines Flight Simulator",
+  "image": "https://airplane.sectools.tw/assets/postcards/home.jpg",
   "url": "https://airplane.sectools.tw/",
   "description": "免費線上 3D 飛行模擬小遊戲，所有航班皆為虛構。從桃園飛往東京、大阪或沖繩，體驗穿環、拍照與自動觀光，手機與電腦瀏覽器皆可遊玩。",
   "inLanguage": "zh-Hant",
@@ -278,8 +285,9 @@
   }
   @media (max-width: 700px) { #fcu { top: 8px; right: 8px; transform: scale(.8); transform-origin: top right; } }
 </style>
-<link rel="stylesheet" href="assets/flight.css?v=20261223151719">
+<link rel="stylesheet" href="assets/flight.css?v=20261229105738">
 <link rel="stylesheet" href="/assets/terminal.css?v=5">
+<link rel="stylesheet" href="/assets/routes.css?v=1">
 <script defer src="/js/navigation.js?v=2"></script>
 <script type="importmap">
 { "imports": {
@@ -458,11 +466,13 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
           <div class="flightPath"><span id="flightDistance"></span><i><svg class="jet" aria-hidden="true"><use href="/assets/airline.svg#aircraft"/></svg></i></div>
           <div><strong id="arrivalCode">NRT</strong><small id="arrivalName">東京成田</small></div>
         </div>
-        <p class="fiction">虛構航班｜僅供遊戲模擬</p>
+        <div class="fiction"><span>虛構航班｜僅供遊戲模擬</span>
+          <button data-open="sharePlan"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2M7 7l5-5 5 5M6 10H4v11h16V10h-2"/></svg>分享行程</button>
+        </div>
       </div>
       <div class="booking">
         <div class="bookingTitle"><b>目的地</b><span><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#clock"/></svg><span id="destInfo"></span></span></div>
-        <div class="destCards" role="group" aria-label="目的地"><button class="destCard" data-dest="NRT"><svg class="dIcon" aria-hidden="true"><use href="/assets/airline.svg#tokyo"/></svg><b>東京</b></button><button class="destCard" data-dest="KIX"><svg class="dIcon" aria-hidden="true"><use href="/assets/airline.svg#osaka"/></svg><b>大阪</b></button><button class="destCard" data-dest="OKA"><svg class="dIcon" aria-hidden="true"><use href="/assets/airline.svg#okinawa"/></svg><b>沖繩</b></button></div>
+        <div class="destCards" role="group" aria-label="目的地"><button class="destCard" data-dest="NRT"><img class="dIcon" src="/assets/postcards/tokyo.svg" alt=""><b>東京</b></button><button class="destCard" data-dest="KIX"><img class="dIcon" src="/assets/postcards/osaka.svg" alt=""><b>大阪</b></button><button class="destCard" data-dest="OKA"><img class="dIcon" src="/assets/postcards/okinawa.svg" alt=""><b>沖繩</b></button></div>
         <button class="optionRow" data-open="fleet"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#sideview"/></svg>選擇機型<strong id="aircraftLabel"></strong><svg class="glyph arrow" aria-hidden="true"><use href="/assets/airline.svg#chevron"/></svg></button>
         <button class="optionRow" data-open="modes"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#yoke"/></svg>飛行模式<strong id="modeLabel"></strong><svg class="glyph arrow" aria-hidden="true"><use href="/assets/airline.svg#chevron"/></svg></button>
         <button class="optionRow" data-open="journey"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#route"/></svg>航線任務<strong id="chapterLabel"></strong><svg class="glyph arrow" aria-hidden="true"><use href="/assets/airline.svg#chevron"/></svg></button>
@@ -478,11 +488,48 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   </div>
   <footer class="ground">
     <span><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#trophy"/></svg> 最佳分數 <b class="bestVal">0</b></span>
+    <button id="seeRoutes">探索航線 <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
     <button data-open="about">製作與資料來源</button>
     <a target="_blank" rel="noopener" href="https://gacha-sho.sectools.tw/">資安航空扭蛋 <svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#out"/></svg></a>
   </footer>
 </div>
+<section class="shelf" id="scenicRoutes" aria-labelledby="shelfTitle">
+  <div class="shelfHeading">
+    <h2 id="shelfTitle">從桃園出發，選一段風景</h2>
+    <button id="toGate">回到登機證 <span aria-hidden="true">↑</span></button>
+  </div>
+  <p>先看觀景順序，在出發前練習拍照。飛抵目的地累積里程，就能解鎖新的觀景支線。</p>
+  <div class="cityGallery"><a class="illustrationCard" href="/route/tokyo/">
+          <img src="/assets/postcards/tokyo.svg" width="720" height="405" loading="lazy" alt="富士山、晴空塔與隅田川上的紅橋">
+          <span class="cityPair"><b>東京</b><small>NRT · 2,180 km</small></span>
+          <span class="cityNote">雪頂與燈火<svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></span>
+        </a><a class="illustrationCard" href="/route/osaka/">
+          <img src="/assets/postcards/osaka.svg" width="720" height="405" loading="lazy" alt="夕陽下的明石海峽大橋與渡船">
+          <span class="cityPair"><b>大阪</b><small>KIX · 1,720 km</small></span>
+          <span class="cityNote">海峽晚霞<svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></span>
+        </a><a class="illustrationCard" href="/route/okinawa/">
+          <img src="/assets/postcards/okinawa.svg" width="720" height="405" loading="lazy" alt="沖繩的礁湖、帆船與海島">
+          <span class="cityPair"><b>沖繩</b><small>OKA · 650 km</small></span>
+          <span class="cityNote">珊瑚海<svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></span>
+        </a></div>
+</section>
 </main>
+<dialog id="sharePlan" aria-labelledby="shareTitle">
+  <button class="dismiss" aria-label="關閉"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
+  <h2 id="shareTitle">分享行程</h2>
+  <div class="printCard">
+    <img id="shareArt" width="720" height="405" alt="">
+    <b id="shareCity"></b><p id="shareDetails"></p>
+    <small>虛構航班｜僅供遊戲模擬</small>
+  </div>
+  <p>連結只帶入飛行設定。隱藏機型與支線依對方的解鎖進度開放。</p>
+  <input id="planUrl" aria-label="行程連結" readonly>
+  <div class="shareButtons">
+    <button id="copyPlan" class="btn primary">複製連結</button>
+    <button id="saveCard" class="btn gray">下載明信片</button>
+  </div>
+  <output id="shareStatus" aria-live="polite"></output>
+</dialog>
 <dialog id="fleet" aria-labelledby="fleetTitle">
   <button class="dismiss" aria-label="關閉"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2 id="fleetTitle">選擇機型</h2><div class="options"><button data-plane="narrow" class=""><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#a320"/></svg><b>空中巴士 A320</b><small>窄體客機，操控均衡</small></button><button data-plane="wide" class=""><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#b777"/></svg><b>波音 777</b><small>廣體客機，飛行平穩</small></button><button data-plane="biz" class=""><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#business"/></svg><b>商務噴射機</b><small>小巧靈活，轉向迅速</small></button><button data-plane="paper" class="hidden"><svg class="profile" aria-hidden="true"><use href="/assets/airline.svg#paper"/></svg><b>紙飛機</b><small>隱藏機型</small></button></div>
@@ -649,6 +696,6 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <button class="btn gray" id="hangarClose">完成</button>
 </dialog>
 
-<script type="module" src="js/lobby.js?v=20261223151719"></script>
+<script type="module" src="js/lobby.js?v=20261229105738"></script>
 </body>
 </html>

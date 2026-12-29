@@ -277,7 +277,7 @@
 </script>
 <style>
 /* SecTools.tw support */
-.st-support { display: flex; justify-content: center; align-items: center; box-sizing: border-box; width: 100%; padding: 16px 12px; }
+.st-support { display: inline-flex; align-items: center; vertical-align: middle; padding: 0; max-width: 100%; }
 a.st-coffee {
   display: inline-flex; align-items: center; justify-content: center;
   box-sizing: border-box; max-width: 100%; width: fit-content; min-height: 44px;
@@ -291,7 +291,7 @@ a.st-coffee:hover { background: transparent; color: inherit; text-decoration: un
 a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 @media print { .st-support, a.st-coffee { display: none; } }
 #result .sheet { max-height: 92dvh; overflow: auto; }
-#result .st-support { padding-bottom: 0; }
+#result .links { align-items: center; flex-wrap: wrap; gap: 0 16px; }
 </style>
 </head>
 <body>
@@ -675,8 +675,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <button class="btn gray" data-open="passport">View passport</button>
     <a class="btn gacha" href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener"><span>Draw a capsule at Airlines Gacha</span><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     <button class="btn gray" data-c="menu">Main menu</button>
-    <div class="links"><a href="https://sectools.tw/tools" target="_blank" rel="noopener">Enjoyed it? See more from sectools.tw</a></div>
-<div class="st-support"><a class="st-coffee" href="https://sectools.tw/en/support" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>Donate</span></a></div>
+    <div class="links"><a href="https://sectools.tw/tools" target="_blank" rel="noopener">Enjoyed it? See more from sectools.tw</a> <div class="st-support"><a class="st-coffee" href="https://sectools.tw/en/support" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>Donate</span></a></div></div>
   </div>
 </div>
 

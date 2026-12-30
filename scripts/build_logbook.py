@@ -159,7 +159,7 @@ def build(env):
 <meta property="og:image" content="{site}{art}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/mark.svg">
-<link rel="stylesheet" href="/assets/logbook.css?v={env['V']}">
+<link rel="stylesheet" href="/assets/logbook.css?v={env['V']}-2">
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>
 <script defer src="/js/logbook.js?v={env['V']}"></script>
 </head>

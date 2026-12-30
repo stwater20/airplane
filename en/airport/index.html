@@ -28,9 +28,9 @@
 <link rel="stylesheet" href="/assets/fleet.css?v=2026-12-23-3">
 <script defer src="/js/navigation.js?v=2"></script>
 <script defer src="/js/fleet.js?v=2026-12-23-3"></script>
-<link rel="stylesheet" href="/assets/airport.css?v=20261230103636">
+<link rel="stylesheet" href="/assets/airport.css?v=20261229121528">
 <script>document.documentElement.dataset.sky=(h=>h<5||h>=18.5?"night":h<7?"dawn":h<16.5?"day":"dusk")((Date.now()/36e5+8)%24)</script>
-<script type="module" src="/js/airport.js?v=20261230103636"></script>
+<script type="module" src="/js/airport.js?v=20261229121528"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Live flights", "item": "https://airplane.sectools.tw/en/live/"}, {"@type": "ListItem", "position": 2, "name": "Airport boards", "item": "https://airplane.sectools.tw/en/airport/"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Where does the data come from?", "acceptedAnswer": {"@type": "Answer", "text": "Aircraft broadcast their position by ADS-B, and volunteer receivers for adsb.lol collect it. We fetch it every one to three minutes, then estimate who is landing and who just left from position, heading and vertical speed."}}, {"@type": "Question", "name": "How is this different from the official schedule?", "acceptedAnswer": {"@type": "Answer", "text": "The official site lists scheduled and expected times. This page shows aircraft that are flying nearby right now. For pickups and connections, rely on the airport or airline."}}, {"@type": "Question", "name": "Why is a flight missing?", "acceptedAnswer": {"@type": "Answer", "text": "It may still be far away, too low to be received, or not broadcasting ADS-B. Military aircraft usually do not appear."}}, {"@type": "Question", "name": "What do runway numbers mean?", "acceptedAnswer": {"@type": "Answer", "text": "The number is the runway’s magnetic heading divided by ten. Runway 05 points to about 50 degrees, or northeast, and the other end is 23. Taoyuan has two parallel runways, so L (left) and R (right) are added."}}]}</script>
 </head>

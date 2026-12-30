@@ -1,10 +1,10 @@
 // Keep the live geometry limited to a single sightseeing or airport area.
 // The original procedural district remains in view until its replacement is complete.
 import * as THREE from 'three';
-import { toWorld } from './geo.js?v=20261230103636';
-import { cladding } from './architecture.js?v=20261230103636';
-import { snowy, halo } from './snow.js?v=20261230103636';
-import { runways } from './world.js?v=20261230103636';
+import { toWorld } from './geo.js?v=20261229121528';
+import { cladding } from './architecture.js?v=20261229121528';
+import { snowy, halo } from './snow.js?v=20261229121528';
+import { runways } from './world.js?v=20261229121528';
 
 const base='/tiles/streets/';
 const mobile=matchMedia('(pointer: coarse)').matches;
@@ -141,7 +141,7 @@ export function streetScenes(scene,night){
       console.warn('City fallback',site.id,reason);
     }
     try{
-      const task=new Worker(new URL('./streets-worker.js?v=20261230103636',import.meta.url),{type:'module'});
+      const task=new Worker(new URL('./streets-worker.js?v=20261229121528',import.meta.url),{type:'module'});
       worker=task;
       task.onerror=e=>{e.preventDefault();fallback(e.message);task.terminate();if(task===worker) worker=null;};
       task.onmessage=({data})=>{

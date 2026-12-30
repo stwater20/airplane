@@ -1,7 +1,7 @@
 // 主線三個觀景點，支線四個。座標為遊戲取景中心。
 import * as THREE from 'three';
-import { toWorld, TOURS } from './geo.js?v=20261230103636';
-import { airDensity } from './aircraft.js?v=20261230103636';
+import { toWorld, TOURS } from './geo.js?v=20261229121528';
+import { airDensity } from './aircraft.js?v=20261229121528';
 
 export const SCENIC_FOV = 50;
 export const SHOT_SECONDS = 14;
@@ -46,10 +46,7 @@ export function scenicCamera(camera, ac, target) {
   camera.position.copy(ac.pos).addScaledVector(dir, -distance).addScaledVector(side, spread * distance)
     .addScaledVector(up, (ocean ? .38 : aspect < 1 ? .31 : .25) * distance);
   camera.up.set(0, 1, 0);
-  const aim = ac.pos.clone().addScaledVector(dir, distance * .88);
-  // Leave room above the skyline without pushing the aircraft below portrait controls.
-  if (!ocean && aspect >= 1) aim.addScaledVector(up, distance * .115);
-  camera.lookAt(aim);
+  camera.lookAt(ac.pos.clone().addScaledVector(dir, distance * .88));
 }
 
 // 療癒飛行使用真正的機外攝影機。以水平航向為基準，避免鏡頭跟著機身一起大幅滾轉。

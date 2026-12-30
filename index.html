@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>飛向日本｜松山、桃園出發的免費 3D 飛行模擬遊戲</title>
-<meta name="theme-color" content="#06393d">
+<meta name="theme-color" content="#d0e6da">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="從松山或桃園起飛，飛往東京成田、羽田、大阪、沖繩、福岡或札幌。駕駛客機穿環、拍照或自動觀光。免費 3D 飛行模擬遊戲，手機與電腦瀏覽器都能玩。所有班機皆為虛構。">
@@ -285,7 +285,7 @@
   }
   @media (max-width: 700px) { #fcu { top: 8px; right: 8px; transform: scale(.8); transform-origin: top right; } }
 </style>
-<link rel="stylesheet" href="assets/flight.css?v=20261230103636">
+<link rel="stylesheet" href="assets/flight.css?v=20261229121528">
 <link rel="stylesheet" href="/assets/terminal.css?v=5">
 <link rel="stylesheet" href="/assets/routes.css?v=2">
 <script defer src="/js/navigation.js?v=2"></script>
@@ -313,7 +313,6 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 #result .sheet { max-height: 92dvh; overflow: auto; }
 #result .links { align-items: center; flex-wrap: wrap; gap: 0 16px; }
 </style>
-<link rel="stylesheet" href="/assets/departures.css?v=20261230103636">
 </head>
 <body>
 <div id="view"></div>
@@ -341,12 +340,11 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   </div>
 </div>
 <div id="hSub" class="glass"><div class="who" id="hWho"></div><div class="en" id="hEn"></div><div class="zh" id="hZh"></div></div>
-<button id="hProg" data-c="pause" aria-label="航程與視角" aria-haspopup="dialog" class="glass">
+<div id="hProg" class="glass">
   <span id="hOrigin">TPE</span>
-  <span class="track"><span class="fill" id="hFill"></span><span class="plane" id="hPlane"><svg class="jet" aria-hidden="true"><use href="assets/airline.svg#aircraft"/></svg></span></span>
+  <div class="track"><div class="fill" id="hFill"></div><div class="plane" id="hPlane"><svg class="jet" aria-hidden="true"><use href="assets/airline.svg#aircraft"/></svg></div></div>
   <span id="hLeft">NRT</span>
-  <svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#chevron"/></svg>
-</button>
+</div>
 
 <div id="cbar" class="glass">
   <button data-c="pause" aria-label="暫停">
@@ -381,14 +379,6 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 <dialog id="pauseSheet" aria-labelledby="pauseTitle">
   <h2 id="pauseTitle">飛行暫停</h2>
   <p id="pauseInfo"></p>
-  <div id="airshow">
-    <div id="flightReadout"></div>
-    <ol id="photoLog"></ol>
-    <div id="viewDeck" aria-label="切換視角" role="group">
-      <button data-view="0">跟拍</button><button data-view="4">機翼</button>
-      <button data-view="1">駕駛艙</button><button data-view="3">塔台</button>
-    </div>
-  </div>
   <div id="taskReport"></div>
   <button class="btn primary" data-c="resume">繼續飛行</button>
   <button class="btn gray" data-c="menu">結束並回到大廳</button>
@@ -447,26 +437,22 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 <main id="menu" class="home" data-city="NRT">
 <div class="gate">
   <div class="panorama" aria-hidden="true">
-    <i class="vista"></i>
-    <svg class="skyline" viewBox="0 0 800 240" preserveAspectRatio="none">
-      <path d="M-20 225Q330 -10 805 66" stroke-dasharray="4 9"/>
-      <path d="M-40 228Q365 -17 807 68"/>
-      <circle cx="159" cy="128" r="3"/><circle cx="594" cy="46" r="3"/>
-    </svg>
-    <i class="airliner"></i><i class="sunfleck"></i><i class="grain"></i>
+    <i class="sunrise"></i><i class="cloudBank"></i>
+    <i class="mount"></i><i class="coast"></i><i class="landmark"></i>
+    <i class="airliner"></i><i class="grain"></i>
   </div>
   <header class="masthead">
-  <button class="wordmark brandPill"><img src="/assets/wing.svg?v=2" width="50" height="45" alt=""><span>資安航空<small>SECTOOLS AIRLINES</small></span></button>
-  <nav class="headLinks" id="headLinks"><a href="/about/">關於遊戲</a><a href="/route/">航線介紹</a><a href="/fleet/">機隊圖鑑</a><a href="/guide/">遊戲攻略</a><a href="/thanks/">感謝信</a></nav>
+  <button class="wordmark brandPill"><img src="/assets/mark.svg?v=2" width="50" height="45" alt=""><span>資安航空<small>SECTOOLS AIRLINES</small></span></button>
+  <nav class="headLinks" id="headLinks"><a href="/fleet/">機隊圖鑑</a><a href="/live/">即時航班</a><a href="/guide/">遊戲攻略</a><a href="/route/">航線介紹</a><a href="/faq/">常見問題</a></nav>
   <a class="locale" href="/en/"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#globe"/></svg>English</a>
   <a class="donate" href="https://sectools.tw/support" target="_blank" rel="noopener noreferrer"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#cup"/></svg>贊助</a>
   <button class="navToggle" aria-label="選單" aria-controls="headLinks" aria-expanded="false"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#menu"/></svg></button>
 </header>
   <div class="concourse">
     <div class="poster">
-      <div class="eyebrow"><i></i>TAIPEI &nbsp;／&nbsp; JAPAN</div>
+      <div class="eyebrow"><i></i>TAIPEI　／　JAPAN</div>
       <h1>飛向日本</h1>
-      <p>松山、桃園出發，親自駕駛或自動觀光。</p>
+      <p>從松山或桃園起飛，親手駕駛或自動遊覽。</p>
       <div class="quick">
         <button id="previewBtn" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#apron"/></svg><span>3D 停機坪</span></button>
         <button id="winterBtn" data-open="winter" hidden><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8M9.4 4.4 12 6.6l2.6-2.2M9.4 19.6 12 17.4l2.6 2.2M3.9 10.6l3.2-1-.7-3.3M20.1 13.4l-3.2 1 .7 3.3M20.1 10.6l-3.2-1 .7-3.3M3.9 13.4l3.2 1-.7 3.3"/></svg><span>聖誕夜航</span></button>
@@ -474,7 +460,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     </div>
     <section class="ticket" aria-label="登機證">
       <div class="stub">
-        <div class="stubHead"><span><svg class="jet" aria-hidden="true"><use href="/assets/airline.svg#depart"/></svg> BOARDING PASS</span><b>ST 123</b><i aria-hidden="true"></i></div>
+        <div class="stubHead"><span><svg class="jet" aria-hidden="true"><use href="/assets/airline.svg#depart"/></svg> BOARDING PASS</span><b>ST 123</b></div>
         <div class="airports" aria-live="polite">
           <button id="changeOrigin" data-open="origins" aria-haspopup="dialog" aria-label="變更出發機場">
             <strong id="originCode">TPE</strong><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
@@ -490,12 +476,10 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
       <div class="booking">
         <div class="bookingTitle"><b>目的地</b><span><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#clock"/></svg><span id="destInfo"></span></span></div>
         <div class="destCards" role="group" aria-label="目的地"><button class="destCard" data-dest="NRT"><img class="dIcon" src="/assets/postcards/tokyo.svg" alt=""><b>成田</b></button><button class="destCard" data-dest="KIX"><img class="dIcon" src="/assets/postcards/osaka.svg" alt=""><b>大阪</b></button><button class="destCard" data-dest="OKA"><img class="dIcon" src="/assets/postcards/okinawa.svg" alt=""><b>沖繩</b></button><button class="destCard" data-dest="HND"><img class="dIcon" src="/assets/postcards/haneda.svg" alt=""><b>羽田</b></button><button class="destCard" data-dest="FUK"><img class="dIcon" src="/assets/postcards/fukuoka.svg" alt=""><b>福岡</b></button><button class="destCard" data-dest="CTS"><img class="dIcon" src="/assets/postcards/sapporo.svg" alt=""><b>札幌</b></button></div>
-        <div class="flightOptions">
         <button class="optionRow" data-open="fleet"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#sideview"/></svg>選擇機型<strong id="aircraftLabel"></strong><svg class="glyph arrow" aria-hidden="true"><use href="/assets/airline.svg#chevron"/></svg></button>
         <button class="optionRow" data-open="modes"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#yoke"/></svg>飛行模式<strong id="modeLabel"></strong><svg class="glyph arrow" aria-hidden="true"><use href="/assets/airline.svg#chevron"/></svg></button>
         <button class="optionRow" data-open="journey"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#route"/></svg>航線任務<strong id="chapterLabel"></strong><svg class="glyph arrow" aria-hidden="true"><use href="/assets/airline.svg#chevron"/></svg></button>
         <button class="optionRow" data-open="preferences"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#sliders"/></svg>飛行設定<strong id="conditions"></strong><svg class="glyph arrow" aria-hidden="true"><use href="/assets/airline.svg#chevron"/></svg></button>
-        </div>
         <button id="startBtn"><span>開始飛行</span><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></button>
       </div>
     </section>
@@ -508,7 +492,6 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <footer class="ground">
     <span><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#trophy"/></svg> 最佳分數 <b class="bestVal">0</b></span>
     <button id="seeRoutes">探索航線 <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-    <a href="/faq/">常見問題</a>
     <button data-open="about">製作與資料來源</button>
     <a target="_blank" rel="noopener" href="https://gacha-sho.sectools.tw/">資安航空扭蛋 <svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#out"/></svg></a>
   </footer>
@@ -545,12 +528,6 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
           <span class="cityNote">北國暮色<svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></span>
         </a></div>
 </section>
-<nav class="readOn" aria-label="機上讀物">
-  <a href="/about/"><img loading="lazy" src="/assets/logbook/tokyo.webp" alt="">
-    <span><small>01　/　ABOUT</small>遊戲實拍與美術演進</span><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></a>
-  <a href="/thanks/"><img loading="lazy" src="/assets/art/xiaoqing.webp" alt="">
-    <span><small>02　/　AIR MAIL</small>小晴的感謝信</span><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></a>
-</nav>
 </main>
 <dialog id="origins" aria-labelledby="originTitle">
   <button class="dismiss" aria-label="關閉"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
@@ -710,7 +687,6 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 <div id="result" class="overlay hidden">
   <div class="sheet">
     <div class="grabber"></div>
-    <div class="stubEnd"><img src="/assets/wing.svg" width="32" height="29" alt=""> ST 123 <span id="routeEnd"></span></div>
     <div id="rStars"></div>
     <h2></h2>
     <p></p>
@@ -720,7 +696,6 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <button class="btn primary" id="againBtn">再飛一次</button>
     <div class="twin"><button class="btn gray" id="shareBtn">分享成績</button><button class="btn gray" data-open="hangar">機庫・扭蛋</button></div>
     <button class="btn gray" data-open="passport">查看旅行護照</button>
-    <a class="mailEnd" href="/thanks/"><span>空服員小晴的感謝信</span><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#forward"/></svg></a>
     <a class="btn gacha" href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener"><span>降落後來轉一顆資安航空扭蛋</span><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     <button class="btn gray" data-c="menu">回主選單</button>
     <div class="links"><a href="https://sectools.tw/tools" target="_blank" rel="noopener">喜歡嗎？看看 sectools.tw 的更多作品</a> <div class="st-support"><a class="st-coffee" href="https://sectools.tw/support" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>小額贊助</span></a></div></div>
@@ -744,6 +719,6 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <button class="btn gray" id="hangarClose">完成</button>
 </dialog>
 
-<script type="module" src="js/lobby.js?v=20261230103636"></script>
+<script type="module" src="js/lobby.js?v=20261229121528"></script>
 </body>
 </html>

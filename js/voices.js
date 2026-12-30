@@ -1,147 +1,156 @@
-// The browser voice list isn't ordered by quality. On macOS its first
-// English entries can be Albert, Bad News and Bahh. Never index this list.
-const characters = /\b(?:grand(?:ma|pa|mother|father)|senior|elderly|old man|old lady|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|jester|junior|kathy|organ|princess|ralph|superstar|trinoids|whisper|wobble|zarvox|novelty)\b|爺爺|奶奶|爷爷|老年/i;
-const natural = /\b(?:natural|neural|enhanced|premium|online|google|siri)\b|增強|優質|高品質/i;
-const preferred = {
-  captain: ['guy','andrew','ryan','brian','evan','nathan','oliver','alex','daniel','male','mark','david'],
-  cabin: ['ava','jenny','aria','allison','samantha','emma','zoe','susan','zira','female','karen'],
-  tower: ['aria','emma','serena','karen','tessa','moira','female','samantha','zira','allison'],
-  gpws: ['evan','andrew','guy','oliver','nathan','samantha','mark','daniel'],
-};
-const groups = { pilot:'captain', crew:'captain', gate:'cabin', atc:'tower' };
-// Small offsets preserve intelligibility on engines that already add inflection.
-const profiles = {
-  tower:[1.10,1.04], atc:[1.10,1.04], captain:[1,1.07], pilot:[1.06,1.07],
-  crew:[1.04,1.08], cabin:[1,1.04], gate:[1.02,1.04], gpws:[1.03,1],
-};
-const key = role => 'st123.speaker.' + role;
-const identifier = v => (v.voiceURI || v.name) + '|' + v.lang;
-const choices = {};
-for (const role of Object.keys(preferred)) {
-  try { if (typeof window !== 'undefined') choices[role] = window.localStorage.getItem(key(role)); } catch { /* private browsing */ }
+import { PAPlayer } from './pa-player.js?v=20261230132949';
+import { ORIGINS, DESTS } from './geo.js?v=20261230132949';
+
+// Keep the caption beside the recording it describes. A flight selects whole
+// lines by its runway and airport, never synthesized text or stitched names.
+export const BRIEFING = ['hello','welcome','time','belt','oxygen','exits','seats','ready'];
+export const CALLOUTS = [1000,500,100,50,30,10];
+
+export function flightVoices(origin, dest) {
+  const from = ORIGINS[origin];
+  const to = DESTS[dest];
+  const city = dest === 'CTS' ? 'Sapporo' : to.city;
+  const approach = to.approach.replace(' Approach','');
+  const arrival = dest === 'HND' ? 'Haneda' : approach;
+  const clips = {};
+  function add(id, who, text, zh, file=id) {
+    clips[id] = { who, text, zh, url:'assets/voices/'+file+'.mp3' };
+  }
+
+  add('gate','gate','Flight one two three is now boarding. Please have your passport and boarding pass ready.',
+    '資安航空虛構航班 ST 123 飛往'+to.zh+'，現在開始登機，請準備好護照和登機證。');
+  add('seat','cabin','Welcome aboard! Please find your seat and place your carry-on bags in the overhead bins.',
+    '歡迎登機，請找到您的座位，並將隨身行李放入上方置物櫃。');
+  add('hello','captain',"Hello everyone, this is Captain Lin. It's great to have you on board.",
+    '大家好，我是林機長。很高興今天能和各位一起飛行。');
+  add('welcome','cabin','Thank you for joining us on SecTools Airlines, flight one two three.',
+    '歡迎搭乘資安航空虛構航班 ST 123。');
+  add('time','cabin','Our flight to '+city+' today will take '+to.time+'.',
+    '今天飛往'+to.zh+'，飛行時間'+to.timeZh+'。','welcome-'+dest);
+  add('belt','cabin','To fasten your seat belt, slide the metal tip into the buckle and pull the strap tight. To release it, lift the buckle.',
+    '繫安全帶時，請將金屬扣片插入扣環，拉緊帶子。解開時，掀起扣環即可。');
+  add('oxygen','cabin','If the cabin loses pressure, oxygen masks will drop down. Pull a mask towards you, cover your nose and mouth, and breathe normally. Secure your own mask before helping others.',
+    '機艙失壓時氧氣面罩會自動落下。請拉近面罩，罩住口鼻，正常呼吸。先戴好自己的面罩再協助他人。');
+  add('exits','cabin','Please take a moment to locate your nearest exit. Your life vest is under your seat.',
+    '請留意離您最近的出口。救生衣在座椅下方。');
+  add('seats','cabin','Please fasten your seat belt, bring your seat back upright, fold away your tray table and open your window shade. Thank you.',
+    '請繫好安全帶、豎直椅背、收起餐桌，並打開遮陽板。謝謝您的配合。');
+  add('ready','captain','Cabin crew, please be seated for takeoff.','空服員請就座，準備起飛。');
+  add('climb','captain',"We've just left Taipei. If you're by a window, take a look at the view.",
+    '我們剛飛離台北。坐在窗邊的旅客，別忘了看看窗外的風景。');
+  add('view','cabin','If you look out the window on your left, you can see Taipei 101.',
+    '請往左邊的窗外看，台北 101 就在那裡。');
+  add('turb','captain',"We've got a little turbulence ahead. Please stay seated with your seat belt fastened.",
+    '前方有些亂流，請留在座位上並繫好安全帶。');
+  add('des','captain',"We've started our descent"+(dest==='CTS' ? '' : ' into '+arrival)+'.',
+    '我們已開始下降，準備降落在'+to.zh+'。','des-'+dest);
+  add('prepare','captain','Cabin crew, prepare for landing.','空服員請準備降落。');
+  add('prep','cabin','As we prepare to land, please return to your seat, fasten your seat belt and put your tray table away.',
+    '即將降落，請回到座位、繫好安全帶並收起餐桌。');
+  add('fuji','captain','On a clear day, you can see Mount Fuji out the left windows.',
+    '天氣晴朗時，從左側窗戶可以看見富士山。');
+  add('ccl','captain','Cabin crew, please take your seats for landing.','空服員請就座，準備降落。');
+  add('arrival','cabin','Welcome to Japan! Please stay seated until the seat belt sign goes off. Thank you for flying with us, and enjoy your stay.',
+    '歡迎抵達'+to.fullZh+'！請留在座位上直到安全帶指示燈熄滅。謝謝您的搭乘，祝您旅途愉快。');
+
+  const call = 'SecTools one two three';
+  const sign = '資安航空 123';
+  add('taxi','tower',call+', '+from.tower+' Ground. Taxi via November to runway '+from.rwy+'.',
+    sign+'，'+from.zh+'地面，經 N 滑行道滑行至 '+from.rwyId+' 跑道。','taxi-'+origin);
+  add('taxirb','pilot','Taxi via November, runway '+from.rwy+', '+call+'.',
+    '經 N 滑行道前往 '+from.rwyId+' 跑道，'+sign+'。','taxirb-'+origin);
+  add('clr','tower',call+', '+from.tower+' Tower. Runway '+from.rwy+', cleared for takeoff.',
+    sign+'，'+from.zh+'塔台，'+from.rwyId+' 跑道，可以起飛。','clr-'+origin);
+  add('clrrb','pilot','Cleared for takeoff, '+from.rwy+', '+call+'.',
+    from.rwyId+' 跑道可以起飛，'+sign+'。','clrrb-'+origin);
+  add('80','crew','Eighty knots.','時速 80 節。');
+  add('v1','crew','V one.','到達 V1，繼續起飛。');
+  add('vr','crew','Rotate.','抬機頭。');
+  add('pos','crew','Positive rate. Gear up.','穩定爬升，收起落架。');
+  add('dep','atc',call+', Taipei Departure. Climb and maintain flight level three five zero.',
+    sign+'，台北離場台，爬升並保持飛航空層 350。');
+  add('deprb','pilot','Climbing to flight level three five zero, '+call+'.',
+    '爬升至飛航空層 350，'+sign+'。');
+  add('app','atc',call+', '+to.approach+'. Cleared ILS runway '+to.rwy+'.',
+    sign+'，'+to.zh+'近場台，可以進行 '+to.rwyId+' 跑道 ILS 進場。','app-'+dest);
+  add('apprb','pilot','Cleared ILS '+to.rwy+', '+call+'.',
+    '可以進行 '+to.rwyId+' 跑道 ILS 進場，'+sign+'。','apprb-'+to.rwyId);
+  add('land','tower',call+', runway '+to.rwy+', cleared to land.',
+    sign+'，'+to.rwyId+' 跑道，可以落地。','land-'+to.rwyId);
+  add('landrb','pilot','Cleared to land, '+to.rwy+', '+call+'.',
+    to.rwyId+' 跑道可以落地，'+sign+'。','landrb-'+to.rwyId);
+  add('gnd','tower',call+', next left. Contact Ground on one two one decimal eight five.',
+    sign+'，下一個出口左轉，聯絡地面席 121.85。');
+  add('gndrb','pilot','Next left, Ground one two one decimal eight five. Thank you.',
+    '下一個出口左轉，聯絡地面席 121.85，謝謝。');
+  add('min','gpws','Minimums.','決定高度。');
+  const heights = ['One thousand','Five hundred','One hundred','Fifty','Thirty','Ten'];
+  CALLOUTS.forEach((feet,i)=>add('ra'+feet,'gpws',heights[i]+'.',feet.toLocaleString()+' 呎'));
+  return clips;
 }
 
-export function usableVoices(voices) {
-  return voices.filter(v => /^en([-_]|$)/i.test(v.lang) && !characters.test(v.name));
-}
-
-export function selectVoice(available, who, override) {
-  const role = groups[who] || who;
-  const names = preferred[role] || preferred.captain;
-  const chosen = override ?? choices[role];
-  const voices = usableVoices(available);
-  const manual = chosen && voices.find(v => identifier(v) === chosen);
-  if (manual) return manual;
-  const score = v => {
-    const words = v.name.toLowerCase().split(/[^a-z]+/);
-    const index = names.findIndex(n => words.includes(n));
-    return (index < 0 ? 0 : 40-index) + (natural.test(v.name) ? 18 : 0)
-      + (v.default ? 3 : 0) + (/^en[-_]us$/i.test(v.lang) ? 2 : 0);
-  };
-  return voices.sort((a,b) => score(b)-score(a) || identifier(a).localeCompare(identifier(b)))[0] || null;
-}
-
-function deviceVoices() {
-  try { return window.speechSynthesis?.getVoices() || []; }
-  catch { return []; }
-}
-
-export function announcement(who, text) {
-  const voice = selectVoice(deviceVoices(),who);
-  if (!voice || !window.SpeechSynthesisUtterance) return null;
-  const line = new SpeechSynthesisUtterance(text.replace(/\bILS\b/g,'I L S').replace(/SecTools/g,'Sec Tools'));
-  line.voice = voice;
-  line.lang = voice.lang;
-  [line.rate,line.pitch] = profiles[who] || profiles.captain;
-  return line;
-}
-
-// Previews use the same profile and text as the in-flight announcements.
-// Creating or opening the controls never starts audio or interrupts a flight.
-export function setupVoicePanel(tr) {
-  const synth = window.speechSynthesis;
+export function setupVoicePanel(tr, getClips) {
+  // The simulator audio context is suspended in Pause. A preview must leave
+  // the original recording and its playback position intact.
+  let ctx, selected = null;
+  const player = new PAPlayer(() => ctx);
   const section = document.createElement('details');
   section.id = 'voicePanel';
   const title = document.createElement('summary');
   title.textContent = tr('廣播聲音與試聽','Voices and previews');
   section.append(title);
   const rows = [
-    ['captain',tr('機長與機師','Flight crew'),'Cabin crew, please be seated for takeoff.'],
-    ['cabin',tr('空服與地勤','Cabin crew'),'Welcome aboard. Please find your seat.'],
-    ['tower',tr('塔台與航管','Air traffic control'),'SecTools one two three, wind calm, cleared for takeoff.'],
-    ['gpws',tr('高度提示','Altitude calls'),'One thousand. Five hundred.'],
+    ['captain','hello',tr('機長・林岳','Captain Lin'),tr('機長問候','Welcome aboard')],
+    ['cabin','time',tr('空服員・小晴','Cabin crew · Xiaoqing'),tr('目的地與飛行時間','Destination and flight time')],
+    ['tower','clr',tr('機場塔台','Tower'),tr('起飛許可','Takeoff clearance')],
+    ['gpws','ra500',tr('高度提示','Altitude calls'),tr('進場高度','Radio altitude')],
   ];
-  const message = document.createElement('p');
-  message.setAttribute('role','status');
-  const fields = [];
-  let current;
+  const note = document.createElement('p');
+  note.setAttribute('role','status');
+  const error = tr('無法播放這段試聽。飛行時仍會顯示字幕。','Preview unavailable. In-flight captions stay on.');
   function stop() {
-    if (!current) return;
-    current = null;
-    synth.cancel();
-    for (const {btn} of fields) btn.setAttribute('aria-pressed','false');
+    player.cancel();
+    selected = null;
+    note.textContent = '';
   }
-  const unavailable = tr('裝置沒有可用的英文語音，飛行時將顯示字幕。','No compatible English voice on this device. Captions stay on.');
-  for (const [role,name,sample] of rows) {
+  for (const [role, id, name, description] of rows) {
     const row = document.createElement('div');
-    const label = document.createElement('label');
+    const label = document.createElement('strong');
     label.textContent = name;
-    const select = document.createElement('select');
-    select.id = 'voice-'+role;
-    label.htmlFor = select.id;
+    const sub = document.createElement('small');
+    sub.textContent = description;
     const btn = document.createElement('button');
+    btn.id = 'voice-'+role;
     btn.type = 'button';
-    btn.setAttribute('aria-label',tr('試聽','Preview ') + name);
-    btn.setAttribute('aria-pressed','false');
-    btn.textContent = tr('試聽','Play');
-    fields.push({role,select,btn});
-    select.onchange = () => {
-      stop();
-      choices[role] = select.value;
-      try {
-        if (select.value) localStorage.setItem(key(role),select.value);
-        else localStorage.removeItem(key(role));
-      } catch { /* keep the choice for the current flight */ }
-      message.textContent = '';
+    const state = active => {
+      btn.setAttribute('aria-pressed',String(active));
+      btn.textContent = active ? tr('停止','Stop') : tr('試聽','Play');
+      btn.setAttribute('aria-label',btn.textContent+' '+name);
     };
+    state(false);
     btn.onclick = () => {
-      const line = announcement(role,sample);
-      if (!line) { message.textContent = unavailable; return; }
-      const playing = current && btn.getAttribute('aria-pressed') === 'true';
+      const again = selected === btn;
       stop();
-      if (playing) return;
-      synth.cancel();
-      synth.resume();
-      current = line;
-      btn.setAttribute('aria-pressed','true');
-      message.textContent = '';
-      line.onend = line.onerror = e => {
-        if (line !== current) return;
-        current = null;
-        btn.setAttribute('aria-pressed','false');
-        if (e.error) message.textContent = tr('這個聲音無法播放，請換一個試試。','This voice could not play. Try another.');
-      };
-      synth.speak(line);
+      if (again) return;
+      const clip = getClips()[id];
+      try {
+        ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+        ctx.resume().catch(()=>{ if (selected === btn) { stop(); note.textContent = error; } });
+      } catch { note.textContent = error; return; }
+      selected = btn;
+      state(true);
+      player.play({url:clip.url,group:'preview',onStart:()=>{ note.textContent = tr(clip.zh,clip.text); },
+        onDone:reason=>{
+          state(false);
+          selected = null;
+          if (reason === 'unavailable') note.textContent = error;
+        }});
     };
-    row.append(label,select,btn);
+    row.append(label,sub,btn);
     section.append(row);
   }
-  section.append(message);
+  section.append(note);
   document.getElementById('taskReport').before(section);
-  function refresh() {
-    if (!section.open) return;
-    const voices = usableVoices(deviceVoices());
-    for (const {role,select,btn} of fields) {
-      const best = selectVoice(voices,role,'');
-      const auto = tr('自動','Auto') + (best ? ' · '+best.name : '');
-      select.replaceChildren(new Option(auto,''));
-      for (const v of voices) select.add(new Option(v.name+' · '+v.lang,identifier(v)));
-      if (voices.some(v => identifier(v) === choices[role])) select.value = choices[role];
-      btn.disabled = select.disabled = !best;
-    }
-    message.textContent = voices.length ? '' : unavailable;
-  }
-  synth?.addEventListener?.('voiceschanged',refresh);
-  section.ontoggle = () => section.open ? refresh() : stop();
-  return { stop, section };
+  section.ontoggle = () => { if (!section.open) stop(); };
+  return { section,stop };
 }

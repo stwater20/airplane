@@ -2,8 +2,8 @@
 // 接駁巴士 → 登機梯車 → 左前門；地面有導引線、機位編號、安全錐，引導員揮棒，右側有行李輸送帶車、行李拖車與空廚車
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { runways, RUNWAY_Y } from './world.js?v=20261230125216';
-import { GEAR_H } from './aircraft.js?v=20261230125216';
+import { runways, RUNWAY_Y } from './world.js?v=20261230132949';
+import { GEAR_H } from './aircraft.js?v=20261230132949';
 
 const WALKERS = 30;
 const APRON = 1.62;                         // 停機坪地面高度

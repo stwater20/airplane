@@ -113,7 +113,7 @@ async function check() {
     await page.click('[data-c="pause"]');
     await page.click('#voicePanel summary');
     await page.waitForSelector('#voice-captain');
-    assert.equal(await page.locator('#voicePanel select').count(),4);
+    assert.equal(await page.locator('#voicePanel button').count(),4);
     await page.click('[data-c="resume"]');
     assert.deepEqual(errors,[]);
     console.log('Checked airframes, liveries, controls, marker, cabin, cockpit and voice settings');

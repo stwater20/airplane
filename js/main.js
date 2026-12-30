@@ -1,30 +1,30 @@
-import { setupVoicePanel } from './voices.js?v=20261230125216';
-import { cityName, missionText, stopName, t as tr } from './terminal-text.js?v=20261230125216';
+import { setupVoicePanel } from './voices.js?v=20261230132949';
+import { cityName, missionText, stopName, t as tr } from './terminal-text.js?v=20261230132949';
 import * as THREE from 'three';
-import { buildWorld, runways, terrainHeight } from './world.js?v=20261230125216';
-import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel, flightEmblem } from './aircraft.js?v=20261230125216';
-import { Autopilot } from './autopilot.js?v=20261230125216';
-import { HUD } from './hud.js?v=20261230125216';
-import { arrivalReport } from './passport.js?v=20261230125216';
-import { storePhoto } from './album.js?v=20261230125216';
-import { MISSIONS, lightAt, missionsFor } from './journeys.js?v=20261230125216';
-import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261230125216';
-import { Casual } from './casual.js?v=20261230125216';
-import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261230125216';
-import { SpeedFX } from './effects.js?v=20261230125216';
-import { Winter } from './winter.js?v=20261230125216';
-import { Taoyuan } from './taoyuan.js?v=20261230125216';
-import { DESTS, ORIGINS } from './geo.js?v=20261230125216';
-import { Boarding } from './boarding.js?v=20261230125216';
-import { progress, todayKey, inSeason } from './progress.js?v=20261230125216';
-import { Terrain } from './terrain.js?v=20261230125216';
-import { viewControls } from './view-controls.js?v=20261230125216';
-import { CabinWindow } from './cabin.js?v=20261230125216';
-import { Cockpit } from './cockpit.js?v=20261230125216';
-import { EasterEggs } from './eastereggs.js?v=20261230125216';
-import { landmarks } from './landmarks.js?v=20261230125216';
-import { Scenery } from './scenery.js?v=20261230125216';
-import { Traffic } from './traffic.js?v=20261230125216';
+import { buildWorld, runways, terrainHeight } from './world.js?v=20261230132949';
+import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel, flightEmblem } from './aircraft.js?v=20261230132949';
+import { Autopilot } from './autopilot.js?v=20261230132949';
+import { HUD } from './hud.js?v=20261230132949';
+import { arrivalReport } from './passport.js?v=20261230132949';
+import { storePhoto } from './album.js?v=20261230132949';
+import { MISSIONS, lightAt, missionsFor } from './journeys.js?v=20261230132949';
+import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261230132949';
+import { Casual } from './casual.js?v=20261230132949';
+import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261230132949';
+import { SpeedFX } from './effects.js?v=20261230132949';
+import { Winter } from './winter.js?v=20261230132949';
+import { Taoyuan } from './taoyuan.js?v=20261230132949';
+import { DESTS, ORIGINS } from './geo.js?v=20261230132949';
+import { Boarding } from './boarding.js?v=20261230132949';
+import { progress, todayKey, inSeason } from './progress.js?v=20261230132949';
+import { Terrain } from './terrain.js?v=20261230132949';
+import { viewControls } from './view-controls.js?v=20261230132949';
+import { CabinWindow } from './cabin.js?v=20261230132949';
+import { Cockpit } from './cockpit.js?v=20261230132949';
+import { EasterEggs } from './eastereggs.js?v=20261230132949';
+import { landmarks } from './landmarks.js?v=20261230132949';
+import { Scenery } from './scenery.js?v=20261230132949';
+import { Traffic } from './traffic.js?v=20261230132949';
 const HOME = tr('https://airplane.sectools.tw/', 'https://airplane.sectools.tw/en/');   // 分享用網址
 // 介面圖示用 SVG（不用 emoji／內建符號）
 const STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
@@ -155,7 +155,7 @@ function keyName(e) {
   return (e.key || '').toLowerCase();
 }
 addEventListener('keydown', (e) => {
-  if (document.getElementById('pauseSheet').open && e.target.tagName !== 'SELECT' && keyName(e) === 'p' && !e.repeat) { pause(false); return; }
+  if (document.getElementById('pauseSheet').open && keyName(e) === 'p' && !e.repeat) { pause(false); return; }
   if (!sim.started || document.querySelector('dialog[open]') || e.target.tagName === 'INPUT') return;
   if (e.target.closest?.('button, a') && ['Enter', 'Space'].includes(e.code)) return;
   if (shownResult) {
@@ -383,16 +383,17 @@ async function toggleTilt(b) {
 // 切到別的 App 時自動暫停
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
+    voicePanel.stop();
     if (sim.started && !sim.paused) { sim.paused = true; sim.autoPaused = true; }
-    window.speechSynthesis?.pause(); sim.audio.suspend();
+    sim.audio.suspend();
   } else {
-    if (!sim.paused || sim.autoPaused) { window.speechSynthesis?.resume(); sim.audio.resume(); }
+    if (!sim.paused || sim.autoPaused) { sim.audio.resume(); }
     if (sim.autoPaused) { sim.paused = false; sim.autoPaused = false; }
   }
 });
 
 const pauseSheet = document.getElementById('pauseSheet');
-const voicePanel = setupVoicePanel(tr);
+const voicePanel = setupVoicePanel(tr, () => casual.clips);
 document.querySelector('[data-c="voice"]').setAttribute('aria-pressed','true');
 function pause(on) {
   if (shownResult) return;
@@ -409,12 +410,12 @@ function pause(on) {
     }).join('') : '';
     voicePanel.section.hidden = !sim.casual || sim.cinema;
     pauseSheet.showModal();
-    window.speechSynthesis?.pause(); sim.audio.suspend();
+    sim.audio.suspend();
   } else {
     voicePanel.stop();
     voicePanel.section.open = false;
     pauseSheet.close();
-    window.speechSynthesis?.resume(); sim.audio.resume();
+    sim.audio.resume();
   }
 }
 pauseSheet.oncancel = (e) => { e.preventDefault(); pause(false); };
@@ -632,7 +633,7 @@ function setCinema(on) {
   if (on) {
     setAuto(true);
     document.getElementById('jumpSheet').classList.add('hidden');
-    window.speechSynthesis?.cancel();
+    sim.audio.pa.cancel();
     hintTimer = setTimeout(() => hint.classList.remove('show'), 3300);
   }
 }
@@ -643,7 +644,6 @@ document.getElementById('filmStart').onclick = () => {
 };
 enterFilm.onclose = () => {
   sim.paused = false;
-  window.speechSynthesis?.resume();
   sim.audio.resume();
 };
 function toggleCinema() {
@@ -651,10 +651,11 @@ function toggleCinema() {
   if (sim.autoUsed || sim.jumped) { setCinema(true); return; }
   sim.paused = true;
   keys.clear(); tapped.clear();
-  window.speechSynthesis?.pause(); sim.audio.suspend();
+  sim.audio.suspend();
   enterFilm.showModal();
 }
 function beginFlight(replay) {
+  sim.audio.pa.cancel();
   orbitPointers.clear();
   sim.autoUsed = sim.jumped = false;
   sim.paused = false;
@@ -712,14 +713,14 @@ document.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click',
   if (c === 'jump') document.getElementById('jumpSheet').classList.toggle('hidden');
   if (c === 'pause' || c === 'resume') pause(c === 'pause');
   if (c === 'menu') {
-    window.speechSynthesis?.cancel();
-    window.speechSynthesis?.resume();
+    voicePanel.stop();
+    sim.audio.pa.cancel();
     location.reload();
   }
   if (c === 'voice') {
     sim.voice = !sim.voice; b.classList.toggle('off', !sim.voice);
     b.setAttribute('aria-pressed',String(sim.voice));
-    if (!sim.voice && window.speechSynthesis) speechSynthesis.cancel();
+    sim.audio.pa.setMuted(!sim.voice);
     toast(sim.voice ? tr('語音廣播開啟，可在暫停選單試聽','Voice on. Preview voices in Pause.') : tr('語音廣播關閉','Voice off'));
   }
   b.blur();
@@ -746,6 +747,7 @@ document.getElementById('shareBtn').addEventListener('click', async () => {
 function showResult() {
   if (shownResult) return;
   shownResult = true;
+  if (ac.crashed) sim.audio.pa.cancel();
   views.close();
   document.body.classList.remove('seat-clean');
   if (sim.cinema) setCinema(false);
@@ -1208,6 +1210,7 @@ function frame(now = 0) {
   if (!sim.started) return;
   if (sim.cinema && !sim.paused && casual.tour?.elapsed >= SHOT_SECONDS / 2 && !sim.photoStops.has(casual.tour.name)) takePhoto(true);
   sim.audio.update(ac.throttle, ac.vel.length(), sim.started && !sim.paused && !ac.crashed && !ac.landed, env.weather === 'rain');
+  if (sim.started && !sim.paused) sim.audio.pa.tick(dt);
   if (sim.casual) casual.drawHUD(hud, camera, drag, sim.paused ? 0 : dt);
   else { hud.draw(ac, ap, sim); updatePanel(); }
 }

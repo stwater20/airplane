@@ -1,56 +1,58 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { usableVoices, selectVoice, announcement } from '../js/voices.js';
+import { readFileSync, readdirSync } from 'node:fs';
+import { flightVoices, BRIEFING, CALLOUTS } from '../js/voices.js';
+import { ORIGINS, DESTS } from '../js/geo.js';
 
-const voice = (name,lang='en-US') => ({ name,lang,voiceURI:name });
-const mac = [voice('Albert'),voice('Bahh'),voice('Bad News'),voice('Grandma (英文（英國）)','en-GB'),
-  voice('Grandpa'),voice('Samantha'),voice('Daniel','en-GB'),voice('Karen','en-AU')];
+const game = new URL('../js/', import.meta.url);
+const assets = new URL('../assets/voices/', import.meta.url);
+const script = readFileSync(new URL('casual.js', game),'utf8');
 
-test('macOS character voices stay out of announcements and previews', () => {
-  assert.deepEqual(usableVoices(mac).map(v=>v.name),['Samantha','Daniel','Karen']);
-  for (const [role,expected] of Object.entries({captain:'Daniel',pilot:'Daniel',crew:'Daniel',gate:'Samantha',cabin:'Samantha',atc:'Karen',tower:'Karen',gpws:'Samantha'})) {
-    assert.equal(selectVoice(mac,role).name,expected);
-    assert.equal(selectVoice([...mac].reverse(),role).name,expected);
+test('all routes have complete, local English recordings and Chinese captions', () => {
+  const files = new Set();
+  const cues = [
+    ...BRIEFING, ...CALLOUTS.map(n => 'ra'+n),
+    ...Array.from(script.matchAll(/this\.say\('([\w]+)'(?!\s*\+)/g), match => match[1])
+  ];
+  for (const [origin, from] of Object.entries(ORIGINS)) {
+    for (const [dest, to] of Object.entries(DESTS)) {
+      const clips = flightVoices(origin,dest);
+      assert.deepEqual(new Set(Object.keys(clips)), new Set(cues));
+      for (const {who,text,zh,url} of Object.values(clips)) {
+        assert.ok(who);
+        assert.match(text, /[A-Za-z]/);
+        assert.match(zh, /\p{Script=Han}/u);
+        assert.doesNotMatch(text+zh, /undefined|null|[{}]/);
+        assert.match(url, /^assets\/voices\/[\w-]+\.mp3$/);
+        files.add(url.split('/').pop());
+      }
+      assert.equal(clips.time.url, 'assets/voices/welcome-'+dest+'.mp3');
+      assert.ok(clips.time.text.includes(to.time));
+      assert.ok(clips.time.zh.includes(to.timeZh));
+      assert.ok(clips.time.zh.includes(to.zh));
+      assert.ok(clips.clr.text.includes(from.tower));
+      assert.ok(clips.app.text.includes(to.approach));
+      for (const id of ['taxi','taxirb','clr','clrrb']) {
+        assert.ok(clips[id].text.includes(from.rwy));
+        assert.ok(clips[id].zh.includes(from.rwyId));
+        assert.equal(clips[id].url, 'assets/voices/'+id+'-'+origin+'.mp3');
+      }
+      for (const id of ['app','apprb','land','landrb']) {
+        assert.ok(clips[id].text.includes(to.rwy));
+        assert.ok(clips[id].zh.includes(to.rwyId));
+        assert.equal(clips[id].url, 'assets/voices/'+id+'-'+(id==='app'?dest:to.rwyId)+'.mp3');
+      }
+    }
+  }
+  assert.deepEqual([...files].sort(),readdirSync(assets).filter(file=>file.endsWith('.mp3')).sort());
+  for (const file of files) {
+    const data = readFileSync(new URL(file,assets));
+    assert.ok(data.length > 2000 && (data.toString('ascii',0,3) === 'ID3' || data[0] === 255),file);
   }
 });
 
-test('rank natural voices higher, and never match male inside female', () => {
-  const names = ['Google UK English Female','Google UK English Male','Microsoft Mark','Microsoft Aria Online (Natural)'].map(n=>voice(n));
-  assert.equal(selectVoice(names,'pilot').name,'Google UK English Male');
-  assert.equal(selectVoice(names,'tower').name,'Microsoft Aria Online (Natural)');
-});
-
-test('manual preference follows the assigned role and recovers if uninstalled', () => {
-  assert.equal(selectVoice(mac,'atc','Daniel|en-GB').name,'Daniel');
-  assert.equal(selectVoice(mac,'atc','Missing|en-AU').name,'Karen');
-  assert.equal(selectVoice(mac,'atc','Grandpa|en-US').name,'Karen');
-});
-
-test('an unknown English engine works, unavailable or unsafe voices mean captions', () => {
-  const english = voice('local-1','en_US');
-  const blocked = [voice('Samantha','zh-TW'),voice('Zarvox'),voice('Grandpa')];
-  assert.equal(selectVoice([english,...blocked],'tower'),english);
-  assert.equal(selectVoice(blocked,'tower'),null);
-  assert.equal(selectVoice([],'pilot'),null);
-});
-
-test('broadcast uses the selected accent, normal pitch and spoken abbreviations', () => {
-  globalThis.window = globalThis;
-  globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text=text; } };
-  globalThis.speechSynthesis = {getVoices:()=>mac};
-  try {
-    const u = announcement('tower','SecTools, cleared ILS approach.');
-    assert.equal(u.text,'Sec Tools, cleared I L S approach.');
-    assert.equal(u.lang,'en-AU');
-    for (const role of ['captain','tower','crew','pilot','atc','gate','gpws','cabin']) {
-      const line = announcement(role,'Test');
-      assert.ok(line.pitch >= 1 && line.pitch <= 1.1);
-    }
-    globalThis.speechSynthesis.getVoices = ()=>{ throw Error('unavailable'); };
-    assert.equal(announcement('crew','Test'),null);
-  } finally {
-    delete globalThis.speechSynthesis;
-    delete globalThis.SpeechSynthesisUtterance;
-    delete globalThis.window;
+test('no runtime script calls the device speech synthesizer', () => {
+  for (const file of readdirSync(game).filter(f => f.endsWith('.js'))) {
+    assert.doesNotMatch(readFileSync(new URL(file,game),'utf8'), /speechSynthesis/i, file);
   }
 });

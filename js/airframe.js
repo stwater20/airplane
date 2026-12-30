@@ -1,9 +1,9 @@
 // Detailed player aircraft. Units are metres in the unscaled airframe.
 // +X starboard, -Z forward. The flight model and collision envelope stay separate.
 import * as THREE from 'three';
-import { skins } from './livery.js?v=20261230125216';
-import { addEngines } from './turbofans.js?v=20261230125216';
-import { addGear } from './undercarriage.js?v=20261230125216';
+import { skins } from './livery.js?v=20261230132949';
+import { addEngines } from './turbofans.js?v=20261230132949';
+import { addGear } from './undercarriage.js?v=20261230132949';
 
 const { clamp, damp } = THREE.MathUtils;
 const metal = new THREE.MeshPhongMaterial({ color: 0xd5e0e6, shininess: 56, specular: 0x617282 });

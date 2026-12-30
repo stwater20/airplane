@@ -1,14 +1,17 @@
+import { PAPlayer } from './pa-player.js?v=20261230132949';
+
 // 音效：程式產生的背景音樂、引擎聲、安全帶「叮咚」聲（不需音檔）
 export class GameAudio {
   constructor() {
     this.ctx = null;
+    this.pa = new PAPlayer(() => this.ctx);
     this.musicOn = true;
     this.duck = 1;
   }
 
   // 必須在使用者點擊時呼叫（手機瀏覽器限制）
   init() {
-    if (this.ctx) { this.ctx.resume(); return; }
+    if (this.ctx) { this.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     const ctx = this.ctx = new AC();
@@ -111,9 +114,9 @@ export class GameAudio {
   update(throttle, speed, active, wet) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    const speaking = window.speechSynthesis?.speaking;
-    this.music.gain.setTargetAtTime(this.musicOn ? (speaking ? 0.08 : 0.22) : 0, t, 0.3);
-    this.engine.gain.setTargetAtTime(active ? (0.05 + throttle * 0.1) * (this.cinema ? .36 : 1) : 0, t, .4);
+    const speaking = this.pa.speaking;
+    this.music.gain.setTargetAtTime(this.musicOn ? (speaking ? 0.065 : 0.22) : 0, t, speaking ? .08 : .35);
+    this.engine.gain.setTargetAtTime(active ? (0.05 + throttle * 0.1) * (this.cinema ? .36 : speaking ? .55 : 1) : 0, t, speaking ? .12 : .4);
     this.wind.setTargetAtTime(active ? Math.min(.055, speed * .0003) * (1+.15*Math.sin(t*.4)) : 0, t, .6);
     this.rain.setTargetAtTime(active && wet ? .015 : 0, t, .8);
     this.engFilter.frequency.setTargetAtTime(180 + throttle * 500 + speed * 0.6, t, 0.3);
@@ -211,6 +214,6 @@ export class GameAudio {
     this.tone(2400, t, 0.04, 0.08); this.tone(1200, t + 0.06, 0.05, 0.06);
   }
 
-  suspend() { this.ctx?.suspend(); }
-  resume() { this.ctx?.resume(); }
+  suspend() { this.pa.pause(); this.ctx?.suspend(); }
+  resume() { this.ctx?.resume(); this.pa.resume(); }
 }

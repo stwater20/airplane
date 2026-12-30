@@ -1,7 +1,7 @@
 // Local coordinates are metres to the right and metres along the published heading.
 // Keep the vertices near their runway origin even on the far side of the map.
 import * as THREE from 'three';
-import { halo, snowy } from './snow.js?v=20261230125216';
+import { halo, snowy } from './snow.js?v=20261230132949';
 
 const sides = [-1, 1];
 const exits = [-.92, -.455, 0, .455, .92];

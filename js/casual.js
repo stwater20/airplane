@@ -1,13 +1,13 @@
-import { announcement } from './voices.js?v=20261230125216';
-import { courseArt, intercept, aimCue } from './markers.js?v=20261230125216';
+import { BRIEFING, CALLOUTS, flightVoices } from './voices.js?v=20261230132949';
+import { courseArt, intercept, aimCue } from './markers.js?v=20261230132949';
 // 輕鬆模式：自動起飛／巡航／降落，玩家只需拖曳讓飛機穿過金色圓環
-import { en, guideText, missionText, stopName, t as tr } from './terminal-text.js?v=20261230125216';
+import { en, guideText, missionText, stopName, t as tr } from './terminal-text.js?v=20261230132949';
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight } from './world.js?v=20261230125216';
-import { GUIDES, MISSIONS, itinerary, lightAt } from './journeys.js?v=20261230125216';
-import { DESTS, ORIGINS } from './geo.js?v=20261230125216';
-import { SHOT_SECONDS, flyPast } from './tour.js?v=20261230125216';
-import { GEAR_H, PLANE_TYPES } from './aircraft.js?v=20261230125216';
+import { RUNWAY_Y, terrainHeight } from './world.js?v=20261230132949';
+import { GUIDES, MISSIONS, itinerary, lightAt } from './journeys.js?v=20261230132949';
+import { DESTS, ORIGINS } from './geo.js?v=20261230132949';
+import { SHOT_SECONDS, flyPast } from './tour.js?v=20261230132949';
+import { GEAR_H, PLANE_TYPES } from './aircraft.js?v=20261230132949';
 
 const D2R = Math.PI / 180, KT = 0.514444, FT = 0.3048;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -30,11 +30,7 @@ const STAGE_TEXT = {
   done: tr('降落成功！減速中…', 'Touchdown! Slowing down'),
 };
 
-// 英文語音廣播（瀏覽器內建語音）
-const CALLOUTS = [1000, 500, 100, 50, 30, 10];
-const CALLOUT_TEXT = { 1000: 'One thousand', 500: 'Five hundred', 100: 'One hundred', 50: 'Fifty', 40: 'Forty', 30: 'Thirty', 20: 'Twenty', 10: 'Ten' };
-
-const CS = 'SecTools one two three';
+// 英文廣播的字幕角色與顏色
 const SPEAKER = {
   tower: [tr('塔台 TOWER', 'Tower'), '#7fd4ff'],
   atc: [tr('管制 ATC', 'Air traffic control'), '#7fd4ff'],
@@ -45,21 +41,6 @@ const SPEAKER = {
   gpws: [tr('自動語音', 'Aircraft'), '#ffb52e'],
   gate: [tr('登機門廣播', 'Gate'), '#a0e0ff'],
 };
-// 起飛前的空服員安全示範（英文＋中文字幕）
-const BRIEFING = [
-  ['captain', 'This flight experience is made and maintained by sectools dot T W.', '本遊戲由 sectools.tw 製作與維護。'],
-  ['cabin', 'Ladies and gentlemen, welcome aboard SecTools Airlines flight one two three to {CITY}. Our flight time today will be {TIME}.',
-    '各位旅客您好，歡迎搭乘資安航空虛構航班 ST 123 前往{ZH}，今天的飛行時間{TIMEZH}。'],
-  ['cabin', 'Please take a moment to review the safety features of this aircraft. To fasten your seatbelt, insert the metal tip into the buckle and pull the strap tight. To release, lift the buckle.',
-    '請注意本機的安全須知。繫上安全帶時，將金屬扣片插入扣環並拉緊；解開時，掀起扣環即可。'],
-  ['cabin', 'In the unlikely event of a loss of cabin pressure, oxygen masks will drop from above. Pull the mask toward you, place it over your nose and mouth, and breathe normally. Secure your own mask before helping others.',
-    '若機艙失壓，氧氣面罩會自動落下。請將面罩拉向自己，罩住口鼻並正常呼吸。請先戴好自己的面罩再協助他人。'],
-  ['cabin', 'This aircraft has eight emergency exits. Please locate the exit nearest you. Your life vest is under your seat.',
-    '本機共有八個緊急出口，請留意離您最近的出口。救生衣位於您的座椅下方。'],
-  ['cabin', 'Please make sure your seatbelt is fastened, your seat back is upright, your tray table is stowed, and your window shade is open. Thank you.',
-    '請確認安全帶已繫好、椅背豎直、餐桌收妥、遮陽板打開。謝謝您的合作。'],
-  ['captain', 'Cabin crew, please be seated for takeoff.', '空服員請就座，準備起飛。'],
-];
 
 export class Casual {
   constructor(scene, sim, toast) {
@@ -90,6 +71,7 @@ export class Casual {
     this.stage = 'boarding';
     this.boardT = 0;
     this.sim.ac.rollRateMax = PLANE_TYPES[this.sim.ac.type]?.roll || 0.5;
+    this.clips = flightVoices(this.sim.plan?.origin || 'TPE',this.sim.ap.dest || 'NRT');
     this.brief = BRIEFING.slice();
     this.briefBusy = false;
     this.belt = true; this.subZh = '';
@@ -97,45 +79,42 @@ export class Casual {
     this.burst = 0;
     this.flash = 0; this.flashText = '';
     this.said = new Set(); this.subtitle = ''; this.subT = 0;
-    if (window.speechSynthesis) speechSynthesis.cancel();
+    this.sim.audio.pa.cancel();
   }
 
-  // 只講一次的廣播。who：tower / atc / pilot / crew / captain / cabin / gpws；zh：中文字幕；onDone：講完時呼叫
   get origin() { return ORIGINS[this.sim.plan.origin]; }
   get D() { return DESTS[this.sim.ap.dest] || DESTS.NRT; }
 
-  // 把廣播裡的 {CITY}、{TOWER} 等換成目前目的地
-  fill(t) {
-    const D = this.D;
-    const map = { ORIGIN:this.origin.zh, DEP:this.origin.tower, RUNWAY:this.origin.rwy, RUNWAYID:this.origin.rwyId, FULL: D.full, FULLZH: D.fullZh, SHORT: D.tower.replace(' Tower', ''), TOWER: D.tower, APP: D.approach, RWY: D.rwy, RWYID: D.rwyId, CITY: D.city, TIME: D.time, TIMEZH: D.timeZh, ZH: D.zh };
-    return (t || '').replace(/\{(\w+)\}/g, (m, k) => map[k] ?? m);
+  // The briefing advances on the end of the actual clip. A missing recording
+  // uses the same caption and an in-game timer that respects Pause and Skip.
+  warmVoices(...ids) {
+    if (this.sim.voice && !this.sim.cinema) this.sim.audio.pa.preload(ids.map(id=>this.clips[id].url));
   }
 
-  say(id, text, who = 'captain', zh = '', onDone = null) {
-    if (this.said.has(id)) return;
-    this.said.add(id);
-    text = this.fill(text); zh = en ? '' : this.fill(zh);   // 英文版只顯示英文字幕
-    const dur = Math.max(4, text.length / 13);
-    const show = () => { this.subtitle = text; this.subZh = zh; this.speaker = who; this.subT = dur + 1; };
-    let doneCalled = false;
-    const done = () => { if (!doneCalled) { doneCalled = true; onDone?.(); } };
-    // 部分裝置無英文語音，甚至不會觸發 onstart，不能因此停在安全示範。
-    if (onDone) setTimeout(done, (dur + 7) * 1000);
-    if (this.sim.cinema) { done(); return; }
-    const u = this.sim.voice && announcement(who,text);
-    const captions = () => { show(); if (onDone) setTimeout(done, dur * 1000); };
-    if (!u) { captions(); return; }
-    // Skip a late callout rather than queueing it behind a long radio exchange.
-    if (who === 'crew' && (speechSynthesis.speaking || speechSynthesis.pending)) { show(); done(); return; }
-    if (who === 'gpws' && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
-    let started = false;
-    u.onstart = () => { started = true; show(); };
-    u.onend = done;
-    u.onerror = (event) => {
-      if (started || event.error === 'canceled' || event.error === 'interrupted') done();
-      else captions();
+  say(id, once = id) {
+    if (this.said.has(once)) return;
+    this.said.add(once);
+    const briefing = this.stage === 'briefing';
+    if (this.sim.cinema) { this.briefBusy = false; return; }
+    const { who, text, zh, url } = this.clips[id];
+    const group = briefing ? 'briefing' : who === 'crew' || who === 'gpws' ? who : 'normal';
+    const captionSeconds = Math.max(2.3, text.length / 15);
+    const show = duration => {
+      this.subtitle = text;
+      this.subZh = en ? '' : zh;
+      if (id === 'arrival') {
+        const time = new Date().toLocaleTimeString('en-GB', {timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit'});
+        if (en) this.subtitle += ' · ' + time + ' JST';
+        else this.subZh += ' · 日本時間 ' + time;
+      }
+      this.speaker = who;
+      this.subT = (duration || captionSeconds) + .36;
     };
-    try { speechSynthesis.speak(u); } catch { captions(); }
+    this.sim.audio.pa.play({
+      url, group, onStart:show,
+      captionSeconds:group === 'crew' || group === 'gpws' ? 0 : captionSeconds,
+      onDone:() => { if (briefing) this.briefBusy = false; }
+    });
   }
 
   setBelt(on) {
@@ -160,8 +139,8 @@ export class Casual {
     this.taxi.len = this.taxi.pts.slice(1).reduce((a, p, i) => a + p.distanceTo(this.taxi.pts[i]), 0);
     this.sim.boarding?.stop?.();
     this.setStage('taxi', tr(`登機完成，滑行到跑道 ${this.origin.rwyId}`, `Boarding complete. Taxiing to runway ${this.origin.rwyId}`));
-    this.say('taxi', `${CS}, {DEP} Ground, taxi to holding point runway {RUNWAY} via taxiway November.`, 'tower', '資安航空 123，{ORIGIN}地面，經 N 滑行道滑行至 {RUNWAYID} 跑道等待點。');
-    this.say('taxirb', `Taxi to holding point runway {RUNWAY} via November, ${CS}.`, 'pilot', '經 N 滑行道滑行至 {RUNWAYID} 跑道等待點，資安航空 123。');
+    this.say('taxi');
+    this.say('taxirb');
   }
 
   // 滑行（沿折線前進，機頭看著前方）
@@ -193,23 +172,27 @@ export class Casual {
     this.sim.ac.placeOnRunway(rw, -1);
     this.sim.timeScale = 1; this.sim.briefT = 0;
     this.taxi = null;
+    this.warmVoices(...BRIEFING);
     this.setStage('briefing', tr(`對正跑道 ${this.origin.rwyId}，空服員安全示範`, `Lined up on runway ${this.origin.rwyId} for the safety briefing`));
   }
 
   // 跳過安全示範
   skipBriefing() {
+    if (['boarding','taxi','briefing'].includes(this.stage)) {
+      this.sim.audio.pa.cancel();
+      this.subT = 0;
+    }
     if (this.stage === 'boarding') {
-      if (window.speechSynthesis) speechSynthesis.cancel();
       this.endBoarding(); return;
     }
-    if (this.stage === 'taxi') { if (window.speechSynthesis) speechSynthesis.cancel(); this.finishTaxi(); return; }
+    if (this.stage === 'taxi') { this.finishTaxi(); return; }
     if (this.stage !== 'briefing') return;
-    if (window.speechSynthesis) speechSynthesis.cancel();
     this.brief = []; this.briefBusy = false;
     this.startTakeoff();
   }
 
   startTakeoff() {
+    this.warmVoices('clr','clrrb','80','v1','vr','pos');
     this.setStage('takeoff');
   }
 
@@ -253,11 +236,9 @@ export class Casual {
     if (ac.touchdown) {
       if (this.stage !== 'done') {
         this.setStage('done');
-        this.say('gnd', `${CS}, welcome to {SHORT}. Vacate at the next taxiway and contact Ground on one two one decimal eight five.`, 'tower', '資安航空 123，歡迎來到{ZH}。請由下一條滑行道脫離跑道，聯絡地面席 121.85。');
-        this.say('gndrb', `Next taxiway, Ground one two one decimal eight five, ${CS}. Thank you.`, 'pilot', '由下一條滑行道脫離，聯絡地面席 121.85，資安航空 123，謝謝。');
-        const tokyo = new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Tokyo', hour: 'numeric', minute: '2-digit' });
-        this.say('wel', `Ladies and gentlemen, welcome to {FULL}. The local time is ${tokyo}. Please remain seated with your seatbelt fastened until the captain turns off the seatbelt sign. Thank you for flying SecTools Airlines.`, 'cabin',
-          `各位旅客，歡迎來到{FULLZH}，當地時間 ${new Date().toLocaleTimeString('zh-TW', { timeZone: 'Asia/Tokyo', hour: 'numeric', minute: '2-digit' })}。在安全帶指示燈熄滅前請留在座位上，感謝您搭乘資安航空。`);
+        this.say('gnd');
+        this.say('gndrb');
+        this.say('arrival');
       }
       return;
     }
@@ -269,9 +250,9 @@ export class Casual {
       this.sim.timeScale = 1;
       if (this.boardT === 0) {
         b.start(ac);
-        this.say('gate', 'Good afternoon, ladies and gentlemen. SecTools Airlines flight one two three to {CITY} is now boarding. Please have your boarding pass and passport ready.', 'gate',
-          '各位旅客午安，資安航空虛構航班 ST 123 飛往{ZH}，現在開始登機，請準備好登機證與護照。');
-        this.say('seat', 'Welcome aboard. Please find your seat and place your carry-on bags in the overhead bins.', 'cabin', '歡迎登機，請找到您的座位，並將隨身行李放入上方置物櫃。');
+        this.warmVoices('gate','seat','taxi','taxirb');
+        this.say('gate');
+        this.say('seat');
       }
       this.boardT += dt;
       b.update(dt, this.sim.env?.mode !== 'day');
@@ -291,20 +272,21 @@ export class Casual {
         const line = this.brief.shift();
         if (!line) { this.startTakeoff(); return; }
         this.briefBusy = true;
-        const [who, text, zh] = line;
-        this.say('brief' + this.brief.length, text, who, zh, () => { this.briefBusy = false; });
+        this.say(line);
       }
       return;
     }
 
     if (this.stage === 'takeoff') {
-      this.say('clr', `${CS}, {DEP} Tower, runway {RUNWAY}, wind calm, cleared for takeoff.`, 'tower', '資安航空 123，{ORIGIN}塔台，{RUNWAYID} 跑道，靜風，可以起飛。');
-      this.say('clrrb', `Cleared for takeoff, runway {RUNWAY}, ${CS}.`, 'pilot', '{RUNWAYID} 跑道可以起飛，資安航空 123。');
-      if (this.sim.timeScale < 3) this.sim.timeScale = 3;   // 縮短起飛時間
-      if (ias > 80) this.say('80', 'Eighty knots.', 'crew', '時速 80 節。');
-      if (ias > 135) this.say('v1', 'V one.', 'crew', '到達 V1，繼續起飛。');
-      if (ias > 145) this.say('vr', 'Rotate.', 'crew', '抬機頭。');
-      if (!ac.onGround && ac.vel.y > 2) this.say('pos', 'Positive rate. Gear up.', 'crew', '穩定爬升，收起落架。');
+      this.say('clr');
+      this.say('clrrb');
+      // Allow the tower readback to finish before 80 knots and leave room
+      // between V1 and Rotate. Keep the same flight model and speed thresholds.
+      this.sim.timeScale = this.sim.cinema || ias > 145 ? 3 : ias < 80 ? 1.6 : 1.9;
+      if (ias > 80) this.say('80');
+      if (ias > 135) this.say('v1');
+      if (ias > 145) this.say('vr');
+      if (!ac.onGround && ac.vel.y > 2) this.say('pos');
       ac.brakes = false; ac.spoilers = false;
       ac.throttle = Math.min(1, ac.throttle + dt * 0.4);
       ac.input.roll = clamp(-att.bank * 2, -1, 1); ac.input.yaw = 0;
@@ -315,8 +297,10 @@ export class Casual {
       if (agl > 35) {
         Object.assign(ap, { ap: true, athr: true, lat: 'NAV', vert: 'ALT', alt: 9000, spd: 250 });
         this.sim.timeScale = 1;
-        this.say('dep', `${CS}, Taipei Departure, radar contact. Climb and maintain flight level three five zero.`, 'atc', '資安航空 123，台北離場台，雷達識別，爬升並保持飛航空層 350。');
-        this.say('deprb', `Climb and maintain flight level three five zero, ${CS}.`, 'pilot', '爬升並保持飛航空層 350，資安航空 123。');
+        this.say('dep');
+        this.say('deprb');
+        this.say('hello');
+        this.say('climb');
         this.setStage('climb', this.sim.autoFly ? tr('自動穿環中，操控方向即可接手', 'On autopilot. Steer to take over') : this.sim.plan?.event ? tr('跟著禮物飛，對準圓環中心！', 'Follow the gifts and aim for the center') : tr('沿著金幣飛，對準圓環中心！', 'Follow the coins and aim for the center'));
       }
       return;
@@ -359,15 +343,17 @@ export class Casual {
       const il = ap.ilsData(ac);
       if (il.dist < 7 * 1852) ac.flaps = 4;
       if (this.spawned === 2) this.startTurbulence('app', 5);
-      if (il.dist < 9 * 1852) if (ap.dest === 'NRT') this.say('fuji', 'Ladies and gentlemen, on a clear day you can see Mount Fuji out the left windows.', 'captain', '天氣晴朗時，從左側窗外可以看到富士山。');
-      if (il.dist < 7.5 * 1852) this.say('ccl', 'Cabin crew, please take your seats for landing.', 'captain', '空服員請就座，準備降落。');
+      if (il.dist < 9 * 1852 && ap.dest === 'NRT') this.say('fuji');
+      if (il.dist < 7.5 * 1852) this.say('ccl');
       if (il.dist < 6 * 1852) {
-        this.say('land', `${CS}, {TOWER}, runway {RWY}, wind three four zero at eight knots, cleared to land.`, 'tower', '資安航空 123，{ZH}塔台，{RWYID} 跑道，風向 340 度、風速 8 節，可以落地。');
-        this.say('landrb', `Cleared to land, runway {RWY}, ${CS}.`, 'pilot', '{RWYID} 跑道可以落地，資安航空 123。');
+        this.say('land');
+        this.say('landrb');
       }
       const raFt = agl / FT;
-      for (const c of CALLOUTS) if (raFt < c && this.prevRa >= c) this.say('ra' + c, CALLOUT_TEXT[c], 'gpws', `${c.toLocaleString()} 呎`);
-      if (raFt < 220 && this.prevRa >= 220) this.say('min', 'Minimums.', 'gpws', '決定高度');
+      if (raFt < 1750 && this.prevRa >= 1750) this.warmVoices('ra1000','ra500','min','ra100','ra50','ra30');
+      if (raFt < 450 && this.prevRa >= 450) this.warmVoices('ra10','gnd','gndrb','arrival');
+      for (const c of CALLOUTS) if (raFt < c && this.prevRa >= c) this.say('ra' + c);
+      if (raFt < 220 && this.prevRa >= 220) this.say('min');
       this.prevRa = raFt;
       this.rings();
       this.updateCoins(dt);
@@ -375,7 +361,7 @@ export class Casual {
   }
 
   startTour(index) {
-    window.speechSynthesis?.cancel();
+    this.sim.audio.pa.cancel();
     this.subT = this.boostT = this.turbT = 0;
     this.setBelt(false);
     if (!this.sim.autoFly || this.sim.camMode < 5) this.sim.camMode = 0;
@@ -383,6 +369,7 @@ export class Casual {
     this.setStage('cruise');
     if (this.sim.plan?.weather === 'dynamic') this.sim.env.setWeather('clear');
     if (this.sim.plan?.tod === 'story') this.sim.env.setTime(lightAt(this.sim, this.tour.name));
+    if (this.tour.name === '台北 101') this.say('view');
     this.explain(guideText(this.tour.name, GUIDES[this.tour.name]), false, 10);
   }
 
@@ -399,7 +386,8 @@ export class Casual {
   jumpTo(stage) {
     const { ac, ap } = this;
     ac.taxiing = false; this.taxi = null;
-    if (window.speechSynthesis) speechSynthesis.cancel();
+    this.said.clear();
+    this.sim.audio.pa.cancel();
     if (this.ring) { this.scene.remove(this.ring.mesh); this.ring = null; }
     for (const c of this.coins) this.scene.remove(c);
     this.coins = []; this.turbT = this.boostT = this.subT = 0;
@@ -419,7 +407,8 @@ export class Casual {
       ac.placeOnRunway(rw, -1);
       Object.assign(ap, { ap: false, athr: false, lat: 'HDG', vert: 'ALT', appArmed: false, wp: 1 });
       this.sim.timeScale = 1; this.sim.resetCam = true;
-      this.setStage('takeoff', tr('跳到起飛', 'Skipped to takeoff'));
+      this.startTakeoff();
+      this.toast(tr('跳到起飛', 'Skipped to takeoff'));
       return;
     }
     const R = ap.route;
@@ -463,16 +452,17 @@ export class Casual {
     Object.assign(ap, { ap: true, athr: true, lat: 'LOC', vert: 'GS', appArmed: true, spd: 150, wp: ap.route.length - 1 });
     this.sim.timeScale = 1;
     this.sim.resetCam = true;
-    if (window.speechSynthesis) speechSynthesis.cancel();
+    this.sim.audio.pa.cancel();
+    this.subT = 0;
     this.setBelt(true);
     this.prevRa = 99999; ap.prevIas = null; ap.guide = null;
     this.setStage('approach', tr(`${this.D.zh} · ${this.D.rwyId} 跑道進場`, `${this.D.city} · Approach to runway ${this.D.rwyId}`));
-    this.say('app', `${CS}, {APP}. Cleared ILS runway {RWY} approach.`, 'atc', '資安航空 123，{ZH}近場台，可以進行 {RWYID} 跑道 ILS 進場。');
-    this.say('apprb', `Cleared ILS {RWY}, ${CS}.`, 'pilot', '可以進行 {RWYID} 跑道 ILS 進場，資安航空 123。');
-    this.say('des', 'Ladies and gentlemen, this is your captain. We have started our approach into {CITY}. Cabin crew, prepare for landing.', 'captain',
-      '各位旅客，我是機長，我們已開始進場{ZH}。空服員請準備降落。');
-    if (!this.sim.autoFly) this.say('prep', 'Ladies and gentlemen, please return to your seat and fasten your seatbelt. Make sure your seat back is upright, your tray table is stowed, and your window shade is open. Thank you.', 'cabin',
-      '各位旅客，請回到座位繫好安全帶，豎直椅背、收好餐桌並打開遮陽板，謝謝。');
+    this.warmVoices('app','apprb','des','prepare','prep','ccl');
+    this.say('app');
+    this.say('apprb');
+    this.say('des');
+    this.say('prepare');
+    this.say('prep');
   }
 
   rings() {
@@ -522,8 +512,7 @@ export class Casual {
     this.turbDone[id] = true;
     this.turbT = sec; this.steadyOK = true;
     this.setBelt(true);
-    this.say('turbx' + id, 'Ladies and gentlemen, we are passing through some turbulence. Please remain seated with your seatbelt fastened.', 'captain',
-      '各位旅客，我們正通過亂流區，請留在座位上並繫好安全帶。');
+    this.say('turb','turbx'+id);
     this.toast(tr('遇到亂流，保持平穩可加分', 'Turbulence. Stay steady for bonus points'));
   }
 
@@ -769,7 +758,11 @@ export class Casual {
       guide.current = line;
       guide.querySelector('i').classList.toggle('attendant', !line.captain);
       guide.querySelector('b').textContent = line.captain ? tr('機長・林岳', 'Captain Lin') : tr('空服員・小晴', 'Xiaoqing, cabin crew');
-      guide.querySelector('p').textContent = line.text;
+    }
+    if (line) {
+      const caption = this.tour && this.subT > 0 ? (this.subZh || this.subtitle) : line.text;
+      const body = guide.querySelector('p');
+      if (body.textContent !== caption) body.textContent = caption;
     }
     // 廣播字幕（標示說話者＋中文翻譯）
     if (this.subT > 0) this.subT -= dt;

@@ -2,7 +2,7 @@
 // by finish so a lattice with hundreds of braces takes a single draw call.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { snowy } from './snow.js?v=20261230125216';
+import { snowy } from './snow.js?v=20261230132949';
 
 // The same clock drives landmark lighting and the surrounding street façades.
 export const landmarkNight={value:0};

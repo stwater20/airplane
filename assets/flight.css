@@ -410,17 +410,11 @@ body.at-window.playing #toast { bottom:calc(121px + var(--sb)); }
 }
 #voicePanel { text-align:left; border-radius:16px; background:#03232b80; margin:14px 0; padding:0 14px; }
 #voicePanel summary { cursor:pointer; padding:13px 0; color:#a4f1d9; font-size:14px; font-weight:650; }
-#voicePanel div { display:grid; grid-template-columns:6em minmax(0,1fr) auto; gap:8px; align-items:center; padding:5px 0; border-top:1px solid #ffffff17; font-size:13px; }
-#voicePanel div:last-of-type { padding-bottom:11px; }
-#voicePanel button, #voicePanel select { min-width:0; border:0; font:inherit; color:white; background:#ffffff1a; cursor:pointer; border-radius:9px; min-height:36px; padding:6px 8px; color-scheme:dark; }
-#voicePanel option { background:#113634; }
-#voicePanel button { color:#abeedd; font-weight:650; }
+#voicePanel div { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 10px; align-items:center; padding:8px 0; border-top:1px solid #ffffff17; }
+#voicePanel strong { font-size:14px; color:#f1fafa; font-weight:600; }
+#voicePanel small { grid-row:2; font-size:12px; line-height:1.4; color:#bdd4d3; }
+#voicePanel button { grid-area:1/2/3/3; min-width:66px; min-height:42px; padding:6px 10px; font:inherit; font-size:14px; font-weight:650; color:#abeedd; background:#ffffff13; border:1px solid #abeedd38; border-radius:12px; cursor:pointer; }
+#voicePanel button:hover { background:#ffffff26; }
 #voicePanel button[aria-pressed=true] { background:#9ce5cb; color:#123b37; }
-#voicePanel :disabled { opacity:.5; cursor:default; }
-#voicePanel p { font-size:13px; margin:0; padding-bottom:10px; }
+#voicePanel p { font-size:13px; line-height:1.55; margin:0; padding:6px 0 12px; color:#d7efec; }
 #voicePanel p:empty { display:none; }
-@media(max-width:480px) {
-  #voicePanel div { grid-template-columns:minmax(0,1fr) auto; }
-  #voicePanel label { grid-column:1/-1; }
-  #voicePanel select { font-size:16px; }
-}

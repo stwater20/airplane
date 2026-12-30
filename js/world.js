@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { canopy, controlTower } from './structures.js?v=20261230125216';
-import { airfieldDetail, airfieldMaterials } from './airfield-detail.js?v=20261230125216';
-import { cover, snowy } from './snow.js?v=20261230125216';
-import { COASTLINES, MOUNTAINS, AIRPORTS, toWorld } from './geo.js?v=20261230125216';
+import { canopy, controlTower } from './structures.js?v=20261230132949';
+import { airfieldDetail, airfieldMaterials } from './airfield-detail.js?v=20261230132949';
+import { cover, snowy } from './snow.js?v=20261230132949';
+import { COASTLINES, MOUNTAINS, AIRPORTS, toWorld } from './geo.js?v=20261230132949';
 
 export const RUNWAY_Y = 2.0;      // 跑道表面高度
 const LAND_Y = 1.0;

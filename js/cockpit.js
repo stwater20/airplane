@@ -1,7 +1,7 @@
 // 駕駛艙。窗框與遮光罩共用一份幾何，靜態面板與即時儀表各用一張貼圖。
 import * as THREE from 'three';
-import { GEAR_H, FLAP_NAMES, flightEmblem } from './aircraft.js?v=20261230125216';
-import { COASTLINES, toWorld } from './geo.js?v=20261230125216';
+import { GEAR_H, FLAP_NAMES, flightEmblem } from './aircraft.js?v=20261230132949';
+import { COASTLINES, toWorld } from './geo.js?v=20261230132949';
 
 const RAD = Math.PI / 180, KT = 1.94384;
 const WHITE = '#ebf5ff', GREEN = '#70ffad', CYAN = '#65e0ff', GOLD = '#ffce66', MAG = '#ff79f5';

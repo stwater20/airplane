@@ -279,7 +279,7 @@ guide_body += '''<section class="card"><h2>飛行與觀景操作</h2><table>
 <tr><th>療癒飛行</th><td>按工具列的播放圖示或 <kbd>I</kbd> 開啟。輕觸畫面或再按 <kbd>I</kbd> 恢復介面，飛機會繼續自動飛行。</td></tr>
 <tr><th>切換視角</th><td>按攝影機旁的箭頭直接選擇視角。按攝影機或 <kbd>C</kbd> 可依序切換跟拍、機翼、駕駛艙等視角。</td></tr>
 <tr><th>靠窗座位</th><td>開啟自動飛行或飛越地標時，從視角選單選擇左窗或右窗。左側可看見沿途地標。點窗邊選單的四角圖示隱藏介面，輕觸畫面恢復。</td></tr>
-<tr><th>廣播聲音</th><td>按暫停，展開「廣播聲音與試聽」，可為機師、空服員、塔台與高度提示分別選擇英文聲音。按喇叭或 <kbd>V</kbd> 開關語音。</td></tr>
+<tr><th>廣播聲音</th><td>按暫停，展開「廣播聲音與試聽」，可以聽林機長的問候、小晴介紹本趟航程、塔台的起飛許可和高度提示。按喇叭或 <kbd>V</kbd> 開關英文配音。關閉配音後仍有字幕。</td></tr>
 <tr><th>自由環繞</th><td>自動觀光或飛越地標時，從跟拍視角按兩次攝影機或 <kbd>C</kbd>。拖曳可環繞機身，雙指開合或滑鼠滾輪可縮放。專業模式也能使用。</td></tr>
 <tr><th>拍照</th><td>工具列的相機或 <kbd>F</kbd> 可拍下目前視角。使用地標跟拍或左窗視角拍攝可獲得觀景分數，等指針進入金色區間再拍可得 300 分。</td></tr>
 </table></section>
@@ -385,7 +385,7 @@ qas = [
     ('資安航空是真的航空公司嗎？', '不是。「資安航空 SecTools Airlines」是 sectools.tw 為這款遊戲設計的虛構航空公司，與任何真實航空公司無關。'),
     ('怎麼解鎖支線？', '飛抵目的地就能累計里程，滿 650、1,700、2,120、2,600、3,500、4,800 公里會依序開放沖繩、大阪、羽田、福岡、成田與札幌的觀景支線。點「航線任務」切換行程。使用跳關選單不累計里程。'),
     ('進度會保存嗎？', '里程、紀念章、金幣、塗裝、成就與最佳分數會存在你這台裝置的瀏覽器中。換裝置或清除瀏覽器資料後會重新開始。'),
-    ('沒有聲音或語音廣播怎麼辦？', '請確認手機沒有開靜音，並在遊戲內開啟語音與音樂按鈕。在暫停選單開啟「廣播聲音與試聽」可更換各角色的英文聲音。可選的聲音取決於瀏覽器和裝置，若沒有適用的英文聲音，遊戲會顯示字幕。'),
+    ('沒有聲音或語音廣播怎麼辦？', '請先確認裝置音量和分頁的靜音設定。輕鬆飛行和自動飛行可按喇叭或 V 開啟廣播，再按暫停，展開「廣播聲音與試聽」測試。英文配音由網站提供，不需要安裝語音包。若音檔載入失敗，仍會顯示字幕。療癒飛行與專業模式沒有客艙廣播。'),
     ('這是誰做的？', '由 sectools.tw 製作與維護，也歡迎試試同系列的「資安航空扭蛋」gacha-sho.sectools.tw。'),
 ]
 faq_body = '<section class="card"><h2>常見問題</h2>' + ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in qas) + '</section>'
@@ -400,7 +400,7 @@ en_body = '''<section class="card"><h2>How to play</h2>
 <h3>Sightseeing</h3><p>The plane flies itself from takeoff to landing in about four minutes. Press O to toggle automatic guidance. Steer during a ring section to take over. Assisted flights earn coins but do not set records.</p>
 <h3>Free orbit</h3><p>On autopilot or during a flyby, press C twice from chase view. Drag to orbit and pinch or scroll to zoom. Dragging in orbit keeps autopilot on. Use the arrow keys during ring sections or switch off autopilot to take over. Use the camera button or F for a snapshot. Switch to landmark view or the left window for photo points.</p>
 <h3>Window seats</h3><p>On autopilot or during a flyby, open the arrow next to the video camera. Pick the left window to see landmarks or the right window for the opposite view. Tap the four corners icon to hide the controls, then tap the screen to bring them back.</p>
-<h3>Announcements</h3><p>Pause the flight and open Voices and previews to try different English voices for the pilots, cabin crew, controllers and altitude calls. Your browser remembers your choices. Press V to turn speech on or off.</p>
+<h3>Announcements</h3><p>In Casual or Autopilot mode, pause and open Voices and previews to hear Captain Lin, your cabin crew, the tower and altitude calls. The game includes English recordings for your route. Press V to toggle the announcements. Captions stay on even if a clip cannot load.</p>
 <h3>Cinematic flight</h3><p>Watch the landscape with music, ambient sounds and automatic shots. Tap the screen or press I to restore the controls. The plane stays on autopilot until you take over.</p>
 <h3>Professional</h3><p>Manage the throttle, gear, flaps and autopilot along a full route. Use a keyboard and open the controls guide in the mode menu.</p></section>
 <section class="card"><h2>Destinations</h2><p>Casual and sightseeing flights include three short flybys. Start at Taipei 101 and continue to Tokyo Narita, Haneda, Osaka, Okinawa, Fukuoka or Sapporo. Each route has an optional fourth stop.</p>

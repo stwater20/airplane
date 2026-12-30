@@ -1,0 +1,180 @@
+<svg id="fly" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 410" width="2120" height="820">
+  <title>SecTools Airlines · ST 123</title>
+  <defs>
+    <linearGradient id="ceramic" x1=".49" x2=".48" y2="1">
+      <stop stop-color="#ffda9e"/><stop offset=".07" stop-color="#fff7df"/>
+      <stop offset=".23" stop-color="#fffefa"/><stop offset=".5" stop-color="#f1f5f3"/>
+      <stop offset=".7" stop-color="#c3d4d8"/><stop offset=".86" stop-color="#8197a6"/>
+      <stop offset=".98" stop-color="#526d7b"/><stop offset="1" stop-color="#afc4c5"/>
+    </linearGradient>
+    <linearGradient id="jade" x2=".34" y2="1">
+      <stop stop-color="#56c7ac"/><stop offset=".33" stop-color="#018878"/>
+      <stop offset=".7" stop-color="#005452"/><stop offset="1" stop-color="#063841"/>
+    </linearGradient>
+    <linearGradient id="belly" x2=".02" y2="1">
+      <stop stop-color="#159987"/><stop offset=".66" stop-color="#006359"/>
+      <stop offset=".92" stop-color="#013840"/><stop offset="1" stop-color="#28505e"/>
+    </linearGradient>
+    <linearGradient id="glaze" x2=".35" y2=".9">
+      <stop stop-color="#c0e8e8"/><stop offset=".3" stop-color="#538098"/>
+      <stop offset=".65" stop-color="#1a3448"/><stop offset="1" stop-color="#061928"/>
+    </linearGradient>
+    <linearGradient id="aluminium" x1=".22" y1="0" x2=".7" y2=".97">
+      <stop stop-color="#fffef8"/><stop offset=".27" stop-color="#bbc9ce"/>
+      <stop offset=".55" stop-color="#f5f8ef"/><stop offset=".9" stop-color="#7d9ba6"/><stop offset="1" stop-color="#354d61"/>
+    </linearGradient>
+    <linearGradient id="foil" x2=".38" y2=".96">
+      <stop stop-color="#74909f"/><stop offset=".45" stop-color="#e1eae9"/>
+      <stop offset=".73" stop-color="#fff7dc"/><stop offset="1" stop-color="#6f8c9f"/>
+    </linearGradient>
+    <linearGradient id="nacelle" x2="0" y2="1">
+      <stop stop-color="#003c42"/><stop offset=".2" stop-color="#068478"/>
+      <stop offset=".25" stop-color="#42b295"/><stop offset=".37" stop-color="#018273"/>
+      <stop offset=".62" stop-color="#004449"/><stop offset=".89" stop-color="#012c3a"/><stop offset="1" stop-color="#3c7380"/>
+    </linearGradient>
+    <linearGradient id="copper" x2="1" y2=".14">
+      <stop stop-color="#e47539"/><stop offset=".25" stop-color="#ffc273"/>
+      <stop offset=".48" stop-color="#e79044"/><stop offset=".89" stop-color="#ffcc83"/><stop offset="1" stop-color="#ffd188"/>
+    </linearGradient>
+    <radialGradient id="spark"><stop stop-color="#fff"/><stop offset=".15" stop-color="#fffde7"/><stop offset=".32" stop-color="#ffeabe" stop-opacity=".56"/><stop offset="1" stop-color="#ffe7be" stop-opacity="0"/></radialGradient>
+    <radialGradient id="nose" cx=".9" cy=".35" r=".75">
+      <stop stop-color="#fff9e6"/><stop offset=".55" stop-color="#fffef6" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="reflection">
+      <stop stop-color="white" stop-opacity="0"/><stop offset=".5" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <path id="fuselage" d="M66 132Q155 119 271 119L789 134C856 136 900 147 937 183C959 200 1018 209 1019 231C1021 256 958 270 886 270L353 245C301 242 268 235 222 217L64 151Q45 142 66 132Z"/>
+    <clipPath id="shell"><use href="#fuselage"/></clipPath>
+    <g id="swift">
+      <circle cx="46" cy="12" r="9" fill="#ffb267"/>
+      <path fill="#fffaf0" d="M1 17c14 0 24 4 29 11C39 23 51 19 64 19 50 24 42 31 35 38 27 48 20 53 7 54c10-5 14-11 14-17C20 30 11 22 1 17Z"/>
+      <path fill="#9ee5cd" d="M0 28c6 0 13 2 16 6 3 4 1 9-7 14 3-8 0-13-9-20Zm27 26c11-11 13-19 29-25-11 9-14 22-29 25Z"/>
+    </g>
+    <g id="door">
+      <rect x="-14" y="-25" width="28" height="57" rx="7" fill="#eff1e9" fill-opacity=".16" stroke="#8a9c9f" stroke-width="1.4"/>
+      <rect x="-4" y="-7" width="8" height="10" rx="3.5" fill="url(#glaze)"/>
+      <path d="M-4 11H6m-14 14H8" stroke="#869ca0" stroke-width="1.7"/>
+      <path d="M-3-19H4" stroke="#dc7347" stroke-width="1.7"/>
+    </g>
+    <g id="pane">
+      <rect width="8.7" height="13.8" rx="4.35" fill="#d6e4e6" stroke="#9aaeb6" stroke-width="1.1"/>
+      <rect x=".9" y="1" width="7" height="11.7" rx="3.5" fill="url(#glaze)"/>
+    </g>
+    <g id="row">
+      <use href="#pane"/><use href="#pane" x="15"/><use href="#pane" x="30"/>
+      <use href="#pane" x="45"/><use href="#pane" x="60"/><use href="#pane" x="75"/>
+    </g>
+    <path id="blade" d="M-1-6Q-7-21-1-38L5-38Q-4-20 1-6Z" fill="#344f61" stroke="#73919b" stroke-width=".6"/>
+    <g id="quarter">
+      <use href="#blade"/><use href="#blade" transform="rotate(15)"/><use href="#blade" transform="rotate(30)"/>
+      <use href="#blade" transform="rotate(45)"/><use href="#blade" transform="rotate(60)"/><use href="#blade" transform="rotate(75)"/>
+    </g>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      #fly:target .fan { animation: turn 1.8s linear infinite; }
+      #fly:target .beam { animation: shine 10s infinite ease-in-out; }
+      #fly:target .light { animation: pulse 4s infinite ease-in-out; }
+      #fly:target .near { animation-delay:-1.2s; }
+    }
+    @keyframes turn { to { transform:rotate(360deg) } }
+    @keyframes pulse { 0%,19%,100% {opacity:.18} 7% {opacity:1} }
+    @keyframes shine { 0%,64% { transform:translateX(0) } 96%,100% { transform:translateX(1000px) } }
+  </style>
+  <!-- Opposite wing and horizontal stabilizer. -->
+  <g transform="translate(-27 25) scale(1 .83)">
+  <path fill="#4c6978" d="M424 143L594 81Q625 70 643 47L661 40L640 80L581 159Z"/>
+  <path fill="url(#foil)" d="M425 135L595 80Q624 70 641 47L659 41L639 76L534 149Z"/>
+  <path fill="url(#jade)" d="M577 86Q621 73 641 47L661 40L639 76L622 88Z"/>
+  <path fill="#ffb365" d="M634 55L641 47L661 40L656 49Z"/>
+  <path d="M530 133L633 80" stroke="#f8e1b9" stroke-width="3"/>
+  <circle class="light" cx="641" cy="75" r="13" fill="url(#spark)"/>
+  </g>
+  <path d="M100 131L143 91L167 88L143 140Z" fill="#819ca9"/>
+  <path d="M138 95L143 91L167 88L163 94Z" fill="#ffd290"/>
+  <!-- Tail fin, rudder and painted ribbon. -->
+  <path d="M106 138L66 12L124 16Q134 17 144 30L226 113Q237 124 278 130Z" fill="url(#jade)" stroke="#0b6264"/>
+  <path d="M67 13L124 16Q134 17 144 30L72 26Z" fill="url(#copper)"/>
+  <path d="M85 31L127 130M111 98L146 129" fill="none" stroke="#286568" stroke-width="1.5"/>
+  <path d="M126 17Q134 17 144 30L226 113L241 123L220 116Z" fill="#f8c375"/>
+  <use href="#swift" transform="translate(100 51) rotate(3) scale(1.13)"/>
+  <path d="M104 131L107 138L123 139Q203 129 246 134L219 122Z" fill="#004044"/>
+  <!-- Fuselage, reflected sunlight and window band. -->
+  <path d="M724 134l-16-18h8l24 19m-403-14-9-11h4l16 11" fill="#587384"/>
+  <use href="#fuselage" fill="url(#ceramic)" stroke="#b4c5be" stroke-width="1.4"/>
+  <g clip-path="url(#shell)">
+    <use href="#fuselage" fill="url(#nose)"/>
+    <path d="M50 122L175 119C254 197 293 211 512 229L817 248C892 253 976 249 1017 238L1033 284L61 272Z" fill="url(#belly)"/>
+    <path d="M166 118L194 119C262 192 310 208 510 227L818 245C883 250 982 248 1016 236Q990 253 828 251L514 235C306 220 238 198 166 118Z" fill="url(#copper)"/>
+    <path d="M132 123C232 200 339 230 530 246C299 239 218 213 94 127Z" fill="#45b8a0"/>
+    <path d="M310 130L771 140Q881 144 912 168Q863 149 779 150L287 131Z" fill="white" opacity=".8"/>
+    <path d="M416 212Q551 207 650 230L589 257L388 246Z" fill="#263952" opacity=".37"/>
+    <path d="M955 204Q967 221 962 258M942 201L929 209M298 132L295 210M757 147V240" stroke="#9faeae" opacity=".54" fill="none"/>
+    <path class="beam" opacity=".39" fill="url(#reflection)" d="M-130 120H12L-92 245H-219Z"/>
+  </g>
+  <g transform="translate(0 -12) rotate(2)">
+    <use href="#door" transform="translate(250 163) scale(.72)"/>
+    <g transform="translate(267 167) scale(.88)">
+      <use href="#row"/><use href="#row" x="90"/><use href="#pane" x="180"/><use href="#pane" x="195"/>
+    </g>
+    <use href="#door" transform="translate(472 173) scale(.76)"/>
+    <use href="#door" transform="translate(498 173) scale(.76)"/>
+    <g transform="translate(524 167)">
+      <use href="#row"/><use href="#row" x="90"/><use href="#row" x="180"/>
+      <use href="#pane" x="270"/><use href="#pane" x="285"/><use href="#pane" x="300"/>
+    </g>
+    <use href="#door" x="860" y="174"/>
+    <text x="268" y="158" fill="#354d57" font-family="Arial,sans-serif" font-size="11" font-weight="700">ST-0123</text>
+    <text x="527" y="154" fill="#034d4a" font-family="Helvetica Neue,Arial,sans-serif" font-size="30" font-weight="bold" letter-spacing="-.6">SecTools Airlines</text>
+  </g>
+  <!-- Faceted flight deck glazing. -->
+  <g stroke="#f9f6e7" stroke-width="2.6" fill="url(#glaze)" stroke-linejoin="round">
+    <path d="M876 167L900 168L902 187L883 185L876 178Z"/>
+    <path d="M900 168L920 169L931 189L902 187Z"/>
+    <path d="M920 169L928 172L950 191L931 189Z"/>
+  </g>
+  <path d="M884 168L895 169L881 180L879 175ZM905 170L916 170L904 181Z" fill="#bbf1ef" opacity=".43"/>
+  <circle cx="937" cy="213" r="2.7" fill="#68808d"/>
+  <path d="M979 206Q1009 216 1016 228Q1001 217 972 211" fill="#fffbe7"/>
+  <path d="M177 155L25 184L43 190L209 163Z" fill="#34596b"/>
+  <path d="M173 147L25 181L45 186L210 162Z" fill="url(#foil)"/>
+  <path d="M178 151L26 182L46 187L165 164" fill="#f5f6ec" opacity=".65"/>
+  <!-- Near engine and its pylon sit below the swept wing. -->
+  <path fill="url(#foil)" d="M490 229L618 245L643 272L480 265Z"/>
+  <g transform="translate(633 296)">
+      <path d="M-163-4L-112-20V22L-163 4Z" fill="#384e60"/>
+      <path d="M-140-22L-96-35V37L-136 22Q-146 5-140-22Z" fill="url(#aluminium)"/>
+      <path d="M-124-33C-101-49-46-55 0-55V55C-43 56-103 49-124 34Q-139 1-124-33Z" fill="url(#nacelle)"/>
+      <path d="M-121-26Q-109 11-77 38M-62-46Q-84-10-61 49" fill="none" stroke="#97c8bc" stroke-opacity=".44"/>
+      <path d="M-28-53Q-65-6-32 52L-23 54Q-62 1-19-54Z" fill="url(#copper)"/>
+      <path d="M-121-29Q-82-47-37-46Q-77-43-121-27" fill="#b4f4d7"/>
+      <use href="#swift" transform="translate(-109 -23) scale(.73 .8)"/>
+      <ellipse rx="42" ry="55" fill="url(#aluminium)"/>
+      <ellipse cx="3" rx="36" ry="49" fill="#0b2230"/>
+      <path d="M0-48C-36-46-45 27-3 47C-31 33-33-34 0-48" fill="#677c85"/>
+      <g transform="translate(4 0) scale(.79 1.125)">
+        <g class="fan">
+          <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/>
+          <use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
+          <circle r="10" fill="#101e2a"/>
+          <path d="M0 0c5-7-10-8-8 1 1 5 4 7 9 8" fill="none" stroke="#ffefc4" stroke-width="2"/>
+        </g>
+      </g>
+      <path d="M-39-21C-34-48 1-77 29-38Q-3-70-39-21" fill="#fff7d9"/>
+    </g>
+  <g fill="#334e5c">
+    <path d="M430 268L332 304L324 309L354 310L463 272Z"/>
+    <path d="M327 303L231 332L223 339L250 338L360 308Z"/>
+    <path d="M212 341L147 359L139 364L159 364L226 345Z"/>
+  </g>
+  <path fill="#587485" d="M457 207L100 349L127 377L555 258Q593 248 631 243L601 233Z"/>
+  <path fill="url(#foil)" d="M441 204L97 346Q74 356 68 333L58 300L73 298Q94 333 136 332L461 205L552 211Q590 222 645 232L571 247L130 371Q99 374 78 356Z"/>
+  <path fill="#6d8593" d="M129 336L439 206L501 208L128 355Z" opacity=".55"/>
+  <path fill="#d7e3e0" d="M143 346L468 209L584 228L251 322Z"/>
+  <path fill="none" stroke="#76929e" stroke-width="1.8" d="M152 343L471 212L532 226L234 326M204 314L251 323M284 280L347 296M371 246L449 266M189 328L207 332M246 304L283 314M330 271L387 286M428 229L493 251"/>
+  <path fill="#fff3d3" d="M134 364L529 250L618 231L647 232L574 248L130 371Z"/>
+  <path fill="url(#jade)" d="M58 300L73 298Q93 333 137 331L163 323L152 365L125 373Q82 384 58 300Z"/>
+  <path fill="#ffb86b" d="M58 300L73 298L87 316L63 318ZM148 327L159 323L156 365L145 368Z"/>
+  <circle fill="#ff7463" cx="130" cy="368" r="4"/>
+  <circle class="light near" fill="url(#spark)" cx="130" cy="368" r="19"/>
+</svg>

@@ -1,5 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 405" id="vista">
-<style>#vista:target .sky {display:none}</style>
+<style>#vista:target .sky {display:none}
+@media(prefers-reduced-motion:no-preference) {
+  #vista:target .wheel { animation:wheel 65s linear infinite }
+}
+@keyframes wheel { to {transform:rotate(360deg)} }
+</style>
 <defs>
 <linearGradient id="dusk" x2="0" y2="1">
 <stop stop-color="#525080"/>
@@ -44,7 +49,7 @@ M-17 -42L0 -56L18 -36L0 -44L-23 -25Z"/>
 <path fill="url(#lit)" d="M0 300v-14h21v14zM18 300v-38h21v38zM37 300v-15h21v15zM55 300v-39h21v39zM74 300v-17h21v17zM92 300v-40h21v40zM111 300v-18h21v18zM129 300v-42h21v42zM148 300v-19h21v19zM166 300v-43h21v43zM185 300v-20h21v20zM203 300v-44h21v44zM222 300v-22h21v22zM240 300v-45h21v45zM258 300v-23h21v23zM277 300v-47h21v47zM295 300v-24h21v24zM314 300v-48h21v48zM332 300v-25h21v25zM351 300v-49h21v49zM369 300v-27h21v27zM388 300v-50h21v50zM406 300v-28h21v28zM425 300v-52h21v52zM443 300v-29h21v29zM462 300v-53h21v53zM480 300v-30h21v30zM498 300v-8h21v8zM517 300v-32h21v32zM535 300v-9h21v9zM554 300v-33h21v33zM572 300v-10h21v10zM591 300v-34h21v34zM609 300v-12h21v12zM628 300v-35h21v35zM646 300v-13h21v13zM665 300v-37h21v37zM683 300v-14h21v14zM702 300v-38h21v38z"/>
 <g transform="translate(154 236)">
 <path d="M-28 65L0 0L28 65" stroke="#273855" fill="none" stroke-width="7"/>
-<g stroke="#733854" fill="none">
+<g class="wheel" stroke="#733854" fill="none">
 <circle r="55" stroke-width="4"/>
 <circle r="47"/>
 <path transform="rotate(0)" d="M0 0V-55l-4 -5h8l-4 5" fill="#ffe7a9" stroke-width="1.4"/>

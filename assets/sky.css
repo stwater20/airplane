@@ -1,0 +1,101 @@
+/* Departure illustration. Render the airframe at 2x before banking it. */
+.home .airliner {
+  --airframe:url(sky/st123.svg);
+  background:none; filter:none; aspect-ratio:1060/410;
+  transform:translate(-50%,-50%) rotate(-10deg); animation:none;
+}
+.home .airliner::before {
+  content:""; position:absolute; inset:-50%; background:var(--airframe) center / contain no-repeat;
+  transform:scale(.5);
+}
+.home .airliner::after {
+  content:""; position:absolute; z-index:-1; right:92%; top:35%; width:56%; height:3%;
+  background:linear-gradient(to right,transparent,#fffdf0aa); clip-path:polygon(0 0,100% 40%,100% 48%,0 37%,0 63%,100% 55%,100% 64%,0 100%);
+}
+.home .flock {
+  top:42%; left:4%; width:clamp(62px,8vw,136px); aspect-ratio:3;
+  color:#2b6065; opacity:.68;
+}
+.flock span { position:absolute; width:25%; height:33%; }
+.flock span:first-child { left:8%; top:42%; transform:scale(.74); }
+.flock span:nth-child(2) { left:35%; top:5%; }
+.flock span:nth-child(3) { left:74%; top:54%; transform:scale(.56); }
+.flock span::before,.flock span::after {
+  content:""; position:absolute; width:55%; height:86%; top:22%; left:0;
+  transform-origin:right bottom; background:currentColor;
+  clip-path:polygon(0 0,42% 8%,70% 25%,90% 50%,100% 80%,97% 100%,76% 65%,53% 32%);
+}
+.flock span::after { left:auto; right:0; transform:scaleX(-1); transform-origin:center bottom; }
+.home .haze {
+  top:50%; left:0; width:52%; height:10%; opacity:.61;
+  background:url(sky/wind.svg) 0 center / 100% 100% no-repeat;
+}
+.home[data-sky=night] .flock,.home[data-forecast=rain] .flock { display:none; }
+.home[data-sky=night] .haze { opacity:.16; }
+.home[data-sky=night] .airliner { filter:brightness(.86) drop-shadow(0 9px 9px #10133435); }
+.home .panorama .snowfall { opacity:.38; }
+.home:is([data-city=CTS],[data-forecast=snow]) .snowfall { opacity:.85; }
+@media(min-width:1121px) {
+  .home .airliner { width:min(45vw,72vh); left:34%; }
+}
+@media(max-width:1120px) and (min-width:901px) {
+  .home .flock { width:60px; left:1%; top:40%; }
+}
+@media(max-width:900px) and (min-height:576px),(max-width:599px) {
+  .home .flock { left:3%; top:52%; width:14%; }
+  .home .haze { top:61%; width:99%; }
+  .home .airliner { top:58%; }
+}
+@media(max-width:599px) {
+  .home .airliner { top:58.5%; }
+  .home .flock { top:55%; }
+}
+@media(max-width:599px) and (max-height:780px) {
+  .home .airliner { top:60%; }
+}
+@media(min-width:600px) and (max-height:575px) {
+  .home .airliner { top:47%; left:24%; width:37%; }
+  .home .flock { display:none; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .home:not(.apron) .airliner {
+    --airframe:url(sky/st123.svg#fly);
+    animation:soar 13s ease-in-out infinite;
+  }
+  .home .cloudBank { animation-duration:38s; }
+  .home .haze { animation:slipstream 15s linear -5s infinite; }
+  .home .flock { animation:glide 24s linear -10s infinite; }
+  .flock span { animation:wingbeat 2.3s ease-in-out infinite; transform-origin:center 88%; }
+  .flock span:nth-child(2) { animation-delay:-1.4s; }
+  .flock span:nth-child(3) { animation-delay:-.5s; }
+  .home .coast { background-image:url(sky/coast.svg?v=2#sail); }
+  .home[data-city=OKA] .landmark { background-image:url(sky/OKA.svg?v=2#sail); }
+  .home[data-city=HND] .landmark { background-image:url(postcards/haneda.svg?v=2#vista); }
+  .home .sunrise { animation:sunlight 8s ease-in-out infinite alternate; }
+}
+@keyframes soar {
+  0%,100% { transform:translate(-50%,-50%) rotate(-10deg); }
+  28% { transform:translate(-48%,-53%) rotate(-8deg); }
+  59% { transform:translate(-47%,-47%) rotate(-9deg); }
+  85% { transform:translate(-50.5%,-48%) rotate(-11deg); }
+}
+@keyframes wingbeat {
+  0%,49%,100% { scale:1 1; }
+  18% { scale:1 -.38; }
+  32% { scale:1 .93; }
+  38% { scale:1 .54; }
+}
+@keyframes glide {
+  0% { translate:-130% 100%; opacity:0; }
+  15% { opacity:.65; }
+  50% { translate:0 -45%; opacity:.72; }
+  90% { opacity:.52; }
+  100% { translate:90% 27%; opacity:0; }
+}
+@keyframes slipstream {
+  from { translate:112% 0; } to { translate:-100% 0; }
+}
+@keyframes sunlight {
+  from { box-shadow:0 0 58px #ffd18c88; }
+  to { box-shadow:0 0 89px 9px #ffd78bb8; }
+}

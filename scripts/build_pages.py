@@ -50,11 +50,13 @@ def masthead(path):
 </header>"""
 
 
-def panorama():
-    return """<div class="panorama" aria-hidden="true">
+def panorama(home=False):
+    motion = ('<i class="haze"></i><i class="flock"><span></span><span></span><span></span></i>'
+              if home else '')
+    return f"""<div class="panorama" aria-hidden="true">
     <i class="sunrise"></i><i class="cloudBank"></i>
     <i class="mount"></i><i class="coast"></i><i class="landmark"></i>
-    <i class="airliner"></i><i class="grain"></i>
+    {motion}<i class="airliner"></i><i class="grain"></i>
   </div>"""
 
 
@@ -75,7 +77,7 @@ def terminal(en):
 
     return f"""<main id="menu" class="home" data-city="NRT">
 <div class="gate">
-  {panorama()}
+  {panorama(home=True)}
   {masthead('/en/' if en else '/')}
   <div class="concourse">
     <div class="poster">

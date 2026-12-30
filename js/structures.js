@@ -2,7 +2,7 @@
 // by finish so a lattice with hundreds of braces takes a single draw call.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { snowy } from './snow.js?v=20261229121528';
+import { snowy } from './snow.js?v=20261230103636';
 
 const up=new THREE.Vector3(0,1,0);
 function structure() {

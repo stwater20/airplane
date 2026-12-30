@@ -1,5 +1,5 @@
 // 機場即時看板：翻牌看板、起降方向與 40 公里雷達。資料與地圖共用（flights.js）
-import { say, FT, esc, fmt, TYPES, AIRPORTS, airlineOf, typeOf, label, predict, track, feed, parked, flow } from './flights.js?v=20261229121528';
+import { say, FT, esc, fmt, TYPES, AIRPORTS, airlineOf, typeOf, label, predict, track, feed, parked, flow } from './flights.js?v=20261230103636';
 const $ = (s) => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const code = document.body.dataset.port;

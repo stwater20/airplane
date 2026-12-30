@@ -10,7 +10,7 @@ import re
 
 version = datetime.now().strftime('%Y%m%d%H%M%S')
 for path in [Path('index.html'), *Path('js').glob('*.js')]:
-    target = r'js/lobby\.js|assets/flight\.css' if path.suffix == '.html' else r'\./[\w-]+\.js'
+    target = r'js/lobby\.js|assets/flight\.css|/assets/departures\.css' if path.suffix == '.html' else r'\./[\w-]+\.js'
     src = path.read_text(encoding='utf-8')
     output = re.sub(r"""(['"])(""" + target + r""")(?:\?v=\d+)?\1""",
                     lambda m: m[1] + m[2] + '?v=' + version + m[1], src)

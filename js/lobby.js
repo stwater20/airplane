@@ -1,10 +1,10 @@
-import { readPlan, flightLink, postcard } from './flight-link.js?v=20261229121528';
-import { t, chapterText, badgeText, paintName } from './terminal-text.js?v=20261229121528';
-import { CHAPTERS } from './journeys.js?v=20261229121528';
-import { openPassport, showItinerary } from './passport.js?v=20261229121528';
-import { ORIGINS, DESTS } from './geo.js?v=20261229121528';
-import { progress, inSeason, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261229121528';
-import { GameAudio } from './audio.js?v=20261229121528';
+import { readPlan, flightLink, postcard } from './flight-link.js?v=20261230103636';
+import { t, chapterText, badgeText, paintName } from './terminal-text.js?v=20261230103636';
+import { CHAPTERS } from './journeys.js?v=20261230103636';
+import { openPassport, showItinerary } from './passport.js?v=20261230103636';
+import { ORIGINS, DESTS } from './geo.js?v=20261230103636';
+import { progress, inSeason, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261230103636';
+import { GameAudio } from './audio.js?v=20261230103636';
 
 const $ = (id) => document.getElementById(id);
 const menu = $('menu');
@@ -53,8 +53,8 @@ function choose(key, value) {
     if (menu.dataset.city !== dest.code) {
       menu.dataset.city = dest.code;
       if (!menu.classList.contains('apron') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        for (const layer of menu.querySelectorAll('.mount, .coast, .landmark, .sunrise')) {
-          layer.animate?.([{ opacity:0, translate:'0 12px' }, { opacity:1, translate:'0 0' }],
+        for (const layer of menu.querySelectorAll('.vista')) {
+          layer.animate?.([{ opacity:.32, translate:'0 8px' }, { opacity:1, translate:'0 0' }],
             { duration:640, easing:'cubic-bezier(.18,.7,.25,1)' });
         }
       }
@@ -210,7 +210,7 @@ $('dailySummary').textContent = data.daily?.date === todayKey() ? t('最佳 ','B
 
 // 開啟停機坪或起飛時才載入 Three.js。兩個入口共用同一個場景。
 async function loadScene() {
-  game ??= await import('./main.js?v=20261229121528');
+  game ??= await import('./main.js?v=20261230103636');
   return game;
 }
 const previewBtn = $('previewBtn');

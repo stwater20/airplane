@@ -1,27 +1,27 @@
-import { cityName, missionText, stopName, t as tr } from './terminal-text.js?v=20261229121528';
+import { cityName, missionText, stopName, t as tr } from './terminal-text.js?v=20261230103636';
 import * as THREE from 'three';
-import { buildWorld, runways, terrainHeight } from './world.js?v=20261229121528';
-import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261229121528';
-import { Autopilot } from './autopilot.js?v=20261229121528';
-import { HUD } from './hud.js?v=20261229121528';
-import { arrivalReport } from './passport.js?v=20261229121528';
-import { storePhoto } from './album.js?v=20261229121528';
-import { MISSIONS, lightAt, missionsFor } from './journeys.js?v=20261229121528';
-import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261229121528';
-import { Casual } from './casual.js?v=20261229121528';
-import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261229121528';
-import { SpeedFX } from './effects.js?v=20261229121528';
-import { Winter } from './winter.js?v=20261229121528';
-import { Taoyuan } from './taoyuan.js?v=20261229121528';
-import { DESTS, ORIGINS } from './geo.js?v=20261229121528';
-import { Boarding } from './boarding.js?v=20261229121528';
-import { progress, todayKey, inSeason } from './progress.js?v=20261229121528';
-import { Terrain } from './terrain.js?v=20261229121528';
-import { Cockpit } from './cockpit.js?v=20261229121528';
-import { EasterEggs } from './eastereggs.js?v=20261229121528';
-import { landmarks } from './landmarks.js?v=20261229121528';
-import { Scenery } from './scenery.js?v=20261229121528';
-import { Traffic } from './traffic.js?v=20261229121528';
+import { buildWorld, runways, terrainHeight } from './world.js?v=20261230103636';
+import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel } from './aircraft.js?v=20261230103636';
+import { Autopilot } from './autopilot.js?v=20261230103636';
+import { HUD } from './hud.js?v=20261230103636';
+import { arrivalReport } from './passport.js?v=20261230103636';
+import { storePhoto } from './album.js?v=20261230103636';
+import { MISSIONS, lightAt, missionsFor } from './journeys.js?v=20261230103636';
+import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261230103636';
+import { Casual } from './casual.js?v=20261230103636';
+import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261230103636';
+import { SpeedFX } from './effects.js?v=20261230103636';
+import { Winter } from './winter.js?v=20261230103636';
+import { Taoyuan } from './taoyuan.js?v=20261230103636';
+import { DESTS, ORIGINS } from './geo.js?v=20261230103636';
+import { Boarding } from './boarding.js?v=20261230103636';
+import { progress, todayKey, inSeason } from './progress.js?v=20261230103636';
+import { Terrain } from './terrain.js?v=20261230103636';
+import { Cockpit } from './cockpit.js?v=20261230103636';
+import { EasterEggs } from './eastereggs.js?v=20261230103636';
+import { landmarks } from './landmarks.js?v=20261230103636';
+import { Scenery } from './scenery.js?v=20261230103636';
+import { Traffic } from './traffic.js?v=20261230103636';
 const HOME = tr('https://airplane.sectools.tw/', 'https://airplane.sectools.tw/en/');   // 分享用網址
 // 介面圖示用 SVG（不用 emoji／內建符號）
 const STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
@@ -323,6 +323,37 @@ document.addEventListener('visibilitychange', () => {
 });
 
 const pauseSheet = document.getElementById('pauseSheet');
+// Snapshot the current leg when the traveller opens the progress strip.
+const deck = document.getElementById('viewDeck');
+function highlightView() {
+  for (const button of deck.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(+button.dataset.view === sim.camMode));
+  }
+}
+deck.addEventListener('click', e => {
+  const option = e.target.closest('[data-view]');
+  if (!option) return;
+  sim.camMode = Number(option.dataset.view);
+  sim.resetCam = true;
+  highlightView();
+});
+function flightSummary() {
+  document.getElementById('flightReadout').textContent =
+    'ST 123   /   ' + Math.round(ac.vel.length()*3.6) + ' km/h   /   ' +
+    Math.round(ac.pos.y).toLocaleString() + ' m   /   ' +
+    String(Math.round(ac.attitude().heading)%360).padStart(3,'0') + '°';
+  deck.hidden = sim.cinema || (sim.casual && ['boarding','briefing'].includes(casual.stage));
+  highlightView();
+  const stops = sim.casual ? casual.stops : [];
+  document.getElementById('photoLog').replaceChildren(...stops.map(({ name },index) => {
+    const item = document.createElement('li');
+    const taken = sim.photoStops.has(name);
+    item.textContent = (taken ? '✓ ' : '') + stopName(name);
+    item.classList.toggle('saved',taken);
+    if (casual.tour?.index === index) item.setAttribute('aria-current','step');
+    return item;
+  }));
+}
 function pause(on) {
   if (shownResult) return;
   sim.paused = on;
@@ -336,6 +367,7 @@ function pause(on) {
       const detail = id === 'explore' ? sim.photoStops.size+'/'+casual.stops.length : id === 'low' ? Math.min(2,casual.lowHits)+'/2' : '';
       return `<div class="task"><b>${done ? CHECK_SVG : RING_SVG}${m.title}</b><em>${done ? tr('完成', 'Done') : detail}</em><small>${m.hint}</small></div>`;
     }).join('') : '';
+    flightSummary();
     pauseSheet.showModal();
     window.speechSynthesis?.pause(); sim.audio.suspend();
   } else {
@@ -643,6 +675,7 @@ function showResult() {
   document.getElementById('toast').classList.remove('show');
   sim.timeScale = 1;
   const el = document.getElementById('result');
+  document.getElementById('routeEnd').textContent = sim.plan.origin + '　→　' + ap.dest;
   const title = el.querySelector('h2'), body = el.querySelector('p');
   const welcome = tr(`歡迎來到${DESTS[ap.dest].zh}！`, `Welcome to ${DESTS[ap.dest].city}!`);
   document.getElementById('rExtra').innerHTML = '';
@@ -1021,6 +1054,8 @@ function frame(now = 0) {
   fx.updateSnow(ac, camera, sim.started && sim.paused ? 0 : dt, sim.started ? sim.timeScale : 1, env.snowLevel, env.mode === 'night');
   fx.updateTips(ac, camera, sim.started && !sim.paused ? dt * sim.timeScale : 0, sim.timeScale, env.weather === 'rain');
   terrain.update(camera.position, clock.elapsedTime);
+  const cabin = ac.mesh.userData.cabin;
+  if (cabin) cabin.emissiveIntensity = env.mode === 'night' ? 1.5 : env.mode === 'day' ? 0 : .45;
   terrain.night.value = env.mode === 'night' ? 1 : env.mode === 'sunset' ? .32 : 0;
   const nextStop = sim.started && sim.casual && !sim.paused && (casual.tour || casual.stage === 'climb')
     ? casual.stops[(casual.tour?.index ?? -1) + 1] : null;

@@ -97,7 +97,7 @@ test('網站地圖的網址、分享圖片、站內連結與結構化資料可�
     }
   }
   for (const lang of ['/', '/en/']) {
-    for (const slug of ['', 'route/', ...Object.keys(routes).map(key => 'route/' + key + '/')]) {
+    for (const slug of ['', 'route/', 'about/', 'thanks/', ...Object.keys(routes).map(key => 'route/' + key + '/')]) {
       assert.ok(pages.has(site + lang + slug), lang + slug);
     }
   }
@@ -141,5 +141,33 @@ test('每座模擬機場都有地形，圖磚索引與資料長度一致', () =>
     const y=Math.floor((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)*256);
     assert.ok(tiles.dem9.includes([x,y].join(',')),code);
     assert.ok(tiles.img8.includes([x>>1,y>>1].join(',')),code);
+  }
+});
+
+test('中英文機上讀物的切換、影片、對照圖與航班連結一致', () => {
+  for (const prefix of ['/', '/en/']) {
+    const other = prefix === '/' ? '/en/' : '/';
+    const home = page(prefix);
+    const about = page(prefix+'about/');
+    const letter = page(prefix+'thanks/');
+    for (const [slug, html] of [['about/',about], ['thanks/',letter]]) {
+      assert.ok(home.includes('href="'+prefix+slug+'"'));
+      assert.ok(html.includes('href="'+other+slug+'"'));
+      assert.match(html,/虛構航空公司|flights are fictional/);
+    }
+    assert.equal((about.match(/class="compare"/g)||[]).length,3);
+    assert.ok(about.includes('src="/assets/logbook/flight.mp4"'));
+    for (const [, name] of about.matchAll(/src="\/assets\/logbook\/(\w+)-before.webp"/g)) {
+      assert.ok(about.includes('src="/assets/logbook/'+name+'.webp"'));
+    }
+    const plans = [...(about+letter).matchAll(/href="([^"]+\?origin=[^"]+)"/g)].map(([,href]) => {
+      const url = new URL(href.replaceAll('&amp;','&'), site);
+      assert.equal(url.pathname,prefix);
+      return readPlan(url.searchParams);
+    });
+    assert.deepEqual(plans.map(p=>[p.origin,p.dest,p.mode]), [
+      ['TSA','NRT','casual'], ['TSA','KIX','auto'], ['TSA','HND','pro'],
+      ['TPE','OKA','cinema'], ['TSA','KIX','cinema'],
+    ]);
   }
 });

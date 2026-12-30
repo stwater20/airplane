@@ -10,7 +10,7 @@ from build_routes import ROUTES, build as build_routes, gallery, shelf, image_pa
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SITE = 'https://airplane.sectools.tw'
 TODAY = '2026-12-23'
-ROUTES_UPDATED = '2026-12-29'
+ROUTES_UPDATED = '2026-12-30'
 
 HREFLANG = (f'<link rel="alternate" hreflang="zh-Hant" href="{SITE}/">\n'
             f'<link rel="alternate" hreflang="en" href="{SITE}/en/">\n'
@@ -33,13 +33,22 @@ def masthead(path):
     home = path in ('/', '/en/')
     name = 'SecTools' if en else '資安航空'
     subtitle = 'AIRLINES' if en else 'SECTOOLS AIRLINES'
-    brand = f'<img src="/assets/mark.svg?v=2" width="50" height="45" alt=""><span>{name}<small>{subtitle}</small></span>'
+    brand = f'<img src="/assets/{"wing" if home else "mark"}.svg?v=2" width="50" height="45" alt=""><span>{name}<small>{subtitle}</small></span>'
     brand = f'<button class="wordmark brandPill">{brand}</button>' if home else f'<a class="wordmark" href="{"/en/" if en else "/"}">{brand}</a>'
     links = ''.join(f'<a href="{u}"' + (' aria-current="page"' if u == path or u in ('/fleet/', '/route/') and path.startswith(u) or u == '/live/' and path.startswith('/airport/') else '') + f'>{label}</a>' for u, label in NAV)
-    if en:
+    if en and not home:
         here = lambda u: ' aria-current="page"' if path.startswith(u) else ''
         guide = f'<a href="/en/fleet/"{here("/en/fleet/")}>Fleet guide</a>' + (f'<a href="/en/live/"{here(("/en/live/", "/en/airport/"))}>Live flights</a>' if LIVE_READY else '')
-        links = guide + ('<button data-open="guideEn">How to play</button><a href="/en/route/">Destinations</a><button data-open="faqEn">FAQ</button>' if home else f'<a href="/en/route/"{here("/en/route/")}>Destinations</a><a href="/en/">Fly to Japan</a>')
+        links = guide + f'<a href="/en/route/"{here("/en/route/")}>Destinations</a><a href="/en/">Fly to Japan</a>'
+    if home:
+        if en:
+            links = ('<a href="/en/about/">About</a><a href="/en/route/">Destinations</a>'
+                     '<a href="/en/fleet/">Fleet</a><button data-open="guideEn">How to play</button>'
+                     '<a href="/en/thanks/">A letter</a>')
+        else:
+            links = ('<a href="/about/">關於遊戲</a><a href="/route/">航線介紹</a>'
+                     '<a href="/fleet/">機隊圖鑑</a><a href="/guide/">遊戲攻略</a>'
+                     '<a href="/thanks/">感謝信</a>')
     url, lang, donate, menu = (path[3:], '繁中', 'Donate', 'Menu') if en else ('/en' + path if path.startswith(('/fleet/', '/live/', '/airport/', '/route/')) else '/en/', 'English', '贊助', '選單')
     return f"""<header class="masthead">
   {brand}
@@ -75,13 +84,21 @@ def terminal(en):
 
     return f"""<main id="menu" class="home" data-city="NRT">
 <div class="gate">
-  {panorama()}
+  <div class="panorama" aria-hidden="true">
+    <i class="vista"></i>
+    <svg class="skyline" viewBox="0 0 800 240" preserveAspectRatio="none">
+      <path d="M-20 225Q330 -10 805 66" stroke-dasharray="4 9"/>
+      <path d="M-40 228Q365 -17 807 68"/>
+      <circle cx="159" cy="128" r="3"/><circle cx="594" cy="46" r="3"/>
+    </svg>
+    <i class="airliner"></i><i class="sunfleck"></i><i class="grain"></i>
+  </div>
   {masthead('/en/' if en else '/')}
   <div class="concourse">
     <div class="poster">
-      <div class="eyebrow"><i></i>TAIPEI　／　JAPAN</div>
+      <div class="eyebrow"><i></i>TAIPEI &nbsp;／&nbsp; JAPAN</div>
       <h1>{t('飛向日本', 'Fly to Japan')}</h1>
-      <p>{t('從松山或桃園起飛，親手駕駛或自動遊覽。', 'Depart from Songshan or Taoyuan. Fly your way.')}</p>
+      <p>{t('松山、桃園出發，親自駕駛或自動觀光。', 'Songshan or Taoyuan. Fly or ride along.')}</p>
       <div class="quick">
         <button id="previewBtn" aria-pressed="false">{icon("apron")}<span>{t('3D 停機坪','3D preview')}</span></button>
         <button id="winterBtn" data-open="winter" hidden><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8M9.4 4.4 12 6.6l2.6-2.2M9.4 19.6 12 17.4l2.6 2.2M3.9 10.6l3.2-1-.7-3.3M20.1 13.4l-3.2 1 .7 3.3M20.1 10.6l-3.2-1 .7-3.3M3.9 13.4l3.2 1-.7 3.3"/></svg><span>{t('聖誕夜航','Christmas flight')}</span></button>
@@ -89,7 +106,7 @@ def terminal(en):
     </div>
     <section class="ticket" aria-label="{t('登機證','Boarding pass')}">
       <div class="stub">
-        <div class="stubHead"><span>{icon('depart','jet')} BOARDING PASS</span><b>ST 123</b></div>
+        <div class="stubHead"><span>{icon('depart','jet')} BOARDING PASS</span><b>ST 123</b><i aria-hidden="true"></i></div>
         <div class="airports" aria-live="polite">
           <button id="changeOrigin" data-open="origins" aria-haspopup="dialog" aria-label="{t('變更出發機場','Change departure')}">
             <strong id="originCode">TPE</strong><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
@@ -105,10 +122,12 @@ def terminal(en):
       <div class="booking">
         <div class="bookingTitle"><b>{t('目的地','Destination')}</b><span>{icon("clock")}<span id="destInfo"></span></span></div>
         <div class="destCards" role="group" aria-label="{t('目的地','Destination')}">{cards}</div>
+        <div class="flightOptions">
         {row("fleet","sideview",t("選擇機型","Aircraft"),"aircraftLabel")}
         {row("modes","yoke",t("飛行模式","Flight mode"),"modeLabel")}
         {row("journey","route",t("航線任務","Itinerary"),"chapterLabel")}
         {row("preferences","sliders",t("飛行設定","Settings"),"conditions")}
+        </div>
         <button id="startBtn"><span>{t("開始飛行","Start flight")}</span>{icon("forward")}</button>
       </div>
     </section>
@@ -121,11 +140,18 @@ def terminal(en):
   <footer class="ground">
     <span>{icon("trophy")} {t("最佳分數","Best score")} <b class="bestVal">0</b></span>
     <button id="seeRoutes">{t('探索航線','Explore routes')} <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+    {('<button data-open="faqEn">FAQ</button>' if en else '<a href="/faq/">常見問題</a>')}
     <button data-open="about">{t("製作與資料來源","Credits")}</button>
     <a target="_blank" rel="noopener" href="https://gacha-sho.sectools.tw/">{t("資安航空扭蛋","Airlines Gacha")} {icon("out")}</a>
   </footer>
 </div>
 {shelf(en)}
+<nav class="readOn" aria-label="{t('機上讀物','In-flight reading')}">
+  <a href="{t('/about/', '/en/about/')}"><img loading="lazy" src="/assets/logbook/tokyo.webp" alt="">
+    <span><small>01　/　ABOUT</small>{t('遊戲實拍與美術演進','Behind the game')}</span>{icon('forward')}</a>
+  <a href="{t('/thanks/', '/en/thanks/')}"><img loading="lazy" src="/assets/art/xiaoqing.webp" alt="">
+    <span><small>02　/　AIR MAIL</small>{t('小晴的感謝信','A letter from Xiaoqing')}</span>{icon('forward')}</a>
+</nav>
 </main>
 <dialog id="origins" aria-labelledby="originTitle">
   <button class="dismiss" aria-label="{t('關閉','Close')}"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
@@ -438,7 +464,7 @@ def english_game(source):
     html = insert_terminal(source, True).replace('lang="zh-Hant">', 'lang="en">', 1)
     head = f"""<base href="/">
 <title>{title}</title>
-<meta name="theme-color" content="#d0e6da">
+<meta name="theme-color" content="#06393d">
 <meta name="description" content="{description}">
 <meta name="author" content="sectools.tw">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -470,7 +496,10 @@ def english_game(source):
       <p>Use T and Y to change time speed. On approach set ALT to 3,000 and SPD to 180, then press L for ILS.</p>
       <p>W A S D · steer<br>R / F · thrust<br>Z / X · flaps<br>Space / H · brakes / spoilers<br>C / M / P · camera / map / pause</p>
     </details>""", html, flags=re.S)
+    html = html.replace('class="mailEnd" href="/thanks/"', 'class="mailEnd" href="/en/thanks/"')
     translations = {
+        '航程與視角':'Flight and views','跟拍':'Chase','機翼':'Wing','駕駛艙':'Cockpit','塔台':'Tower',
+        '空服員小晴的感謝信':'A letter from Xiaoqing',
         '飛行設定':'Flight settings', '飛行時段':'Time of day', '沿途光影':'Scenic', '白天':'Day', '日出':'Dawn',
         '夕陽':'Sunset', '夜晚':'Night', '隨機':'Random', '天氣':'Weather', '動態':'Dynamic', '晴天':'Clear', '雨天':'Rain', '下雪':'Snow', '聖誕紅':'Christmas red',
         '沿途光影會隨觀景航段轉換時段，專業模式則維持白天。動態天氣在爬升途中帶來一場陣雨。':'Scenic lighting changes at each landmark. Professional mode stays in daylight with this option. Dynamic weather brings a shower on the climb.',
@@ -530,6 +559,8 @@ from build_live import build as build_live
 from build_airports import build as build_airports
 V = re.search(r'js/lobby\.js\?v=(\d+)', zh)[1]   # bump-version.sh 寫入的版本，即時航班與機場看板一起使用
 env = {'V': V, 'ROOT': ROOT, 'SITE': SITE, 'TODAY': TODAY, 'icon': icon, 'masthead': masthead}
+from build_logbook import build as build_logbook
+urls += build_logbook(env)
 urls += build_routes(env)
 urls += build_fleet(env)
 urls += build_live(env, LIVE_READY)
@@ -545,7 +576,7 @@ with open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8') as f:
         picture = re.search(r'<meta property="og:image" content="([^"]+)"', page)
         photo = f'<image:image><image:loc>{picture[1]}</image:loc></image:image>' if picture else ''
         updated = TODAY
-        if path in ('/', '/en/', '/guide/', '/faq/', '/winter/') or path.startswith(('/route/', '/en/route/')):
+        if path in ('/', '/en/', '/guide/', '/faq/', '/winter/', '/about/', '/thanks/', '/en/about/', '/en/thanks/') or path.startswith(('/route/', '/en/route/')):
             updated = ROUTES_UPDATED
         f.write(f'  <url><loc>{u}</loc><lastmod>{updated}</lastmod><changefreq>weekly</changefreq><priority>{pr}</priority>{photo}</url>\n')
     f.write('</urlset>\n')

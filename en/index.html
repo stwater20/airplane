@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <base href="/">
 <title>Fly to Japan | Free 3D flight simulator | SecTools Airlines</title>
-<meta name="theme-color" content="#d0e6da">
+<meta name="theme-color" content="#06393d">
 <meta name="description" content="Fly fictional routes from Songshan or Taoyuan to Tokyo, Osaka, Okinawa, Fukuoka or Sapporo. Take the controls or watch the scenery on autopilot in this free browser game.">
 <meta name="author" content="sectools.tw">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -265,7 +265,7 @@
   }
   @media (max-width: 700px) { #fcu { top: 8px; right: 8px; transform: scale(.8); transform-origin: top right; } }
 </style>
-<link rel="stylesheet" href="assets/flight.css?v=20261229121528">
+<link rel="stylesheet" href="assets/flight.css?v=20261230103636">
 <link rel="stylesheet" href="/assets/terminal.css?v=5">
 <link rel="stylesheet" href="/assets/routes.css?v=2">
 <script defer src="/js/navigation.js?v=2"></script>
@@ -293,6 +293,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 #result .sheet { max-height: 92dvh; overflow: auto; }
 #result .links { align-items: center; flex-wrap: wrap; gap: 0 16px; }
 </style>
+<link rel="stylesheet" href="/assets/departures.css?v=20261230103636">
 </head>
 <body>
 <div id="view"></div>
@@ -320,11 +321,12 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   </div>
 </div>
 <div id="hSub" class="glass"><div class="who" id="hWho"></div><div class="en" id="hEn"></div><div class="zh" id="hZh"></div></div>
-<div id="hProg" class="glass">
+<button id="hProg" data-c="pause" aria-label="Flight and views" aria-haspopup="dialog" class="glass">
   <span id="hOrigin">TPE</span>
-  <div class="track"><div class="fill" id="hFill"></div><div class="plane" id="hPlane"><svg class="jet" aria-hidden="true"><use href="assets/airline.svg#aircraft"/></svg></div></div>
+  <span class="track"><span class="fill" id="hFill"></span><span class="plane" id="hPlane"><svg class="jet" aria-hidden="true"><use href="assets/airline.svg#aircraft"/></svg></span></span>
   <span id="hLeft">NRT</span>
-</div>
+  <svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#chevron"/></svg>
+</button>
 
 <div id="cbar" class="glass">
   <button data-c="pause" aria-label="Pause">
@@ -359,6 +361,14 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 <dialog id="pauseSheet" aria-labelledby="pauseTitle">
   <h2 id="pauseTitle">Flight paused</h2>
   <p id="pauseInfo"></p>
+  <div id="airshow">
+    <div id="flightReadout"></div>
+    <ol id="photoLog"></ol>
+    <div id="viewDeck" aria-label="Change view" role="group">
+      <button data-view="0">Chase</button><button data-view="4">Wing</button>
+      <button data-view="1">Cockpit</button><button data-view="3">Tower</button>
+    </div>
+  </div>
   <div id="taskReport"></div>
   <button class="btn primary" data-c="resume">Resume</button>
   <button class="btn gray" data-c="menu">End flight</button>
@@ -417,22 +427,26 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 <main id="menu" class="home" data-city="NRT">
 <div class="gate">
   <div class="panorama" aria-hidden="true">
-    <i class="sunrise"></i><i class="cloudBank"></i>
-    <i class="mount"></i><i class="coast"></i><i class="landmark"></i>
-    <i class="airliner"></i><i class="grain"></i>
+    <i class="vista"></i>
+    <svg class="skyline" viewBox="0 0 800 240" preserveAspectRatio="none">
+      <path d="M-20 225Q330 -10 805 66" stroke-dasharray="4 9"/>
+      <path d="M-40 228Q365 -17 807 68"/>
+      <circle cx="159" cy="128" r="3"/><circle cx="594" cy="46" r="3"/>
+    </svg>
+    <i class="airliner"></i><i class="sunfleck"></i><i class="grain"></i>
   </div>
   <header class="masthead">
-  <button class="wordmark brandPill"><img src="/assets/mark.svg?v=2" width="50" height="45" alt=""><span>SecTools<small>AIRLINES</small></span></button>
-  <nav class="headLinks" id="headLinks"><a href="/en/fleet/">Fleet guide</a><a href="/en/live/">Live flights</a><button data-open="guideEn">How to play</button><a href="/en/route/">Destinations</a><button data-open="faqEn">FAQ</button></nav>
+  <button class="wordmark brandPill"><img src="/assets/wing.svg?v=2" width="50" height="45" alt=""><span>SecTools<small>AIRLINES</small></span></button>
+  <nav class="headLinks" id="headLinks"><a href="/en/about/">About</a><a href="/en/route/">Destinations</a><a href="/en/fleet/">Fleet</a><button data-open="guideEn">How to play</button><a href="/en/thanks/">A letter</a></nav>
   <a class="locale" href="/"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#globe"/></svg>繁中</a>
   <a class="donate" href="https://sectools.tw/en/support" target="_blank" rel="noopener noreferrer"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#cup"/></svg>Donate</a>
   <button class="navToggle" aria-label="Menu" aria-controls="headLinks" aria-expanded="false"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#menu"/></svg></button>
 </header>
   <div class="concourse">
     <div class="poster">
-      <div class="eyebrow"><i></i>TAIPEI　／　JAPAN</div>
+      <div class="eyebrow"><i></i>TAIPEI &nbsp;／&nbsp; JAPAN</div>
       <h1>Fly to Japan</h1>
-      <p>Depart from Songshan or Taoyuan. Fly your way.</p>
+      <p>Songshan or Taoyuan. Fly or ride along.</p>
       <div class="quick">
         <button id="previewBtn" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#apron"/></svg><span>3D preview</span></button>
         <button id="winterBtn" data-open="winter" hidden><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8M9.4 4.4 12 6.6l2.6-2.2M9.4 19.6 12 17.4l2.6 2.2M3.9 10.6l3.2-1-.7-3.3M20.1 13.4l-3.2 1 .7 3.3M20.1 10.6l-3.2-1 .7-3.3M3.9 13.4l3.2 1-.7 3.3"/></svg><span>Christmas flight</span></button>
@@ -440,7 +454,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     </div>
     <section class="ticket" aria-label="Boarding pass">
       <div class="stub">
-        <div class="stubHead"><span><svg class="jet" aria-hidden="true"><use href="/assets/airline.svg#depart"/></svg> BOARDING PASS</span><b>ST 123</b></div>
+        <div class="stubHead"><span><svg class="jet" aria-hidden="true"><use href="/assets/airline.svg#depart"/></svg> BOARDING PASS</span><b>ST 123</b><i aria-hidden="true"></i></div>
         <div class="airports" aria-live="polite">
           <button id="changeOrigin" data-open="origins" aria-haspopup="dialog" aria-label="Change departure">
             <strong id="originCode">TPE</strong><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
@@ -456,10 +470,12 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
       <div class="booking">
         <div class="bookingTitle"><b>Destination</b><span><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#clock"/></svg><span id="destInfo"></span></span></div>
         <div class="destCards" role="group" aria-label="Destination"><button class="destCard" data-dest="NRT"><img class="dIcon" src="/assets/postcards/tokyo.svg" alt=""><b>Narita</b></button><button class="destCard" data-dest="KIX"><img class="dIcon" src="/assets/postcards/osaka.svg" alt=""><b>Osaka</b></button><button class="destCard" data-dest="OKA"><img class="dIcon" src="/assets/postcards/okinawa.svg" alt=""><b>Okinawa</b></button><button class="destCard" data-dest="HND"><img class="dIcon" src="/assets/postcards/haneda.svg" alt=""><b>Haneda</b></button><button class="destCard" data-dest="FUK"><img class="dIcon" src="/assets/postcards/fukuoka.svg" alt=""><b>Fukuoka</b></button><button class="destCard" data-dest="CTS"><img class="dIcon" src="/assets/postcards/sapporo.svg" alt=""><b>Sapporo</b></button></div>
+        <div class="flightOptions">
         <button class="optionRow" data-open="fleet"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#sideview"/></svg>Aircraft<strong id="aircraftLabel"></strong><svg class="glyph arrow" aria-hidden="true"><use href="/assets/airline.svg#chevron"/></svg></button>
         <button class="optionRow" data-open="modes"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#yoke"/></svg>Flight mode<strong id="modeLabel"></strong><svg class="glyph arrow" aria-hidden="true"><use href="/assets/airline.svg#chevron"/></svg></button>
         <button class="optionRow" data-open="journey"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#route"/></svg>Itinerary<strong id="chapterLabel"></strong><svg class="glyph arrow" aria-hidden="true"><use href="/assets/airline.svg#chevron"/></svg></button>
         <button class="optionRow" data-open="preferences"><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#sliders"/></svg>Settings<strong id="conditions"></strong><svg class="glyph arrow" aria-hidden="true"><use href="/assets/airline.svg#chevron"/></svg></button>
+        </div>
         <button id="startBtn"><span>Start flight</span><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></button>
       </div>
     </section>
@@ -472,6 +488,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <footer class="ground">
     <span><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#trophy"/></svg> Best score <b class="bestVal">0</b></span>
     <button id="seeRoutes">Explore routes <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+    <button data-open="faqEn">FAQ</button>
     <button data-open="about">Credits</button>
     <a target="_blank" rel="noopener" href="https://gacha-sho.sectools.tw/">Airlines Gacha <svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#out"/></svg></a>
   </footer>
@@ -508,6 +525,12 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
           <span class="cityNote">Northern dusk<svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></span>
         </a></div>
 </section>
+<nav class="readOn" aria-label="In-flight reading">
+  <a href="/en/about/"><img loading="lazy" src="/assets/logbook/tokyo.webp" alt="">
+    <span><small>01　/　ABOUT</small>Behind the game</span><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></a>
+  <a href="/en/thanks/"><img loading="lazy" src="/assets/art/xiaoqing.webp" alt="">
+    <span><small>02　/　AIR MAIL</small>A letter from Xiaoqing</span><svg class="glyph" aria-hidden="true"><use href="/assets/airline.svg#forward"/></svg></a>
+</nav>
 </main>
 <dialog id="origins" aria-labelledby="originTitle">
   <button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
@@ -666,6 +689,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 <div id="result" class="overlay hidden">
   <div class="sheet">
     <div class="grabber"></div>
+    <div class="stubEnd"><img src="/assets/wing.svg" width="32" height="29" alt=""> ST 123 <span id="routeEnd"></span></div>
     <div id="rStars"></div>
     <h2></h2>
     <p></p>
@@ -675,6 +699,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <button class="btn primary" id="againBtn">Fly again</button>
     <div class="twin"><button class="btn gray" id="shareBtn">Share</button><button class="btn gray" data-open="hangar">Hangar</button></div>
     <button class="btn gray" data-open="passport">View passport</button>
+    <a class="mailEnd" href="/en/thanks/"><span>A letter from Xiaoqing</span><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#forward"/></svg></a>
     <a class="btn gacha" href="https://gacha-sho.sectools.tw/" target="_blank" rel="noopener"><span>Draw a capsule at Airlines Gacha</span><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     <button class="btn gray" data-c="menu">Main menu</button>
     <div class="links"><a href="https://sectools.tw/tools" target="_blank" rel="noopener">Enjoyed it? See more from sectools.tw</a> <div class="st-support"><a class="st-coffee" href="https://sectools.tw/en/support" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>Donate</span></a></div></div>
@@ -698,6 +723,6 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <button class="btn gray" id="hangarClose">Done</button>
 </dialog>
 
-<script type="module" src="js/lobby.js?v=20261229121528"></script>
+<script type="module" src="js/lobby.js?v=20261230103636"></script>
 </body>
 </html>

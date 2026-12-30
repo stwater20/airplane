@@ -1,6 +1,6 @@
-import { t as tr } from './terminal-text.js?v=20261229121528';
+import { t as tr } from './terminal-text.js?v=20261230103636';
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261229121528';
+import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261230103636';
 
 // 單位：SI。機身座標：-Z 前、+Y 上、+X 右
 const G = 9.81;
@@ -37,22 +37,52 @@ function fuselageTexture() {
   const n = FUS.length - 1;
   const vOf = (z) => { for (let i = 0; i < n; i++) if (z <= FUS[i + 1][0]) return (i + (z - FUS[i][0]) / (FUS[i + 1][0] - FUS[i][0])) / n; return 1; };
   const uR = 0.305, uL = 0.695;   // 窗戶高度（左右兩側）
+  // Brass cheatline and a jade sweep that rises to meet the tail.
+  for (let i=0; i<H; i++) {
+    const stern = Math.max(0, (i/H-.77)/.23);
+    const width = W * (.18 + .055*Math.sin(Math.PI*i/H) + .24*stern*stern);
+    g.fillStyle = '#095957';
+    g.fillRect(0,i,width,1);
+    g.fillRect(W-width,i,width,1);
+    g.fillStyle = '#efa151';
+    g.fillRect(width,i,5,1);
+    g.fillRect(W-width-5,i,5,1);
+  }
   // 擋風玻璃
   g.fillStyle = '#1b2633';
   const vw0 = vOf(-17.6) * H, vw1 = vOf(-16.4) * H;
-  g.beginPath(); g.moveTo(W * 0.37, vw1); g.lineTo(W * 0.40, vw0); g.lineTo(W * 0.60, vw0); g.lineTo(W * 0.63, vw1); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(W * 0.318, vw1); g.lineTo(W * 0.40, vw0); g.lineTo(W * 0.60, vw0); g.lineTo(W * 0.682, vw1); g.closePath(); g.fill();
   g.strokeStyle = '#f3f5f8'; g.lineWidth = 4;
   for (const u of [0.45, 0.5, 0.55]) { g.beginPath(); g.moveTo(W * u, vw0); g.lineTo(W * u, vw1); g.stroke(); }
-  // 客艙窗戶
-  g.fillStyle = '#26323f';
-  for (let z = -12.5; z <= 10.5; z += 0.85) {
-    if (Math.abs(z - 3.2) < 0.9) continue;            // 緊急出口位置留空
-    const v = vOf(z) * H;
-    for (const u of [uR, uL]) { g.beginPath(); g.ellipse(W * u, v, 6, 9, 0, 0, Math.PI * 2); g.fill(); }
+  // Cabin windows and recessed doors. Use the same UVs for the warm cabin light mask.
+  const lights = document.createElement('canvas');
+  lights.width = W; lights.height = H;
+  const glow = lights.getContext('2d');
+  for (const u of [uR,uL]) {
+    for (let j=0; j<28; j++) {
+      const z = -12.5 + .85*j;
+      if (Math.abs(z-3.2)<.9) continue;
+      const v = vOf(z)*H;
+      for (const ctx of [g,glow]) {
+        ctx.beginPath();
+        ctx.ellipse(W*u,v,7,6,0,0,Math.PI*2);
+        ctx.fillStyle = ctx === g ? '#142736' : (j%7 === 4 ? '#1c1c1c' : '#ffffff');
+        ctx.fill();
+      }
+      g.lineWidth = 1.4; g.strokeStyle = '#6b808a'; g.stroke();
+    }
+    for (const z of [-13.6,3.2,11.8]) {
+      const v = vOf(z)*H, x = W*u+(u<.5?-15:15);
+      g.beginPath();
+      g.roundRect(x-38,v-12,76,24,6);
+      g.strokeStyle = '#8c999e'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#283d49';
+      g.fillRect(W*u-4,v-5,8,10);
+    }
   }
-  // 艙門
-  g.strokeStyle = '#9aa3ad'; g.lineWidth = 3;
-  for (const z of [-13.6, 11.8]) for (const u of [uR, uL]) { const v = vOf(z) * H; g.strokeRect(W * u - 11, v - 22, 22, 44); }
+  CABIN_TEX = new THREE.CanvasTexture(lights);
+  CABIN_TEX.flipY = false;
+  CABIN_TEX.anisotropy = 4;
   // 機身兩側的航空公司字樣，依各側 UV 的方向排字。
   for (const side of [1, -1]) {
     g.save();
@@ -93,7 +123,35 @@ function tailLogo() {
   return t;
 }
 
-let FUS_TEX = null, LOGO_TEX = null, GLOW_TEX = null;
+// Project the seams onto both wing surfaces in aircraft coordinates.
+function wingTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 512;
+  const g = c.getContext('2d');
+  g.scale(1024/17,512/8);
+  g.fillStyle = '#cbd3d7'; g.fillRect(0,0,17,8);
+  const edge = (x,t) => x*.382*(1-t)+(6.8+x*.065)*t;
+  function panel(x0,x1,y0,y1,color) {
+    g.beginPath();
+    g.moveTo(x0,edge(x0,y0)); g.lineTo(x1,edge(x1,y0));
+    g.lineTo(x1,edge(x1,y1)); g.lineTo(x0,edge(x0,y1)); g.closePath();
+    g.fillStyle=color; g.fill();
+    g.lineWidth=.032; g.strokeStyle='#76808a'; g.stroke();
+  }
+  for (let x=0; x<16; x+=2) {
+    panel(x,x+2,0,.13,'#ecf2f2');
+    panel(x,x+2,.58,.74,'#b3bfc7');
+    panel(x,x+2,.74,1,'#dee2e0');
+  }
+  panel(15.7,16.35,-.1,1.1,'#ecad68');
+  panel(16.35,17,-.1,1.1,'#12625c');
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.flipY = false; tex.anisotropy = 8;
+  return tex;
+}
+
+let WING_TEX = null, CABIN_TEX = null, FUS_TEX = null, LOGO_TEX = null, GLOW_TEX = null;
 function glowTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d');
@@ -148,9 +206,10 @@ export function buildAircraftModel(livery = 0x1b4f9c, type = 'narrow') {
   if (type === 'paper') return paperPlane();
   const g = new THREE.Group();
   FUS_TEX ||= fuselageTexture(); LOGO_TEX ||= tailLogo(); GLOW_TEX ||= glowTexture();
-  const body = new THREE.MeshLambertMaterial({ map: FUS_TEX });
+  const body = new THREE.MeshPhongMaterial({ map:FUS_TEX, specular:0x303536, shininess:52,
+    emissiveMap:CABIN_TEX, emissive:0xffbb68, emissiveIntensity:0 });
   const white = new THREE.MeshLambertMaterial({ color: 0xf2f4f7 });
-  const blue = new THREE.MeshLambertMaterial({ color: livery });
+  const blue = new THREE.MeshPhongMaterial({ color:livery, specular:0x505250, shininess:35 });
   blue.userData.livery = true;
   const grey = new THREE.MeshLambertMaterial({ color: 0xaab2bc });
   const metal = new THREE.MeshLambertMaterial({ color: 0x6d747d });
@@ -169,21 +228,31 @@ export function buildAircraftModel(livery = 0x1b4f9c, type = 'narrow') {
   const wingShape = new THREE.Shape();
   wingShape.moveTo(0, 0); wingShape.lineTo(16.5, 6.3); wingShape.lineTo(16.8, 7.9); wingShape.lineTo(0, 6.8); wingShape.lineTo(0, 0);
   const wingGeo = new THREE.ExtrudeGeometry(wingShape, { depth: 0.38, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.12, bevelSegments: 2 });
+  WING_TEX ||= wingTexture();
+  const wing = new THREE.MeshPhongMaterial({ map:WING_TEX, specular:0x393b3e, shininess:55 });
+  const { position, uv } = wingGeo.attributes;
+  for (let i=0; i<position.count; i++) uv.setXY(i,position.getX(i)/17,position.getY(i)/8);
   wingGeo.rotateX(Math.PI / 2);
   for (const side of [1, -1]) {
-    const w = new THREE.Mesh(wingGeo, grey);
+    const w = new THREE.Mesh(wingGeo, wing);
     w.scale.x = side;
     w.position.set(side * 1.5, -1.0, -4);
     w.rotation.z = side * 0.065;
     g.add(w);
     // 鯊鰭小翼（塗裝色）
-    const wl = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.4, 1.5), blue);
+    const tip = new THREE.Shape();
+    tip.moveTo(-1,0); tip.lineTo(.84,0); tip.lineTo(1.4,2.43); tip.lineTo(.69,2.43);
+    tip.quadraticCurveTo(-.09,.32,-1,0);
+    const fin = new THREE.ExtrudeGeometry(tip, { depth:.12, bevelEnabled:false });
+    fin.rotateY(-Math.PI/2);
+    fin.translate(.06,-.64,0);
+    const wl = new THREE.Mesh(fin, blue);
     wl.position.set(side * 18.3, 0.35, 3.6); wl.rotation.z = side * -0.22;
     g.add(wl);
     // 襟翼滑軌整流罩
     for (const d of [5, 9, 13]) {
       const ft = new THREE.Mesh(new THREE.ConeGeometry(0.22, 2.6, 6), grey);
-      ft.rotation.x = Math.PI / 2; ft.position.set(side * d, -1.25 + d * 0.065 * 0.5, 2.3 + d * 0.38);
+      ft.rotation.x = Math.PI / 2; ft.position.set(side * d, -1.56 + (d-1.5) * .065, 2.35 + (d-1.5)*.065);
       g.add(ft);
     }
     // 引擎：進氣口唇緣、風扇、尾錐、掛架
@@ -283,7 +352,7 @@ export function buildAircraftModel(livery = 0x1b4f9c, type = 'narrow') {
   }
   g.add(landing);
 
-  g.userData = { gear, strobe, beacon, landing };
+  g.userData = { gear, strobe, beacon, landing, cabin:body };
   const sc = (PLANE_TYPES[type] || PLANE_TYPES.narrow).scale;
   g.scale.setScalar(sc);
   return g;

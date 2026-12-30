@@ -1,10 +1,10 @@
 // 真實地形：USGS/NOAA 高程（公有領域）＋ NASA Blue Marble 地表顏色，近距離疊加程序細節
 // 圖磚由 scripts/build_tiles.py 產生，放在 tiles/
 import * as THREE from 'three';
-import { centers } from './blocks.js?v=20261229121528';
-import { cityPlan, planOrigin, suburbMap } from './districts.js?v=20261229121528';
-import { cover } from './snow.js?v=20261229121528';
-import { toWorld, toLonLat, AIRPORTS } from './geo.js?v=20261229121528';
+import { centers } from './blocks.js?v=20261230103636';
+import { cityPlan, planOrigin, suburbMap } from './districts.js?v=20261230103636';
+import { cover } from './snow.js?v=20261230103636';
+import { toWorld, toLonLat, AIRPORTS } from './geo.js?v=20261230103636';
 
 const populated=[
   ...centers.map(p=>({...p,r:17200})),

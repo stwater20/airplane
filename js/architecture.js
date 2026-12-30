@@ -1,8 +1,8 @@
 // Shared architectural kit. The geometry is built once for each silhouette.
 // Coordinates are local to the lot, with the origin at street level.
 import * as THREE from 'three';
-import { snowy } from './snow.js?v=20261229121528';
-import { randomStream } from './blocks.js?v=20261229121528';
+import { snowy } from './snow.js?v=20261230103636';
+import { randomStream } from './blocks.js?v=20261230103636';
 
 const cream = [0xd0c2a7,0xbab4a7,0x928d89,0xc6bdb3,0x977d6c,0xbda58e,0xacaeaa,0xcdc4ae];
 const steel = [0x708a98,0x8197a6,0x507683,0x879b9e,0x4c626f,0x789995,0xb5c3c4,0x57647a];

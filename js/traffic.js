@@ -1,8 +1,8 @@
 // 機場生活感：停機坪上的飛機、空橋、地勤車輛，以及另一條跑道上起降的飛機
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildAircraftModel, GEAR_H } from './aircraft.js?v=20261229121528';
-import { runways, RUNWAY_Y } from './world.js?v=20261229121528';
+import { buildTrafficModel, GEAR_H } from './aircraft.js?v=20261230111635';
+import { runways, RUNWAY_Y } from './world.js?v=20261230111635';
 
 const D2R = Math.PI / 180;
 const APRON_Y = 1.6;
@@ -17,7 +17,7 @@ const VEHICLES = [
 
 // 把飛機模型依材質合併成少數幾個幾何（給大量停機坪飛機用 InstancedMesh）
 function bakedParts() {
-  const g = buildAircraftModel(0xffffff);
+  const g = buildTrafficModel(0xffffff);
   g.updateMatrixWorld(true);
   const byMat = new Map();
   g.traverse((o) => {
@@ -100,7 +100,7 @@ export class Traffic {
     for (const code of ['TPE', 'NRT']) {
       const r = runways.find((x) => x.airport === code && !x.ils && !x.id.startsWith('05R'));
       if (!r) continue;
-      const mesh = buildAircraftModel(LIVERIES[this.ai.length * 3]);
+      const mesh = buildTrafficModel(LIVERIES[this.ai.length * 3]);
       scene.add(mesh);
       this.ai.push({ r, mesh, phase: 'dep', t: 0, s: -r.halfLen + 100, v: 0, h: 0, pitch: 0, delay: code === 'TPE' ? 6 : 0 });
     }

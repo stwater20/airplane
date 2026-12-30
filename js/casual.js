@@ -1,11 +1,12 @@
+import { courseArt, intercept, aimCue } from './markers.js?v=20261230111635';
 // 輕鬆模式：自動起飛／巡航／降落，玩家只需拖曳讓飛機穿過金色圓環
-import { en, guideText, missionText, stopName, t as tr } from './terminal-text.js?v=20261229121528';
+import { en, guideText, missionText, stopName, t as tr } from './terminal-text.js?v=20261230111635';
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight } from './world.js?v=20261229121528';
-import { GUIDES, MISSIONS, itinerary, lightAt } from './journeys.js?v=20261229121528';
-import { DESTS, ORIGINS } from './geo.js?v=20261229121528';
-import { SHOT_SECONDS, flyPast } from './tour.js?v=20261229121528';
-import { GEAR_H, PLANE_TYPES } from './aircraft.js?v=20261229121528';
+import { RUNWAY_Y, terrainHeight } from './world.js?v=20261230111635';
+import { GUIDES, MISSIONS, itinerary, lightAt } from './journeys.js?v=20261230111635';
+import { DESTS, ORIGINS } from './geo.js?v=20261230111635';
+import { SHOT_SECONDS, flyPast } from './tour.js?v=20261230111635';
+import { GEAR_H, PLANE_TYPES } from './aircraft.js?v=20261230111635';
 
 const D2R = Math.PI / 180, KT = 0.514444, FT = 0.3048;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -81,11 +82,8 @@ const VOICE = {
 export class Casual {
   constructor(scene, sim, toast) {
     this.scene = scene; this.sim = sim; this.toast = toast;
-    this.ringGeo = new THREE.TorusGeometry(60, 4, 8, 40);
-    this.ringMat = new THREE.MeshBasicMaterial({ color: 0xffc83d, fog: false });
-    this.boostMat = new THREE.MeshBasicMaterial({ color: 0x40c8ff, fog: false });
-    this.coinGeo = new THREE.CylinderGeometry(7, 7, 1.6, 20); this.coinGeo.rotateX(Math.PI / 2);
-    this.coinMat = new THREE.MeshLambertMaterial({ color: 0xffc83d, emissive: 0x7a4f00 });
+    Object.assign(this, courseArt());
+    this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     this.coins = [];
     this.reset();
   }
@@ -114,6 +112,7 @@ export class Casual {
     this.briefBusy = false;
     this.belt = true; this.subZh = '';
     this.score = 0; this.hits = 0; this.total = 0; this.spawned = 0;
+    this.burst = 0;
     this.flash = 0; this.flashText = '';
     this.said = new Set(); this.subtitle = ''; this.subT = 0;
     if (window.speechSynthesis) speechSynthesis.cancel();
@@ -593,7 +592,7 @@ export class Casual {
       const f = (k + 1) / 8;
       const coin = this.sim.plan?.event ? this.sim.winter.gift(k) : new THREE.Mesh(this.coinGeo, this.coinMat);
       coin.position.copy(start).lerp(c, f);
-      coin.rotation.y = Math.atan2(n.x, n.z);
+      coin.rotation.y = Math.atan2(n.x, n.z) + (this.sim.plan?.event ? 0 : k*.41);
       this.scene.add(coin);
       this.coins.push(coin);
     }
@@ -612,6 +611,7 @@ export class Casual {
     this.coins = [];
     if (hit) {
       this.hits++; this.combo++;
+      if (!this.reducedMotion.matches) this.burst=.47;
       if (this.stage === 'climb' && this.spawned === 4 && this.rainTask) {
         this.rainHit = true;
         if (this.rainSteady) this.complete('weather');
@@ -660,8 +660,10 @@ export class Casual {
     const small = W < 600, short = H < 500;
     const font = (px, w = 'bold') => `${w} ${px}px ui-rounded, -apple-system, "PingFang TC", "Noto Sans TC", sans-serif`;
 
+    const instrumentView = this.sim.camMode === 0 || this.sim.camMode === 1;
+    const quiet = this.sim.autoFly && !instrumentView;
     // 圓環指示
-    if (this.ring) {
+    if (this.ring && !this.tour && !quiet) {
       const p = this.ring.c.clone().project(camera);
       const behind = p.z > 1;
       let x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H;
@@ -670,7 +672,9 @@ export class Casual {
       const dist = camera.position.distanceTo(this.ring.c);
       if (!behind && x > m && x < W - m && y > m && y < H - m) {
         const rad = Math.max(16, 60 / (dist * Math.tan(camera.fov * D2R / 2)) * H / 2);
-        const accent = this.ring.boost ? '#75eaff' : '#ffdf60';
+        const prediction = instrumentView && !this.sim.autoFly && dist>175 ? intercept(ac,this.ring) : null;
+        if (prediction) prediction.onTarget = prediction.offset < HIT_R;
+        const accent = prediction?.onTarget ? '#94ffe1' : this.ring.boost ? '#75eaff' : '#ffdf60';
         g.save();
         g.strokeStyle = accent; g.lineWidth = 2;
         g.shadowColor = '#3a2f00'; g.shadowBlur = 3;
@@ -681,16 +685,19 @@ export class Casual {
           const width = g.measureText(text).width + 20;
           const baseline = y - rad - 24;
           g.beginPath(); g.roundRect(x - width / 2, baseline - 16, width, 24, 8);
-          g.fillStyle = 'rgba(4,27,60,.82)'; g.fill();
+          g.fillStyle = 'rgba(6,41,46,.88)'; g.fill();
           g.fillStyle = accent; g.fillText(text, x, baseline);
         }
-        g.setLineDash([8, 6]); g.beginPath(); g.arc(x, y, rad + 8, 0, Math.PI * 2); g.stroke(); g.restore();
+        g.restore();
+        aimCue(g,camera,x,y,rad,W,H,prediction,accent);
       } else {
         const cx = W / 2, cy = H / 2;
         const ang = Math.atan2(y - cy, x - cx);
         const ex = cx + Math.cos(ang) * (W / 2 - m), ey = cy + Math.sin(ang) * (H / 2 - m);
         g.save(); g.translate(clamp(ex, m, W - m), clamp(ey, m + 60, H - m)); g.rotate(ang);
-        g.fillStyle = '#ffc83d'; g.beginPath(); g.moveTo(18, 0); g.lineTo(-10, -13); g.lineTo(-10, 13); g.fill();
+        g.beginPath(); g.moveTo(11,0); g.lineTo(-6,-9); g.lineTo(-2,0); g.lineTo(-6,9); g.closePath();
+        g.strokeStyle='#11383eaa'; g.lineWidth=3; g.stroke();
+        g.fillStyle=this.ring.boost ? '#75eaff' : '#ffda59'; g.fill();
         g.restore();
       }
     }
@@ -735,10 +742,27 @@ export class Casual {
     g.textAlign = 'center';
 
     // 命中提示
+    if (this.burst > 0) {
+      this.burst=Math.max(0,this.burst-dt);
+      if (instrumentView && !this.tour) {
+        const t=1-this.burst/.47;
+        g.save();
+        g.translate(W/2,H*.48); g.lineCap='round';
+        g.globalAlpha=(1-t)**2;
+        for (let i=0;i<24;i++) {
+          g.rotate(Math.PI/12);
+          const size=Math.min(W,H)*(.17+.38*t+.06*(i%3));
+          g.strokeStyle=i%2 ? this.flashCol : '#fff7cc';
+          g.lineWidth=1+i%3; g.beginPath(); g.moveTo(size,0);
+          g.lineTo(size+11+17*t,0); g.stroke();
+        }
+        g.restore();
+      }
+    }
     if (this.flash > 0) {
-      this.flash -= dt * 1.2;
+      this.flash = Math.max(0, this.flash-dt*1.2);
       g.save(); g.shadowColor = '#031e40'; g.shadowBlur = 6;
-      g.globalAlpha = Math.max(0, this.flash);
+      g.globalAlpha = quiet ? 0 : this.flash;
       g.font = font(small ? 34 : 44);
       g.fillStyle = this.flashCol || '#ffd60a';
       g.fillText(this.flashText, W / 2, H * 0.35 - (1 - this.flash) * 40);
@@ -746,9 +770,11 @@ export class Casual {
     }
 
     // 操作提示
-    if ((this.stage === 'climb' || this.stage === 'approach') && !this.sim.autoFly && !stick.active && this.total <= 1 && this.sim.ctrl !== 'buttons') {
-      g.font = font(15, 'normal'); g.fillStyle = 'rgba(255,255,255,0.9)';
-      g.fillText(small ? tr('按住拖曳操控', 'Hold and drag to steer') : tr('按住螢幕拖曳：左右轉彎、上下爬升／下降', 'Hold and drag: left or right to turn, up or down to climb or descend'), W / 2, H - (small ? 278 : 120) - safeBottom());
+    const room = !$('toast').classList.contains('show') && !(this.guideLine?.remaining>0);
+    if (room && !short && (this.stage === 'climb' || this.stage === 'approach') && !this.sim.autoFly && !stick.active && this.total <= 1 && this.sim.ctrl !== 'buttons') {
+      g.save(); g.font = font(15); g.fillStyle = '#fff'; g.shadowColor = '#123336'; g.shadowBlur=5;
+      g.fillText(small ? tr('拖曳，讓白色準星對準圓環', 'Drag to line up the marker') : tr('拖曳讓白色準星進入圓環，變綠表示已對準', 'Steer the white marker into the ring. Green means on course.'), W / 2, H - (small ? 278 : 120) - safeBottom());
+      g.restore();
     }
 
     const line = this.guideLine;
@@ -791,7 +817,7 @@ export class Casual {
     }
 
     // 搖桿位置提示（未觸控時）
-    if (!this.sim.autoFly && !stick.active && (this.stage === 'climb' || this.stage === 'approach') && W < 600 && this.sim.ctrl !== 'buttons') {
+    if (room && !short && !this.sim.autoFly && !stick.active && (this.stage === 'climb' || this.stage === 'approach') && W < 600 && this.sim.ctrl !== 'buttons') {
       const gx = W / 2, gy = H - 215 - safeBottom();
       g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 2;
       g.beginPath(); g.arc(gx, gy, 46, 0, Math.PI * 2); g.stroke();
@@ -808,7 +834,7 @@ export class Casual {
       g.beginPath(); g.arc(stick.ox + dx, stick.oy + dy, 26, 0, Math.PI * 2); g.fill();
     }
 
-    if (W >= 990 && !short && !this.tour && this.sim.started) hud.map(g, ac, ap, 1, true);
+    if (W >= 990 && !short && !quiet && !this.tour && this.sim.started && !$('kbHelp').classList.contains('show')) hud.map(g, ac, ap, 1, true);
   }
 }
 

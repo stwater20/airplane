@@ -70,6 +70,26 @@ test('The indexed mesh preserves courtyard walls, roof winding, setbacks, approa
   assert.equal(extrude([plan],[],7).index.length,0);
 });
 
+test('Rooftop equipment stays inside the roof, below its mapped height and within its detail budget',()=>{
+  const lot=[350,0,[0,-40,40,0,0,40,-40,0],[],[0,1,2,0,2,3]];
+  const mesh=extrude([lot],[],120);
+  assert.equal(mesh.anchors[2],40);
+  assert.equal(mesh.index.length,60);
+  assert.equal(Math.max(...mesh.index),39);
+  for(let i=20;i<40;i++){
+    const [x,y,z]=mesh.position.subarray(i*3,i*3+3);
+    assert.ok(Math.abs(x)+Math.abs(z)<20);
+    assert.ok(y>=mesh.position[1] && y<=35);
+    assert.equal(mesh.surface[i*4],7);
+  }
+  assert.equal(mesh.position[61],35);
+  assert.equal(extrude([lot,lot],[],120).anchors[5],60);
+  const narrow=[350,0,[0,0,200,0,200,8,0,8],[],lot[4]];
+  assert.equal(extrude([narrow],[],120).anchors[2],20);
+  const concave=[350,0,[0,0,120,0,120,30,30,30,30,120,0,120],[],[0,1,3,1,2,3,0,3,5,3,4,5]];
+  assert.equal(extrude([concave],[],120).anchors[2],30);
+});
+
 test('Both game languages expose the data licence and download page',()=>{
   for(const path of ['../index.html','../en/index.html']){
     const html=readFileSync(new URL(path,import.meta.url),'utf8');

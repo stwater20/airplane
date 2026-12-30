@@ -28,9 +28,9 @@
 <link rel="stylesheet" href="/assets/fleet.css?v=2026-12-23-3">
 <script defer src="/js/navigation.js?v=2"></script>
 <script defer src="/js/fleet.js?v=2026-12-23-3"></script>
-<link rel="stylesheet" href="/assets/airport.css?v=20261229121528">
+<link rel="stylesheet" href="/assets/airport.css?v=20261230111635">
 <script>document.documentElement.dataset.sky=(h=>h<5||h>=18.5?"night":h<7?"dawn":h<16.5?"day":"dusk")((Date.now()/36e5+8)%24)</script>
-<script type="module" src="/js/airport.js?v=20261229121528"></script>
+<script type="module" src="/js/airport.js?v=20261230111635"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "即時航班", "item": "https://airplane.sectools.tw/live/"}, {"@type": "ListItem", "position": 2, "name": "機場看板", "item": "https://airplane.sectools.tw/airport/"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "zh-Hant", "mainEntity": [{"@type": "Question", "name": "看板的資料從哪裡來？", "acceptedAnswer": {"@type": "Answer", "text": "飛機會用 ADS-B 廣播自己的位置，由 adsb.lol 的志工接收站收集。我們約每 1 至 3 分鐘取得一次，再依位置、航向與升降率推估誰在進場、誰剛起飛。"}}, {"@type": "Question", "name": "和機場官網的時刻表有什麼不同？", "acceptedAnswer": {"@type": "Answer", "text": "官網顯示表定與預計時間，這裡顯示現在真的在附近飛的飛機。接機、轉機請以機場或航空公司公告為準。"}}, {"@type": "Question", "name": "為什麼找不到某一班？", "acceptedAnswer": {"@type": "Answer", "text": "飛機可能還沒靠近、飛得太低收不到訊號，或沒有開啟 ADS-B。軍機多半不會出現。"}}, {"@type": "Question", "name": "跑道號碼是什麼意思？", "acceptedAnswer": {"@type": "Answer", "text": "號碼是跑道的磁方位除以 10。05 大約朝 50 度，也就是東北方；反過來就是 23。桃園有兩條平行跑道，所以再加上 L（左）和 R（右）。"}}]}</script>
 </head>

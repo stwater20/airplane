@@ -1,10 +1,10 @@
 // Keep the live geometry limited to a single sightseeing or airport area.
 // The original procedural district remains in view until its replacement is complete.
 import * as THREE from 'three';
-import { toWorld } from './geo.js?v=20261229121528';
-import { cladding } from './architecture.js?v=20261229121528';
-import { snowy, halo } from './snow.js?v=20261229121528';
-import { runways } from './world.js?v=20261229121528';
+import { toWorld } from './geo.js?v=20261230111635';
+import { cladding } from './architecture.js?v=20261230111635';
+import { snowy, halo } from './snow.js?v=20261230111635';
+import { runways } from './world.js?v=20261230111635';
 
 const base='/tiles/streets/';
 const mobile=matchMedia('(pointer: coarse)').matches;
@@ -51,11 +51,19 @@ function realize(data, site, material, heightAt){
   texture.needsUpdate=true;
   const m=new THREE.Matrix4(),color=new THREE.Color();
   const treesCount=trees.length/3;
-  const foliage=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),
-    snowy(new THREE.MeshLambertMaterial({flatShading:true}),.79,true),treesCount+cherry.length/2);
+  const crown=new THREE.IcosahedronGeometry(1,0);
+  const tints=[];
+  const vertices=crown.attributes.position;
+  for(let i=0;i<vertices.count;i++){
+    const t=vertices.getY(i)*.5+.5;
+    tints.push(.41+.78*t,.49+.62*t,.57+.41*t);
+  }
+  crown.setAttribute('color',new THREE.Float32BufferAttribute(tints,3));
+  const foliage=new THREE.InstancedMesh(crown,
+    snowy(new THREE.MeshLambertMaterial({vertexColors:true}),.79,true),treesCount+cherry.length/2);
   const deck=new THREE.InstancedMesh(new THREE.BoxGeometry(),
     snowy(new THREE.MeshLambertMaterial(),.58),bridges.length/6);
-  const shades=[0x39724c,0x506f39,0x204f39,0x58914c,0x738c47,0x416048,0x497e4d];
+  const shades=[0x426847,0x5f753f,0x2e533e,0x66834c,0x7a894b,0x405d48,0x50734b];
   group.add(foliage,deck);
   const lights=[];
   for(let i=0;i<lamps.length;i+=3){
@@ -81,7 +89,8 @@ function realize(data, site, material, heightAt){
     for(let i=0;i<foliage.count;i++){
       const sakura=i>=treesCount, k=sakura?(i-treesCount)*2:i*3;
       const source=sakura?cherry:trees, x=source[k],z=source[k+1],r=sakura?9.3:source[k+2];
-      m.makeScale(r*1.2,r*(sakura?1.03:1.39),r*1.06).setPosition(x,ground(x,z)+r*.86,z);
+      const aspect=sakura?1.03:1.13+(i%9)*.054;
+      m.makeScale(r*(1.08+(i%5)*.063),r*aspect,r*1.1).setPosition(x,ground(x,z)+r*aspect*.68,z);
       foliage.setMatrixAt(i,m);
       foliage.setColorAt(i,color.set(sakura?(i%3?0xffbacd:0xf68ba9):shades[i%shades.length]));
     }
@@ -141,7 +150,7 @@ export function streetScenes(scene,night){
       console.warn('City fallback',site.id,reason);
     }
     try{
-      const task=new Worker(new URL('./streets-worker.js?v=20261229121528',import.meta.url),{type:'module'});
+      const task=new Worker(new URL('./streets-worker.js?v=20261230111635',import.meta.url),{type:'module'});
       worker=task;
       task.onerror=e=>{e.preventDefault();fallback(e.message);task.terminate();if(task===worker) worker=null;};
       task.onmessage=({data})=>{

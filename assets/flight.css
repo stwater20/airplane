@@ -261,3 +261,61 @@ dialog :is(p,small,li), .sheet p, #storyGuide p, #hSub div { text-wrap:pretty; }
   text-decoration: none; white-space: nowrap;
 }
 #credits .osmCredit:focus-visible, #credits .osmCredit:hover { text-decoration: underline; }
+
+/* In-flight instruments. Keep the landscape clear between radio traffic
+   and the controls, with the same type and green enamel as the ticket. */
+body.casual.playing {
+  --glass:rgba(8,41,44,.76);
+  --label2:#d5e8e5;
+}
+.playing :is(#chud .cap,#hSub,#storyGuide,#postcard,#cbar,#hProg) {
+  box-shadow:0 4px 15px #00272e24;
+}
+#chud .cap { border-radius:16px; }
+#chud .cap .sub, #hProg, #hSub .zh { color:#d5e8e5; }
+#chud .island {
+  background:linear-gradient(110deg,#004a43ed,#063a3ee8);
+  box-shadow:0 2px 12px #00363638, inset 0 0 0 1px #fffffc30;
+}
+#chud .belt.on { background:#ffbe67; box-shadow:none; }
+#chud #hBelt:not(.on) { display:none; }
+.playing #hSub { width:fit-content; max-width:min(535px,calc(100vw - 24px)); border-radius:15px; }
+.playing #hSub .who { letter-spacing:.04em; }
+#cbar button:focus-visible, #capture:focus-visible { outline:2px solid #ffe0aa; outline-offset:-3px; }
+#cbar button.on { color:#073e3b; background:#8ce8cf; }
+#cbar button.off { opacity:.62; }
+#hProg .fill { background:#7fdfc4; }
+#hProg .plane { color:#ffe6b6; }
+#view.orbit canvas { cursor:grab; }
+#view.orbit canvas:active { cursor:grabbing; }
+.playing:has(#view.orbit) #cbar [data-c=cam] { color:#fff1c7; box-shadow:inset 0 0 0 1px #ffcd89b3; }
+@media (max-width:599px) {
+  #chud { gap:6px; }
+  #chud .center { gap:4px; }
+  #chud .island { padding:6px 13px; font-size:14px; }
+  #chud .belt { padding:3px 8px; }
+  .playing #hSub { padding:8px 12px; }
+  .playing #hSub .zh { margin-top:2px; }
+  #postcard { max-width:calc(53vw - 13px); padding:10px 11px; }
+  #postcard strong { font-size:18px; }
+  #postcard small { font-size:12px; }
+  #postcard .timer { max-width:100%; }
+  #capture { font-size:13px; padding:10px 4px; }
+  body[data-stage="cruise"] #skipBtn { max-width:calc(47vw - 19px); padding:12px 11px; font-size:13px; }
+  body.playing:has(#storyGuide.show) #toast { bottom:calc(232px + var(--sb)); }
+}
+@media (max-width:380px) {
+  #chud .cap { padding-inline:8px; }
+  #chud .cap .sub { font-size:11px; }
+  #postcard .timer { width:117px; }
+}
+@media (max-height:540px) {
+  .playing #hSub { max-width:46vw; padding:7px 11px; }
+  .playing #hSub .who { display:inline; margin-right:5px; }
+  .playing #hSub .en, .playing #hSub .zh { display:inline; font-size:12px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #hComfortWrap.turb, #flash.on { animation:none; }
+  #chud .island.pop { transform:none; }
+  #hSub { transition:none; }
+}

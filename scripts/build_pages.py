@@ -274,10 +274,12 @@ guide_body = '<section class="card"><h2>第一次飛行</h2>' + ''.join(
 guide_body += '''<section class="card"><h2>飛行與觀景操作</h2><table>
 <tr><th>手機</th><td>按住畫面拖曳。也可在設定選「按鈕操控」，或在支援的裝置上按手機圖示啟用傾斜操控。</td></tr>
 <tr><th>鍵盤</th><td>用方向鍵或 W A S D 控制方向。按 <kbd>P</kbd> 暫停或繼續。</td></tr>
-<tr><th>自動穿環</th><td>按指南針或 <kbd>O</kbd> 切換。穿環時拖曳或按方向鍵，就能接手。</td></tr>
+<tr><th>穿環準星</th><td>手動穿環時，跟拍和駕駛艙的白色準星會依當下航向與速度預估穿越位置。變成薄荷綠代表目前在命中範圍內，轉彎、爬升和亂流都會改變落點。</td></tr>
+<tr><th>自動穿環</th><td>按指南針或 <kbd>O</kbd> 切換。穿環時拖曳或按方向鍵就能接手。在自由環繞視角，拖曳只會轉動鏡頭，按方向鍵或關閉自動飛行即可接手。</td></tr>
 <tr><th>療癒飛行</th><td>按工具列的播放圖示或 <kbd>I</kbd> 開啟。輕觸畫面或再按 <kbd>I</kbd> 恢復介面，飛機會繼續自動飛行。</td></tr>
 <tr><th>切換視角</th><td>按攝影機或 <kbd>C</kbd> 切換跟拍、機翼、駕駛艙和塔台視角。</td></tr>
-<tr><th>拍照</th><td>按相機或 <kbd>F</kbd>。觀景時若在其他視角，先按「回到地標視角」，再按一次拍照。</td></tr>
+<tr><th>自由環繞</th><td>自動觀光或飛越地標時，從跟拍視角按兩次攝影機或 <kbd>C</kbd>。拖曳可環繞機身，雙指開合或滑鼠滾輪可縮放。專業模式也能使用。</td></tr>
+<tr><th>拍照</th><td>工具列的相機或 <kbd>F</kbd> 可拍下目前視角。若想拿觀景分數，請切回地標視角，等指針進入金色區間再拍。</td></tr>
 </table></section>
 <section class="card"><h2>航線任務</h2>
 <p>點「航線任務」選擇行程。飛行途中按暫停可查看進度，落地時結算獎勵。</p>
@@ -392,8 +394,9 @@ urls.append(page('/faq/', 'zh-Hant', '常見問題：免費嗎？手機能玩嗎
 # ── English ──
 en_body = '''<section class="card"><h2>How to play</h2>
 <p>Select the departure code to switch between Taipei Songshan and Taiwan Taoyuan. Choose from six airports in Japan. Choose a mode on your boarding pass, then press Start flight.</p>
-<h3>Casual flight</h3><p>Takeoff and landing are automatic. Drag or use the arrow keys to fly through eight rings on the climb and eight more on approach. Aim for the center to score a PERFECT. Chain hits for up to a ×5 multiplier.</p>
+<h3>Casual flight</h3><p>Takeoff and landing are automatic. Drag or use the arrow keys to fly through eight rings on the climb and eight more on approach. In chase and cockpit views, the white marker predicts where you will cross the ring at your current velocity. It turns mint green when you are on target. Aim for the center to score a PERFECT. Chain hits for up to a ×5 multiplier.</p>
 <h3>Sightseeing</h3><p>The plane flies itself from takeoff to landing in about four minutes. Press O to toggle automatic guidance. Steer during a ring section to take over. Assisted flights earn coins but do not set records.</p>
+<h3>Free orbit</h3><p>On autopilot or during a flyby, press C twice from chase view. Drag to orbit and pinch or scroll to zoom. Dragging in orbit keeps autopilot on. Use the arrow keys during ring sections or switch off autopilot to take over. Use the camera button or F for a snapshot. Return to landmark view for photo points.</p>
 <h3>Cinematic flight</h3><p>Watch the landscape with music, ambient sounds and automatic shots. Tap the screen or press I to restore the controls. The plane stays on autopilot until you take over.</p>
 <h3>Professional</h3><p>Manage the throttle, gear, flaps and autopilot along a full route. Use a keyboard and open the controls guide in the mode menu.</p></section>
 <section class="card"><h2>Destinations</h2><p>Casual and sightseeing flights include three short flybys. Start at Taipei 101 and continue to Tokyo Narita, Haneda, Osaka, Okinawa, Fukuoka or Sapporo. Each route has an optional fourth stop.</p>

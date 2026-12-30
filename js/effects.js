@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 
 const N = 140;
-const ENGINES = [new THREE.Vector3(-6, -2.1, 1.5), new THREE.Vector3(6, -2.1, 1.5)];
+const ENGINES = [-1,1].map(side=>new THREE.Vector3(side*6,-1.9,.45));
+const REAR = [-1,1].map(side=>new THREE.Vector3(side*3.1,1,15.1));
 const TRAIL_PTS = 140;
 
 export class SpeedFX {
@@ -64,7 +65,10 @@ export class SpeedFX {
     const strength = Math.min(1, 0.22 + Math.max(0, ac.gLoad - 1) * 1.4 + (wet ? 0.3 : 0));
     const camDir = new THREE.Vector3();
     for (const t of this.tips) {
-      const tip = new THREE.Vector3(t.side * 18.4 * s, 0.3 * s, 3.8 * s).applyQuaternion(ac.quat).add(ac.pos);
+      const source = ac.mesh.userData.tip;
+      const tip = source ? source.clone() : new THREE.Vector3(15,2.3,16);
+      tip.x *= t.side;
+      tip.multiplyScalar(s).applyQuaternion(ac.quat).add(ac.mesh.position);
       t.acc += simDt;
       if (on && t.acc > 0.04) { t.acc = 0; t.hist.unshift(tip.clone()); if (t.hist.length > t.N) t.hist.pop(); }
       if (!on && t.hist.length && t.acc > 0.04) { t.acc = 0; t.hist.pop(); }
@@ -206,13 +210,14 @@ export class SpeedFX {
     }
 
     // ── 凝結尾（約 26,000 ft 以上）──
-    const high = ac.pos.y > 8000;
+    const high = ac.type !== 'paper' && ac.pos.y > 8000;
+    const engines = ac.type === 'biz' ? REAR : ENGINES;
     const camDir = new THREE.Vector3();
     this.trails.forEach((t, k) => {
       t.acc += simDt;
       if (high && t.acc > 0.12) {
         t.acc = 0;
-        t.hist.unshift(ENGINES[k].clone().applyQuaternion(ac.quat).add(ac.pos));
+        t.hist.unshift(engines[k].clone().multiplyScalar(ac.mesh.scale.x).applyQuaternion(ac.quat).add(ac.mesh.position));
         if (t.hist.length > TRAIL_PTS) t.hist.pop();
       }
       if (!high && t.hist.length && t.acc > 0.12) { t.acc = 0; t.hist.pop(); }
@@ -220,7 +225,7 @@ export class SpeedFX {
       t.mesh.visible = n > 2;
       if (!t.mesh.visible) return;
       const pos = t.geo.attributes.position.array, col = t.geo.attributes.color.array;
-      const head = ENGINES[k].clone().applyQuaternion(ac.quat).add(ac.pos);
+      const head = engines[k].clone().multiplyScalar(ac.mesh.scale.x).applyQuaternion(ac.quat).add(ac.mesh.position);
       for (let i = 0; i < TRAIL_PTS; i++) {
         const p = i === 0 ? head : t.hist[Math.min(i, n - 1)];
         const q = t.hist[Math.min(i + 1, n - 1)] || p;

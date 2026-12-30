@@ -1,10 +1,10 @@
-import { readPlan, flightLink, postcard } from './flight-link.js?v=20261229121528';
-import { t, chapterText, badgeText, paintName } from './terminal-text.js?v=20261229121528';
-import { CHAPTERS } from './journeys.js?v=20261229121528';
-import { openPassport, showItinerary } from './passport.js?v=20261229121528';
-import { ORIGINS, DESTS } from './geo.js?v=20261229121528';
-import { progress, inSeason, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261229121528';
-import { GameAudio } from './audio.js?v=20261229121528';
+import { readPlan, flightLink, postcard } from './flight-link.js?v=20261230111635';
+import { t, chapterText, badgeText, paintName } from './terminal-text.js?v=20261230111635';
+import { CHAPTERS } from './journeys.js?v=20261230111635';
+import { openPassport, showItinerary } from './passport.js?v=20261230111635';
+import { ORIGINS, DESTS } from './geo.js?v=20261230111635';
+import { progress, inSeason, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261230111635';
+import { GameAudio } from './audio.js?v=20261230111635';
 
 const $ = (id) => document.getElementById(id);
 const menu = $('menu');
@@ -210,7 +210,7 @@ $('dailySummary').textContent = data.daily?.date === todayKey() ? t('最佳 ','B
 
 // 開啟停機坪或起飛時才載入 Three.js。兩個入口共用同一個場景。
 async function loadScene() {
-  game ??= await import('./main.js?v=20261229121528');
+  game ??= await import('./main.js?v=20261230111635');
   return game;
 }
 const previewBtn = $('previewBtn');

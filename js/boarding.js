@@ -1,8 +1,9 @@
 // 乘客登機：出發機場遠端停機位
 // 接駁巴士 → 登機梯車 → 左前門；地面有導引線、機位編號、安全錐，引導員揮棒，右側有行李輸送帶車、行李拖車與空廚車
 import * as THREE from 'three';
-import { runways, RUNWAY_Y } from './world.js?v=20261229121528';
-import { GEAR_H } from './aircraft.js?v=20261229121528';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { runways, RUNWAY_Y } from './world.js?v=20261230111635';
+import { GEAR_H } from './aircraft.js?v=20261230111635';
 
 const WALKERS = 30;
 const APRON = 1.62;                         // 停機坪地面高度
@@ -55,47 +56,139 @@ export class Boarding {
     }
     for (const dz of [-0.9, 0.9]) add(new THREE.BoxGeometry(0.9, 0.3, 0.35), yellow, 0, 0.15, -14 * sc + dz);
 
+    // Combine fixed vehicles into a single vertex-coloured mesh. Local
+    // coordinates keep thin window frames steady far from the world origin.
+    const vehicles = [], paint = new THREE.Color();
+    const ivory=0xe9edf0, tyre=0x171c24, steel=0x748391, chrome=0xc8d5dd;
+    const teal=0x007866, gold=0xf5ae24, tint=0x21384a, glint=0x58788a;
+    function piece(g, color, x, y, z) {
+      g.translate(x,y,z);
+      const data = new Float32Array(g.attributes.position.count*3);
+      paint.set(color);
+      for(let i=0;i<data.length;i+=3) paint.toArray(data,i);
+      g.setAttribute('color',new THREE.BufferAttribute(data,3));
+      vehicles.push(g);
+    }
+    function panel(x,y,z,w,h,d,color,r=0,angle=0) {
+      const n=r ? 3 : 1;
+      const g=new THREE.BoxGeometry(w,h,d,n,n,n);
+      if(r) {
+        // Bevel painted edges while retaining broad flat faces.
+        const pos=g.attributes.position, normal=g.attributes.normal;
+        const p=new THREE.Vector3(), offset=new THREE.Vector3();
+        const bounds=new THREE.Vector3(w/2-r,h/2-r,d/2-r);
+        const min=bounds.clone().negate();
+        for(let i=0;i<pos.count;i++){
+          p.fromBufferAttribute(pos,i);
+          offset.copy(p).clamp(min,bounds);
+          p.sub(offset).normalize();
+          normal.setXYZ(i,p.x,p.y,p.z);
+          p.multiplyScalar(r).add(offset);
+          pos.setXYZ(i,p.x,p.y,p.z);
+        }
+      }
+      if(angle) g.rotateZ(angle);
+      piece(g,color,x,y,z);
+    }
+    function wheels(x,z,span,r,acrossX=true) {
+      for(const side of [-1,1]){
+        for (const [radius,width,shift,color] of [[1,.63,0,tyre],[.63,.1,.31,steel],[.49,.08,.37,chrome],[.23,.08,.42,0x45505e]]) {
+          const g=new THREE.CylinderGeometry(radius*r,radius*r,width*r,16);
+          if(acrossX) g.rotateZ(Math.PI/2); else g.rotateX(Math.PI/2);
+          const d=side*(span+shift*r);
+          piece(g,color,x+(acrossX?d:0),r,z+(acrossX?0:d));
+        }
+      }
+    }
+
     // ── 登機梯車（左前門）──
     const doorX = -2.05 * sc, doorZ = -13.6 * sc, sill = 3.1 * sc;
     this.door = W(doorX, sill + 0.9, doorZ);
     const topX = doorX - 1.85, botX = topX - sill * 2.42, steps = Math.max(6, Math.round(sill / 0.22));
-    add(new THREE.BoxGeometry(1.6, 0.12, 2.2), grey, (doorX + topX) / 2 - 0.3, sill, doorZ);            // 頂部平台
-    for (let i = 0; i < steps; i++) {                                                                // 一階一階的樓梯
-      const f = (i + 0.5) / steps;
-      add(new THREE.BoxGeometry(0.55, 0.06, 1.7), grey, topX + (botX - topX) * f, sill * (1 - f), doorZ);
+    const rise=Math.atan2(sill,topX-botX), mid=(topX+botX)/2, len=Math.hypot(topX-botX,sill);
+    panel((doorX+topX)/2,sill,doorZ,1.85,.13,2.14,steel);
+    for(let i=0;i<steps;i++){
+      const f=(i+.5)/steps, x=botX+(topX-botX)*f;
+      panel(x,sill*f,doorZ,(topX-botX)/steps,.1,1.86,steel);
+      panel(x-.23,sill*f+.05,doorZ,.08,.03,1.86,gold);
     }
-    const len = Math.hypot(topX - botX, sill);
-    for (const dz of [-0.95, 0.95]) {
-      const side = add(new THREE.BoxGeometry(len, 0.35, 0.08), white, (topX + botX) / 2, sill / 2 + 0.1, doorZ + dz);
-      side.rotateZ(Math.atan2(sill, topX - botX) * -1);
-      const rail = add(new THREE.CylinderGeometry(0.04, 0.04, len, 6), white, (topX + botX) / 2, sill / 2 + 1.05, doorZ + dz);
-      rail.rotation.order = 'YXZ'; rail.rotation.z = Math.PI / 2 - Math.atan2(sill, botX - topX);
-      for (let k = 0; k <= 4; k++) { const f = k / 4; add(new THREE.CylinderGeometry(0.03, 0.03, 1, 5), white, topX + (botX - topX) * f, sill * (1 - f) + 0.6, doorZ + dz); }
+    for(const side of [-1,1]){
+      const z=doorZ+side*.96;
+      panel(mid,sill/2+.13,z,len,.41,.1,ivory,0,rise);
+      panel(mid,sill/2+.06,z+side*.06,len,.115,.04,teal,0,rise);
+      panel(mid,sill/2+1.1,z,len,.08,.08,chrome,0,rise);
+      panel(mid,sill/2+.68,z,len,.048,.048,steel,0,rise);
+      for(let k=0;k<=6;k++) panel(botX+(topX-botX)*k/6,sill*k/6+.66,z,.065,.9,.065,chrome);
+      for(const x of [topX,doorX-.44]) panel(x,sill+.52,z,.075,1.04,.075,steel);
+      panel(topX+.72,sill+.54,z,1.45,.9,.1,ivory);
+      panel(topX+.72,sill+1.05,z,1.45,.08,.12,gold);
+      // Hydraulic supports beneath the stair stringers.
+      const lift=sill*.8-.62;
+      panel(mid+.7,.62+lift/2,doorZ+side*.77,.16,Math.hypot(1.5,lift),.16,steel,0,-Math.atan2(1.5,lift));
     }
-    add(new THREE.BoxGeometry(2.2, 0.08, 2.6), white, topX + 0.2, sill + 2.3, doorZ);                    // 頂棚
-    for (const dz of [-1.1, 1.1]) add(new THREE.BoxGeometry(0.08, 2.3, 0.08), white, topX + 0.9, sill + 1.15, doorZ + dz);
-    add(new THREE.BoxGeometry(Math.abs(botX - topX) + 1, 0.7, 2.4), yellow, (botX + topX) / 2, 0.75, doorZ);          // 車架
-    add(new THREE.BoxGeometry(2.2, 1.9, 2.4), white, botX - 2.3, 1.2, doorZ);                                     // 車頭
-    add(new THREE.BoxGeometry(1.3, 0.8, 2.42), glass, botX - 2.8, 1.7, doorZ);
-    const wheel = new THREE.CylinderGeometry(0.42, 0.42, 0.3, 14); wheel.rotateX(Math.PI / 2);
-    for (const x of [topX - 2, botX - 1.2]) for (const dz of [-1.2, 1.2]) add(wheel, dark, x, 0.42, doorZ + dz, Math.PI / 2);
+    // Keep the foot of the stairs and path from the bus clear.
+    const chassis=topX-botX;
+    panel(mid+1.17,.46,doorZ,chassis-1.5,.32,2.2,tyre,.09);
+    panel(mid+1.17,.68,doorZ,chassis-1.45,.34,2.22,gold,.09);
+    panel(topX-.35,1,doorZ,1.72,.6,2.15,ivory,.09);
+    for (const x of [topX-.7,botX+2.1]) wheels(x,doorZ,1.08,.42,false);
+    const cabX=botX+1.12, cabZ=doorZ+1.73;
+    panel(cabX,.63,cabZ,2,.8,1.34,ivory,.15);
+    panel(cabX,1.48,cabZ,1.88,1.02,1.28,tint,.16);
+    panel(cabX,2.03,cabZ,1.97,.17,1.38,ivory,.08);
+    panel(cabX,.31,cabZ,2.12,.2,1.38,tyre,.06);
+    panel(cabX,1.81,cabZ+.641,1.51,.13,.015,glint);
+    panel(cabX+.1,1.46,cabZ+.647,.08,.93,.035,ivory);
+    panel(cabX-.12,2.18,cabZ,.24,.16,.26,0xff8214,.07);
+    panel(cabX,.83,cabZ+.67,1.88,.11,.04,teal);
+    for(const side of [-1,1]){
+      panel(cabX+side*.83,1.46,cabZ+.61,.11,1.07,.08,ivory);
+      panel(cabX-.99,.66,cabZ+side*.43,.09,.2,.31,0xffedb8);
+    }
+    wheels(cabX+.26,cabZ,.6,.33,false);
 
-    // ── 接駁巴士（側面有「資安航空」字樣）──
-    const busTex = canvasTex(1024, 256, (g, w, h) => {
-      const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#078977'); gr.addColorStop(1, '#004c48');
-      g.fillStyle = gr; g.fillRect(0, 0, w, h);
-      g.fillStyle = '#1b2b3d'; g.fillRect(30, 40, w - 60, 90);                               // 車窗帶
-      g.fillStyle = 'rgba(255,255,255,0.18)'; for (let x = 60; x < w - 60; x += 120) g.fillRect(x, 44, 50, 20);
-      g.fillStyle = '#d7dee8'; g.fillRect(330, 40, 90, 200); g.fillRect(700, 40, 90, 200);   // 車門
-      g.fillStyle = '#1b2b3d'; g.fillRect(345, 55, 25, 170); g.fillRect(380, 55, 25, 170); g.fillRect(715, 55, 25, 170); g.fillRect(750, 55, 25, 170);
-      g.fillStyle = '#fff'; g.font = 'bold 44px -apple-system, "PingFang TC", sans-serif'; g.fillText('資安航空 SecTools Airlines', 60, 190);
-    });
-    const busMat = new THREE.MeshLambertMaterial({ map: busTex });
-    const busEnd = lam(0x00675e);
+    // ── 機坪巴士 ──
     const bx = botX - 18, bz = doorZ + 6.5;
-    const bus = add(new THREE.BoxGeometry(2.6, 3.0, 12.5), [busMat, busMat, lam(0xdfe3e8), dark, busEnd, busEnd], bx, 1.85, bz);
-    void bus;
-    for (const z of [-4, 3.8]) for (const dx of [-1.3, 1.3]) add(wheel, dark, bx + dx, 0.45, bz + z, Math.PI / 2);
+    const bus=(x,y,z,w,h,d,c,r)=>panel(bx+x,y,bz+z,w,h,d,c,r);
+    bus(0,.9,0,2.62,1.24,12.5,0x036959,.16);
+    bus(0,1.39,0,2.65,.15,12.45,0xf2ac49,.07);
+    bus(0,2.25,0,2.61,1.6,12.4,tint,.18);
+    bus(0,3.12,0,2.71,.29,12.52,ivory,.14);
+    bus(0,3.34,.34,1.93,.24,4.6,chrome,.11);
+    for(let j=-4;j<=4;j++) bus(0,3.47,.31+j*.35,1.56,.03,.09,steel);
+    bus(0,.41,0,2.66,.19,12.55,tyre,.08);
+    bus(0,1.33,-6.26,2.28,.38,.08,0x122734);
+    for(let k=0;k<3;k++) bus(0,.91+k*.11,-6.26,1.35,.05,.04,0x132731);
+    for(const side of [-1,1]){
+      const x=side*1.31;
+      for(let i=0;i<9;i++){
+        const z=-5.43+i*1.35;
+        bus(x,2.25,z,.04,1.47,.092,0x0d2028);
+        bus(x,2.71,z+.59,.035,.24,1.17,glint);
+      }
+      for(const z of [-2.2,4.28]){
+        bus(x,1.66,z,.064,2.62,1.35,ivory);
+        for(const gap of [-.31,.31]) bus(x*1.03,1.73,z+gap,.05,2.36,.54,tyre);
+        bus(x*1.05,.4,z,.15,.09,1.38,steel);
+      }
+      bus(x*.86,2.13,-6.142,.11,1.52,.13,ivory);
+      bus(x,2.8,-6.04,.66,.07,.09,tyre);
+      bus(x*1.2,2.61,-6.04,.17,.48,.24,tyre,.07);
+      bus(x*.77,.83,-6.25,.48,.22,.07,0xffecc9);
+      bus(x*.86,.83,6.25,.23,.58,.07,0xcb3a28);
+      bus(x*.81,1.08,-6.24,.34,.08,.06,0xf78b28);
+    }
+    for(const z of [-4.37,3]) wheels(bx,bz+z,1.24,.49);
+    const decal=(text,w,h,x,y,z,angle,color,bg)=>{
+      const map=canvasTex(512,96,(ctx)=>{
+        ctx.fillStyle=bg; ctx.fillRect(0,0,512,96);
+        ctx.fillStyle=color; ctx.font='bold 63px -apple-system, "PingFang TC", sans-serif';
+        ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(text,256,51,492);
+      });
+      add(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map}),x,y,z,angle);
+    };
+    for(const side of [-1,1]) decal('資安航空  SecTools Airlines',4.48,.62,bx+side*1.32,.98,bz+.84,side*Math.PI/2,'#fff','#036959');
+    decal('A5  •  SHUTTLE',2.13,.41,bx,2.77,bz-6.213,Math.PI,'#ffbf49','#101f28');
     const busDoor = W(bx + 1.6, 0, bz - 2.2);
 
     // ── 右側：行李輸送帶車、行李拖車隊、空廚車 ──
@@ -121,6 +214,23 @@ export class Boarding {
     add(new THREE.BoxGeometry(2.4, 1.8, 2), white, cx, 1.1, cz - 4);
     add(new THREE.BoxGeometry(2.42, 0.7, 1.2), glass, cx, 1.5, cz - 4.7);
 
+    panel(cx,.42,cz-5.08,2.44,.2,.25,tyre,.07);
+    panel(cx,.81,cz-5.01,1.12,.41,.09,steel,.04);
+    for(const side of [-1,1]){
+      panel(cx+side*.81,.81,cz-5.04,.42,.19,.1,0xffdf85);
+      panel(cx+side*1.23,1.46,cz-4.37,.06,.82,.08,ivory);
+    }
+    panel(cx,.6,cz-1.3,2.33,.4,7.4,tyre,.09);
+    panel(cx,3.6*sc-.78,cz,2.64,.38,5.02,teal);
+    panel(cx,3.6*sc-.49,cz,2.64,.11,5.02,gold);
+    for(const z of [cz-4.16,cz+1.38]) wheels(cx,z,1.15,.43);
+    for(const z of [4*sc-.8,4*sc+.8]) wheels(14*sc,z,.8,.32);
+    for(let k=0;k<3;k++) for(const dz of [-1,1]) wheels(14*sc,8*sc+k*4.2+dz,.84,.26);
+    for(const x of [holdX+2.25,holdX+6]) wheels(x,holdZ,.87,.31,false);
+    const fixed=add(mergeGeometries(vehicles),new THREE.MeshLambertMaterial({vertexColors:true}),0,0,0);
+    fixed.receiveShadow=true;
+    for(const g of vehicles) g.dispose();
+
     // ── 照明燈塔 ──
     const glowTex = canvasTex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
     this.lamps = [];
@@ -128,7 +238,7 @@ export class Boarding {
       add(new THREE.CylinderGeometry(0.3, 0.45, 26, 8), grey, x, 13, z);
       add(new THREE.BoxGeometry(3, 0.8, 1.2), dark, x, 26, z);
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xfff1c9, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-      s.scale.setScalar(14); s.position.copy(W(x, 25.6, z)); this.group.add(s); this.lamps.push(s);
+      s.visible=false; s.material.opacity=.54; s.scale.setScalar(8); s.position.copy(W(x, 25.6, z)); this.group.add(s); this.lamps.push(s);
     }
 
     // ── 引導員（揮紅色指揮棒）──
@@ -144,7 +254,7 @@ export class Boarding {
         const arm = new THREE.Group(); arm.position.set(side * 0.3, 1.45, 0);
         const a = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.6, 0.11), vest); a.position.y = 0.28; arm.add(a);
         const wand = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.55, 6), new THREE.MeshBasicMaterial({ color: 0xff3b30 })); wand.position.y = 0.8; arm.add(wand);
-        const wg = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xff3b30, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); wg.scale.setScalar(1.2); wg.position.y = 0.85; arm.add(wg);
+        const wg = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xff3b30, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); wg.scale.setScalar(.6); wg.material.opacity=.6; wg.position.y = 0.85; arm.add(wg);
         p.add(arm); arms.push({ arm, side });
       }
       p.scale.setScalar(1.15);

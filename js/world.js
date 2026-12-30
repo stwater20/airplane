@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { canopy, controlTower } from './structures.js?v=20261229121528';
-import { cover, halo, snowy } from './snow.js?v=20261229121528';
-import { COASTLINES, MOUNTAINS, AIRPORTS, toWorld } from './geo.js?v=20261229121528';
+import { canopy, controlTower } from './structures.js?v=20261230111635';
+import { airfieldDetail, airfieldMaterials } from './airfield-detail.js?v=20261230111635';
+import { cover, snowy } from './snow.js?v=20261230111635';
+import { COASTLINES, MOUNTAINS, AIRPORTS, toWorld } from './geo.js?v=20261230111635';
 
 export const RUNWAY_Y = 2.0;      // 跑道表面高度
 const LAND_Y = 1.0;
@@ -82,10 +83,10 @@ function speckle(g, w, h, n, alpha) {
     g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2);
   }
 }
-// 水泥停機坪：每格 25m 的接縫、深淺不一、油漬
+// 水泥停機坪：每格 8m 的接縫、深淺不一、油漬
 const concreteTex = () => canvasTexture(512, 512, (g, w, h) => {
   for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
-    const v = 150 + Math.random() * 22; g.fillStyle = `rgb(${v},${v},${v - 4})`; g.fillRect(i * 128, j * 128, 128, 128);
+    const v = 142 + Math.random() * 15; g.fillStyle = `rgb(${v},${v},${v - 4})`; g.fillRect(i * 128, j * 128, 128, 128);
   }
   speckle(g, w, h, 9000, 0.12);
   for (let k = 0; k < 7; k++) {
@@ -93,7 +94,7 @@ const concreteTex = () => canvasTexture(512, 512, (g, w, h) => {
     const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(40,38,34,0.28)'); gr.addColorStop(1, 'rgba(40,38,34,0)');
     g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
   }
-  g.fillStyle = 'rgba(70,70,68,0.7)';
+  g.fillStyle = 'rgba(55,54,52,0.58)';
   for (let k = 0; k <= 4; k++) { g.fillRect(k * 128 - 1, 0, 2, h); g.fillRect(0, k * 128 - 1, w, 2); }
 });
 // 草地：割草條紋＋深淺斑塊
@@ -107,13 +108,6 @@ const grassTex = () => canvasTexture(512, 512, (g, w, h) => {
     g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
   }
   speckle(g, w, h, 14000, 0.15);
-});
-// 滑行道柏油：黃色中心線
-const taxiTex = () => canvasTexture(128, 512, (g, w, h) => {
-  g.fillStyle = '#46474a'; g.fillRect(0, 0, w, h);
-  speckle(g, w, h, 3000, 0.1);
-  g.fillStyle = '#e8b81c'; g.fillRect(w / 2 - 3, 0, 6, h);
-  g.fillStyle = 'rgba(232,184,28,0.9)'; g.fillRect(4, 0, 3, h); g.fillRect(w - 7, 0, 3, h);
 });
 // 航廈玻璃帷幕：橫向玻璃帶、窗框、反光
 const facadeTex = () => canvasTexture(512, 256, (g, w, h) => {
@@ -134,97 +128,64 @@ function scaleUV(geo, sx, sy) {
   return geo;
 }
 
-function runwayTexture(lengthM, widthM, labels) {
-  const W = 128, H = 2048;
-  const c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const g = c.getContext('2d');
-  g.fillStyle = '#3a3a3d';
-  g.fillRect(0, 0, W, H);
-  // 雜訊
-  for (let i = 0; i < 4000; i++) {
-    g.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,255,255'},0.06)`;
-    g.fillRect(Math.random() * W, Math.random() * H, 2, 2);
-  }
-  const pxPerM = H / lengthM;
-  g.fillStyle = '#e8e8e8';
-  // 中心線
-  for (let y = 80 * pxPerM; y < H - 80 * pxPerM; y += 50 * pxPerM) g.fillRect(W / 2 - 1.5, y, 3, 30 * pxPerM);
-  // 邊線
-  g.fillRect(3, 0, 2, H); g.fillRect(W - 5, 0, 2, H);
-  // 兩端
-  for (const end of [0, 1]) {
-    const y0 = end ? H - 6 - 45 * pxPerM : 6;
-    for (let s = 0; s < 8; s++) {
-      const x = 10 + s * 7 + (s >= 4 ? 18 : 0);
-      g.fillRect(x, y0, 4, 45 * pxPerM);
-    }
-    // 瞄準點（兩條粗白塊）
-    const yz = end ? H - 400 * pxPerM - 60 * pxPerM : 400 * pxPerM;
-    g.fillRect(26, yz, 16, 60 * pxPerM);
-    g.fillRect(W - 42, yz, 16, 60 * pxPerM);
-    // 著陸區標線：150m 起每 150m 一組（3、2、2、1 條）
-    [[150, 3], [300, 2], [550, 2], [700, 1], [850, 1]].forEach(([d, n]) => {
-      const y = end ? H - (d + 22) * pxPerM : d * pxPerM;
-      for (let k = 0; k < n; k++) { g.fillRect(14 + k * 7, y, 4, 22 * pxPerM); g.fillRect(W - 18 - k * 7, y, 4, 22 * pxPerM); }
-    });
-    // 輪胎磨痕
-    for (let k = 0; k < 70; k++) {
-      const d = 250 + Math.random() * 650, y = end ? H - d * pxPerM : d * pxPerM;
-      g.fillStyle = `rgba(15,15,15,${0.08 + Math.random() * 0.12})`;
-      g.fillRect(W / 2 - 22 + Math.random() * 44, y, 2 + Math.random() * 3, (8 + Math.random() * 30) * pxPerM);
-    }
-    g.fillStyle = '#e8e8e8';
-  }
-  // 跑道號碼
-  g.font = 'bold 34px sans-serif';
-  g.textAlign = 'center';
-  g.save(); g.translate(W / 2, H - 70 * pxPerM - 4); g.fillText(labels[0], 0, 0); g.restore();
-  g.save(); g.translate(W / 2, 70 * pxPerM + 4); g.rotate(Math.PI); g.fillText(labels[1], 0, 0); g.restore();
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 16;
-  return tex;
-}
-
-// 將四組雲的輪廓和明暗放在同一張紋理，所有雲只需一次繪製。
+// Bake sunlit edges and self-shadowing into four cloud shapes. R is luminance,
+// G is rim light, B is the diffuse noise field also sampled by the cirrus layer.
 function cumulus() {
   const canvas = document.createElement('canvas');
-  canvas.width = 1024; canvas.height = 512;
-  const g = canvas.getContext('2d');
-  // 先疊出整朵雲的密度，最後才統一打光，避免每團水氣都各自帶一圈亮邊。
-  for (let cloud = 0; cloud < 4; cloud++) {
-    g.save();
-    g.translate((cloud % 2) * 512, Math.floor(cloud / 2) * 256);
-    for (let i = 0; i < 150; i++) {
-      const u = Math.random(), x = 45 + u * 422;
-      const envelope = Math.sin(u * Math.PI) * (.64 + .33 * Math.sin(x * .033 + cloud * 2));
-      const y = 179 - (30 + Math.random() * 80) * envelope + Math.random() * 18;
-      const r = 8 + Math.random() * 27 + 29 * envelope;
-      const gradient = g.createRadialGradient(x, y, 0, x, y, r);
-      gradient.addColorStop(0, '#ffffffa6');
-      gradient.addColorStop(.54, '#ffffff62');
-      gradient.addColorStop(1, '#ffffff00');
-      g.fillStyle = gradient;
-      g.fillRect(x-r, y-r, r*2, r*2);
+  const W=canvas.width=1024, H=canvas.height=512;
+  const g=canvas.getContext('2d');
+  let seed=22079;
+  const random=()=> (seed=seed*16807%2147483647)/2147483647;
+  for (let i=0; i<4; i++) {
+    g.save(); g.translate((i%2)*512, Math.floor(i/2)*256);
+    // Broad updrafts and small clusters have independent profiles.
+    for (let j=0; j<92; j++) {
+      const t=random(), x=51+t*410;
+      const column=Math.sin(t*Math.PI)*(.56+.28*Math.cos(t*14+i*2)+.16*Math.sin(t*27+i));
+      const y=176+random()*25-(46+random()*73)*column;
+      const r=15+random()*34+32*column;
+      const gradient=g.createRadialGradient(x,y,0,x,y,r);
+      gradient.addColorStop(0,'#ffffffbd'); gradient.addColorStop(.45,'#ffffff80');
+      gradient.addColorStop(1,'#ffffff00');
+      g.fillStyle=gradient;
+      g.fillRect(x-r,y-r,r*2,r*2);
     }
     g.restore();
   }
-  const img = g.getImageData(0, 0, canvas.width, canvas.height);
-  const grain = fbmTexture(128, [[0,0],[1,0xffffff]], 54);
-  const noise = grain.image.getContext('2d').getImageData(0,0,128,128).data;
-  for (let y=0; y<canvas.height; y++) for (let x=0; x<canvas.width; x++) {
-    const k = (y * canvas.width + x) * 4;
-    const density = img.data[k+3] / 255;
-    if (!density) continue;
-    const n = noise[((y % 128) * 128 + x % 128) * 4] / 255 - .5;
-    const altitude = (185 - y % 256) / 93;
-    img.data[k] = 179 + altitude * 66 + 37 * n + 14 * (1-density);
-    img.data[k+3] = 255 * THREE.MathUtils.smoothstep(density + .48*n, .14, .86);
+  const img=g.getImageData(0,0,W,H), data=img.data;
+  const grain=fbmTexture(256,[[0,0],[1,0xffffff]],54);
+  const noise=grain.image.getContext('2d').getImageData(0,0,256,256).data;
+  const field=(x,y)=>noise[(((y&255)<<8)+(x&255))*4]/255-.49;
+  const density=new Float32Array(W*H);
+  for (let y=0; y<H; y++) for (let x=0; x<W; x++) {
+    const k=y*W+x, u=x%512, v=y%256;
+    const n=field(x,y)+.54*field(3*x,3*y)+.29*field(7*x,7*y);
+    const xx=x+Math.round(40*field(y,x)+8*field(4*y,4*x));
+    const yy=y+Math.round(30*n);
+    const edge=Math.min(1,u/40,(512-u)/40,v/30,(256-v)/38);
+    const cloud=(data[(yy*W+xx)*4+3] || 0)/255;
+    density[k]=Math.max(0,(cloud*(.96+n*.76)+n*.36)*edge);
+    data[4*k+2]=255*(.49+n*.78);
+  }
+  for (let y=0; y<H; y++) for(let x=0; x<W; x++) {
+    const k=y*W+x, d=density[k];
+    const light=.17*(density[k-W*5-2]||0)+.36*(density[k-W*17-6]||0)+.47*(density[k-W*36-13]||0);
+    const rim=Math.max(0,d-light);
+    data[4*k]=255*(.49 + .0026*(170-y%256) + .51*rim - .18*light + .28*field(x,y));
+    data[4*k+1]=255*rim;
+    data[4*k+3]=255*THREE.MathUtils.smoothstep(d,.115,1.08);
   }
   grain.dispose();
-  g.putImageData(img,0,0);
-  return new THREE.CanvasTexture(canvas);
+  // Preserve the noise field even where the cloud is fully transparent.
+  // A canvas round-trip would premultiply it by the opacity.
+  const map=new THREE.DataTexture(new Uint8Array(data.buffer),W,H);
+  map.flipY=true;
+  map.generateMipmaps=true;
+  map.minFilter=THREE.LinearMipmapLinearFilter;
+  map.magFilter=THREE.LinearFilter;
+  map.needsUpdate=true;
+  map.wrapS=map.wrapT=THREE.RepeatWrapping;
+  return map;
 }
 
 // 手工地形（真實地形載入失敗時的備援）
@@ -243,16 +204,21 @@ export function buildWorld(scene) {
   scene.add(sun.target);
 
   // 天空穹頂：漸層＋太陽光暈＋夜晚星空
+  const vapor = cumulus();
+  const drift = { value: 0 };
   const skyGeo = new THREE.SphereGeometry(1000, 48, 24);
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: {
+      vapor: { value: vapor }, drift, haze: { value: scene.fog.color },
       top: { value: new THREE.Color() }, bottom: { value: new THREE.Color() },
       sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() },
       sunSize: { value: 1 }, stars: { value: 0 },
     },
     vertexShader: 'varying vec3 vP; void main(){ vP = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = p.xyww; }',
     fragmentShader: `
+      uniform sampler2D vapor; uniform float drift;
+      uniform vec3 haze;
       uniform vec3 top, bottom, sunDir, sunCol; uniform float sunSize, stars; varying vec3 vP;
       float hash(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
       void main(){
@@ -261,6 +227,11 @@ export function buildWorld(scene) {
         vec3 col = mix(bottom, top, pow(h, 0.37));
         if (d.y < 0.0) col = mix(bottom, bottom * 0.7, clamp(-d.y * 4.0, 0.0, 1.0));
         float s = max(dot(d, sunDir), 0.0);
+        // High ice clouds stretch with the upper wind, above the cumulus banks.
+        vec2 uv = d.xz * vec2(.14,.35) / (.17+h) + cameraPosition.xz/155000. - vec2(drift/155000.,0.);
+        float wisp = texture2D(vapor,uv).b * .68 + texture2D(vapor,uv*2.55+vec2(.24,.11)).b * .32;
+        float veil = smoothstep(.48,.84,wisp) * smoothstep(.01,.22,h) * (1.-stars);
+        col = mix(col, mix(bottom,sunCol,.52), veil * (.38 + .14*s));
         col += sunCol * (pow(s, 6.0) * 0.18 + pow(s, 60.0) * 0.45) * sunSize;
         col += sunCol * smoothstep(0.99955, 0.9998, s) * 4.0 * min(1.,sunSize * 2.);
         float dusk = smoothstep(1.,1.75,sunSize);
@@ -274,6 +245,8 @@ export function buildWorld(scene) {
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
+        // Terrain and sea already fade to the fog colour in display space.
+        gl_FragColor.rgb = mix(linearToOutputTexel(vec4(haze,1.)).rgb,gl_FragColor.rgb,smoothstep(.001,.092,d.y));
       }`,
   });
   const sky = new THREE.Mesh(skyGeo, skyMat);
@@ -408,11 +381,10 @@ export function buildWorld(scene) {
   const airfields=[];
   const grassMat = snowy(new THREE.MeshLambertMaterial({ map: grassTex() }), .96);
   const apronMat = snowy(new THREE.MeshLambertMaterial({ map: concreteTex() }), .42);
-  const taxiMat = snowy(new THREE.MeshLambertMaterial({ map: taxiTex() }), .22);
+  const airfieldMats = airfieldMaterials();
   const facade = facadeTex();
   const roofMat = snowy(new THREE.MeshLambertMaterial({ color: 0x8f969f }));
-  const lights = { w: [], r: [], g: [], b: [] };
-  const addLight = (kind, x, y, z, sc = 1) => lights[kind].push([x, y, z, sc]);
+  const runwayGlows = [];
   for (const [code, ap] of Object.entries(AIRPORTS)) {
     for (const [rwIndex, rw] of ap.runways.entries()) {
       const c = toWorld(rw.lon, rw.lat);
@@ -432,40 +404,15 @@ export function buildWorld(scene) {
 
       let [a, b] = rw.id.split('/');
       if (Math.abs(((parseInt(a, 10) * 10 - rw.heading + 540) % 360) - 180) > 90) [a, b] = [b, a];
-      const tex = runwayTexture(rw.length, rw.width, [a, b]);
-      const strip = new THREE.Mesh(new THREE.PlaneGeometry(rw.width, rw.length), snowy(new THREE.MeshLambertMaterial({ map: tex }), .1));
-      strip.rotation.set(-Math.PI / 2, 0, rot);
-      strip.position.set(c.x, RUNWAY_Y, c.z);
-      strip.receiveShadow = true;
-      field.add(strip);
-      // 跑道肩（淺色鋪面）
-      const shoulder = new THREE.Mesh(new THREE.PlaneGeometry(rw.width + 16, rw.length + 60), snowy(new THREE.MeshLambertMaterial({ color: 0x8a8b86 }), .7));
-      shoulder.rotation.set(-Math.PI / 2, 0, rot);
-      shoulder.position.set(c.x, RUNWAY_Y - 0.15, c.z);
-      shoulder.receiveShadow = true;
-      field.add(shoulder);
+      runwayGlows.push(airfieldDetail(field, rw, [a, b], c, rot, RUNWAY_Y, airfieldMats, code));
 
       // 機坪與航廈
       const px = -dirZ, pz = dirX; // 右側法向
-      const apron = new THREE.Mesh(scaleUV(new THREE.PlaneGeometry(400, rw.length * 0.5), 400 / 100, rw.length * 0.5 / 100), apronMat);
+      const apron = new THREE.Mesh(scaleUV(new THREE.PlaneGeometry(400, rw.length * .5 + 110), 400 / 32, (rw.length * .5 + 110) / 32), apronMat);
       apron.rotation.set(-Math.PI / 2, 0, rot);
       apron.position.set(c.x + px * 350, LAND_Y + 0.6, c.z + pz * 350);
       apron.receiveShadow = true;
       field.add(apron);
-      // 滑行道：從跑道連到停機坪（三條），加上停止線
-      for (const f of [-0.36, 0, 0.36]) {
-        const tl = 150 - (rw.width / 2 + 4);
-        const tw = new THREE.Mesh(scaleUV(new THREE.PlaneGeometry(23, tl), 1, tl / 40), taxiMat);
-        tw.rotation.set(-Math.PI / 2, 0, rot + Math.PI / 2);
-        const sAl = f * rw.length, mid = rw.width / 2 + 4 + tl / 2;
-        tw.position.set(c.x + dirX * sAl + px * mid, LAND_Y + 0.75, c.z + dirZ * sAl + pz * mid);
-        tw.receiveShadow = true;
-        field.add(tw);
-        for (let k = 0; k <= tl; k += 30) for (const side of [-1, 1]) {
-          const lx = c.x + dirX * (sAl + side * 13) + px * (rw.width / 2 + 4 + k), lz = c.z + dirZ * (sAl + side * 13) + pz * (rw.width / 2 + 4 + k);
-          addLight('b', lx, LAND_Y + 1.1, lz, 0.7);
-        }
-      }
       // 航廈：玻璃帷幕＋屋頂
       const tL = rw.length * 0.48;
       const fTex = facade.clone(); fTex.repeat.set(tL / 60, 1); fTex.needsUpdate = true;
@@ -481,43 +428,15 @@ export function buildWorld(scene) {
       tower.position.set(c.x + px * 520 + dirX * rw.length * 0.25, 0, c.z + pz * 520 + dirZ * rw.length * 0.25);
       field.add(tower);
 
-      // 跑道燈與進場燈
       const halfLen = rw.length / 2, halfWid = rw.width / 2;
-      for (let s = -halfLen; s <= halfLen; s += 60) {
-        for (const side of [-1, 1]) {
-          addLight('w', c.x + dirX * s + px * side * (halfWid + 2), RUNWAY_Y + 0.8, c.z + dirZ * s + pz * side * (halfWid + 2));
-        }
-      }
-      for (const end of [-1, 1]) {
-        for (let k = -halfWid; k <= halfWid; k += 6) {
-          addLight(end < 0 ? 'g' : 'r', c.x + dirX * end * halfLen + px * k, RUNWAY_Y + 0.8, c.z + dirZ * end * halfLen + pz * k);
-        }
-        // 進場燈（延伸 900m）
-        for (let d = 30; d <= 900; d += 30) {
-          const s = end * (halfLen + d);
-          addLight('w', c.x + dirX * s, RUNWAY_Y + 3, c.z + dirZ * s, d % 150 === 0 ? 3.2 : 2);
-        }
-      }
       runways.push({ cx: c.x, cz: c.z, dirX, dirZ, halfLen, halfWid, lineUp:code === 'TSA' ? .92 : .45, heading: rw.heading, id: rw.id, airport: code, ils: rw.ils });
     }
   }
 
-  const bulb = new THREE.IcosahedronGeometry(0.42, 0);
-  const lightColors = { w: 0xffffee, r: 0xff3020, g: 0x30ff60, b: 0x3a7bff };
-  for (const [kind, list] of Object.entries(lights)) {
-    const im = new THREE.InstancedMesh(bulb, new THREE.MeshBasicMaterial({ color: lightColors[kind] }), list.length);
-    const mm = new THREE.Matrix4();
-    list.forEach(([x, y, z, sc], i) => im.setMatrixAt(i, mm.makeScale(sc, sc, sc).setPosition(x, y, z)));
-    scene.add(im);
-  }
-
-  const runwayGlow = halo(Object.entries(lights).flatMap(([kind, list]) => list.map(([x, y, z, sc]) => [x, y, z, lightColors[kind], kind === 'b' ? 5 : 7 + sc * 2])));
-  scene.add(runwayGlow);
-
   // 雲（Instanced billboard）
   // 讓雲層分布在飛機周圍，不用繪製整段航路上數千公里外的雲。
   const puffList = [];
-  const cloudCount = matchMedia('(pointer: coarse)').matches ? 64 : 98;
+  const cloudCount = matchMedia('(pointer: coarse)').matches ? 55 : 76;
   for (let i = 0; i < cloudCount; i++) {
     const cx = Math.random() * 100000, cz = Math.random() * 100000;
     const y = 2400 + Math.random() * 3200;
@@ -539,8 +458,9 @@ export function buildWorld(scene) {
       void main() {
         vUv = uv;
         float variant = floor(fract(instanceMatrix[3].y * .033) * 4.);
+        if(fract(instanceMatrix[3].z*.014)>.5) vUv.x=1.-vUv.x;
         vec2 tile = vec2(mod(variant, 2.), floor(variant * .5));
-        vUv = (clamp(uv,.012,.988) + tile) * .5;
+        vUv = (clamp(vUv,.012,.988) + tile) * .5;
         vec3 offset = instanceMatrix[3].xyz - cameraPosition;
         offset.xz = mod(offset.xz + vec2(drift,0.) + 50000., 100000.) - 50000.;
         float d = length(offset.xz);
@@ -549,7 +469,7 @@ export function buildWorld(scene) {
         if (cover < .001) { gl_Position = vec4(2.,2.,2.,1.); return; }
         vec4 mvPosition = viewMatrix * vec4(offset + cameraPosition, 1.);
         float sx = length(instanceMatrix[0].xyz);
-        mvPosition.xy += position.xy * vec2(sx, sx * (.26 + .24 * fract(instanceMatrix[3].x * .017)));
+        mvPosition.xy += position.xy * vec2(sx, sx * (.24 + .22 * fract(instanceMatrix[3].x * .017)));
         gl_Position = projectionMatrix * mvPosition;
         #include <logdepthbuf_vertex>
         #include <fog_vertex>
@@ -563,14 +483,15 @@ export function buildWorld(scene) {
       void main() {
         #include <logdepthbuf_fragment>
         vec4 c = texture2D(map, vUv);
-        vec3 col = mix(shade, lit, smoothstep(.65, 1., c.r));   // 雲底較暗、雲頂受光
-        gl_FragColor = vec4(col, c.a * cover * .85);
+        vec3 col = mix(shade, lit, smoothstep(.12, .93, c.r)) + lit * c.g * .38;
+        gl_FragColor = vec4(col, c.a * cover * .96);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #include <fog_fragment>
       }`,
   });
-  cloudMat.uniforms.map.value = cumulus();
+  cloudMat.uniforms.map.value = vapor;
+  cloudMat.uniforms.drift = drift;
   const clouds = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), cloudMat, puffList.length);
   const cm = new THREE.Matrix4();
   puffList.forEach(([x, y, z, sz], i) => clouds.setMatrixAt(i, cm.makeScale(sz, sz, sz).setPosition(x, y, z)));
@@ -579,11 +500,11 @@ export function buildWorld(scene) {
 
   const PRESETS = {
     day: { top: 0x0045b3, bottom: 0x87ccf4, fog: 0xb3d5ed, sunDir: [-0.5, 1, 0.3], sunCol: 0xfff1d6, sunI: 2.9, sunSize: 0.6,
-      hemiSky: 0xdfefff, hemiGround: 0x8ba6bf, hemiI: 1.65, deep: 0x00577c, lit: 0xffffff, shade: 0xb4c0d2, stars: 0, city: false, exposure: 1.0 },
+      hemiSky: 0xdfefff, hemiGround: 0x8ba6bf, hemiI: 1.65, deep: 0x00577c, lit: 0xffffff, shade: 0x869fbf, stars: 0, city: false, exposure: 1.0 },
     dawn: { top: 0x24386f, bottom: 0xffb27a, fog: 0xeaa985, sunDir: [0.85, 0.1, -0.5], sunCol: 0xffa860, sunI: 2.0, sunSize: 1.3,
       hemiSky: 0xffd2b0, hemiGround: 0x5a4a50, hemiI: 1.3, deep: 0x1a2440, lit: 0xffd3ad, shade: 0x8d6a86, stars: 0, city: true, exposure: 1.05 },
     sunset: { top: 0x393275, bottom: 0xffa27c, fog: 0xed9a78, sunDir: [-.98,.092,-.18], sunCol: 0xff9e56, sunI: 2.6, sunSize: 1.75,
-      hemiSky: 0xffd2bc, hemiGround: 0x564966, hemiI: 1.45, deep: 0x27365c, lit: 0xffe3b4, shade: 0xa36376, stars: .06, city: true, exposure: 1.05 },
+      hemiSky: 0xffd2bc, hemiGround: 0x564966, hemiI: 1.45, deep: 0x27365c, lit: 0xffe3b4, shade: 0x775578, stars: .06, city: true, exposure: 1.05 },
     night: { top: 0x01030b, bottom: 0x0c1834, fog: 0x0b1530, sunDir: [-0.3, 0.55, -0.6], sunCol: 0x9fb4ff, sunI: 0.55, sunSize: 0.25,
       hemiSky: 0x9fbae2, hemiGround: 0x283455, hemiI: 0.8, deep: 0x040a18, lit: 0x39436a, shade: 0x161c33, stars: 1, city: true, exposure: 1.25 },
   };
@@ -593,6 +514,7 @@ export function buildWorld(scene) {
     sunset: { top:0x20366a, bottom:0xd8a297, fog:0xc39ca3, hemi:0xb2c4ef, ground:0x7788b4, sun:.5, lit:0xf2c3b3, shade:0x66729f, sea:0x2b4069 },
     night: { top:0x050b1b, bottom:0x1b2a49, fog:0x152240, hemi:0xa2b9ea, ground:0x3b4b70, sun:.9, lit:0x4a5880, shade:0x1c2645, sea:0x081226 },
   };
+  let skyTime = 0;
   const env = {
     sun, sky, sunDir: new THREE.Vector3(-0.5, 1, 0.3).normalize(), exposure: 1, mode: 'day',
     setTime(mode, rainLevel = this.weather === 'rain' ? 1 : 0, snowLevel = this.weather === 'snow' ? 1 : 0) {
@@ -610,8 +532,11 @@ export function buildWorld(scene) {
       seaMat.uniforms.deep.value.set(P.deep); seaMat.uniforms.skyCol.value.set(P.bottom);
       seaMat.uniforms.sunDir.value.copy(this.sunDir); seaMat.uniforms.sunCol.value.set(P.sunCol); seaMat.uniforms.sunInt.value = P.sunI / 2.4;
       cloudMat.uniforms.lit.value.set(P.lit); cloudMat.uniforms.shade.value.set(P.shade);
-      runwayGlow.visible = P.city;
-      runwayGlow.material.opacity = mode === 'night' ? .9 : .45;
+      airfieldMats.rain.value = rainLevel;
+      for (const glow of runwayGlows) {
+        glow.visible = P.city || rainLevel > .2;
+        glow.material.opacity = mode === 'night' ? .82 : .4;
+      }
       this.exposure = P.exposure;
       // 雨天：天空與海面變灰暗、能見度降低、陽光減弱
       const rain = rainLevel;
@@ -647,8 +572,9 @@ export function buildWorld(scene) {
     },
     setWeather(w) { this.weather = w; },
     update(t, dt) {
-      seaMat.uniforms.time.value = t;
-      cloudMat.uniforms.drift.value = (t * 24) % 100000;
+      skyTime += dt;
+      seaMat.uniforms.time.value = skyTime;
+      drift.value = skyTime * 24;
       const wet = this.weather === 'rain' ? 1 : 0;
       const cold = this.weather === 'snow' ? 1 : 0;
       if ((wet !== this.rainLevel || cold !== this.snowLevel) && dt > 0) {

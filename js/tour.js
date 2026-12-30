@@ -1,7 +1,7 @@
 // 主線三個觀景點，支線四個。座標為遊戲取景中心。
 import * as THREE from 'three';
-import { toWorld, TOURS } from './geo.js?v=20261229121528';
-import { airDensity } from './aircraft.js?v=20261229121528';
+import { toWorld, TOURS } from './geo.js?v=20261230111635';
+import { airDensity } from './aircraft.js?v=20261230111635';
 
 export const SCENIC_FOV = 50;
 export const SHOT_SECONDS = 14;
@@ -67,20 +67,21 @@ export function filmCamera(camera, ac, game, elapsed, still) {
   const cut = high ? Math.floor(turn / 13) % 4 : 0;
   camera.up.set(0,1,0);
   if (cut === 2) {
-    const wing = (x,y,z) => new THREE.Vector3(x,y,z).multiplyScalar(scale).applyQuaternion(ac.quat).add(ac.pos);
+    const wing = (x,y,z) => new THREE.Vector3(x,y,z).multiplyScalar(scale).applyQuaternion(ac.quat).add(ac.mesh.position);
     camera.position.copy(wing(-2.45,1.4,-6));
     camera.lookAt(wing(-14,-1.8,3));
     camera.fov = 69;
     return;
   }
   const launch = game.stage === 'takeoff';
-  const angle = launch ? 1.8 - .095 * Math.min(turn,13) :
+  const angle = launch ? 2.24 - 1.72 * THREE.MathUtils.smoothstep(turn,0,13) :
     !high ? .37 * Math.sin(turn * .07) : [0,1.35,0,-1.95][cut] + .36 * Math.sin(turn * .13);
-  const distance = (cut === 3 ? 94 : 68) * scale / Math.min(1,camera.aspect);
+  const framing = launch ? THREE.MathUtils.smoothstep(turn,0,13) : 1;
+  const distance = (launch ? 48+17*framing : cut===1 || cut===3 ? 55 : 68) * scale / Math.min(1,camera.aspect/1.35);
   camera.position.copy(ac.pos).addScaledVector(forward,-distance * Math.cos(angle)).addScaledVector(side,distance * Math.sin(angle));
-  camera.position.y += distance * (launch ? .09 : high ? .23 + .1*Math.cos(turn*.1) : .16);
-  const center = ac.pos.clone().addScaledVector(forward, (portrait ? .04 : .12)*distance);
+  camera.position.y += distance * (launch ? .08 : high ? .23 + .1*Math.cos(turn*.1) : .16);
+  const center = ac.mesh.position.clone().addScaledVector(forward, (launch ? .02+.09*framing : portrait ? .035 : .07)*distance);
   center.y += distance * (high ? -.04 : .04);
   camera.lookAt(center);
-  camera.fov = 47 + 3*Math.cos(turn*.14);
+  camera.fov = launch ? 39+8*framing : 47 + 3*Math.cos(turn*.14);
 }

@@ -1,8 +1,8 @@
 // Shared architectural kit. The geometry is built once for each silhouette.
 // Coordinates are local to the lot, with the origin at street level.
 import * as THREE from 'three';
-import { snowy } from './snow.js?v=20261229121528';
-import { randomStream } from './blocks.js?v=20261229121528';
+import { snowy } from './snow.js?v=20261230111635';
+import { randomStream } from './blocks.js?v=20261230111635';
 
 const cream = [0xd0c2a7,0xbab4a7,0x928d89,0xc6bdb3,0x977d6c,0xbda58e,0xacaeaa,0xcdc4ae];
 const steel = [0x708a98,0x8197a6,0x507683,0x879b9e,0x4c626f,0x789995,0xb5c3c4,0x57647a];
@@ -164,24 +164,37 @@ export function cladding(night,mapped=false,clip=null) {
       float glass=1.-step(.4,abs(kind-3.));
       vec2 unit=facadeUV.xy/vec2(mix(3.9,2.55,glass),mix(3.3,4.2,glass));
       vec3 w=texture2D(panes,(unit+floor(vec2(32.,73.)*seed))/32.).rgb;
-      float pixels=1.-smoothstep(.35,1.5,fwidth(unit.y));
-      float floors=1.-smoothstep(.04,.13,abs(fract(unit.y)-.08));
+      vec2 footprint=fwidth(unit);
+      float pixels=1.-smoothstep(.23,.92,footprint.y);
+      float floors=1.-smoothstep(.04,.13,abs(fract(unit.y+.42)-.5));
       vec3 color=diffuseColor.rgb;
-      if(kind<.5 || glass>.5 || kind>5.5) {
+      if(kind>6.5){
+        // Utility penthouses share a muted concrete finish, with a brighter cap.
+        color=mix(color,vec3(.47,.49,.48),.65)*(.46+.54*level);
+      } else if(kind<.5 || glass>.5 || kind>5.5) {
         vec3 sky=mix(vec3(.12,.25,.30),vec3(.48,.63,.72),level);
         float highlight=pow(max(0.,facadeUV.z),5.);
         vec3 glazing=mix(vec3(.035,.062,.083),sky,.12+glass*(.03+.39*level)+.14*highlight);
         float ratio=clamp(w.r*(1.06-.18*glass)+.34*glass,0.,1.);
+        #ifndef USE_INSTANCING
+          float day=clamp(1.-night,0.,1.);
+          vec3 reflection=mix(vec3(.024,.058,.068),color*vec3(.82,1.03,1.16),level);
+          glazing=mix(glazing,reflection,glass*day*.49);
+          // Subpixel windows merge into their average tone over a city block.
+          ratio=mix(ratio,mix(.36,.73,glass),day*.57*smoothstep(.38,1.4,max(footprint.x,footprint.y)));
+        #endif
         color=mix(color,glazing,ratio);
-        color*=mix(.50,1.07,smoothstep(-.06,.60,level));
+        color*=mix(.38,1.09,smoothstep(-.02,.64,level));
         if(kind>5.5) color=mix(color,vec3(.68,.64,.55),floors*pixels*.85);
         if(glass>.5) color+=vec3(.32,.24,.14)*highlight*(.2+.8*level)*(1.-night);
         // The frame and slab spacing remains readable at medium range.
-        float frame=1.-smoothstep(.045,.115,abs(fract(unit.x*.47)-.5));
-        float ribs=frame*(1.-smoothstep(.28,.67,fwidth(unit.x)*.47));
-        float tier=1.-smoothstep(.023,.095,abs(fract(unit.y*.5)-.5));
-        float slab=tier*(1.-smoothstep(.25,.73,fwidth(unit.y)*.5));
-        color=mix(color,color*.32,glass*(.53*ribs+.74*slab));
+        vec2 spacing=vec2(.47,.5);
+        vec2 dist=abs(fract(unit*spacing)-.5);
+        vec2 width=footprint*spacing;
+        vec2 lines=(1.-smoothstep(vec2(.025),vec2(.115,.095)+width*.35,dist))
+                  *(1.-smoothstep(vec2(.06),vec2(.44),width));
+        float ribs=lines.x,slab=lines.y;
+        color*=1.-glass*mix(.33*ribs+.19*slab,.13*ribs+.38*slab,seed);
         float occupied=(.21+seed*seed*.76)*(1.-.70*slab)*(1.-.66*ribs);
         totalEmissiveRadiance+=night*occupied*(w.g*vec3(1.35,.775,.352)+w.b*vec3(.51,.87,1.3));
         totalEmissiveRadiance+=night*vec3(1.,.45,.13)*(1.-smoothstep(.02,.18,level))*.19;
@@ -193,18 +206,21 @@ export function cladding(night,mapped=false,clip=null) {
       } else if(kind<1.5){
         color=mix(color,vec3(.25,.29,.30),.65)*(.64+.34*seed);
         #ifndef USE_INSTANCING
-          vec2 pad=abs(facadeUV.xy);
-          float hvac=step(16.,buildingInfo.w)*step(max(pad.x/4.,pad.y/2.8),1.);
-          color*=.72+.34*seed;
-          vec2 detail=abs(fract(facadeUV.xy/vec2(11.,7.))-.5);
-          float seam=smoothstep(.425,.5,max(detail.x,detail.y));
-          color*=1.-.24*seam;
-          if(buildingInfo.w>66. && seed>.45){
-            float strip=step(4.,pad.x)*step(pad.x,6.)*step(pad.y,5.);
-            color=mix(color,vec3(.11,.17,.19),.72*strip);
-          }
-          color=mix(color,vec3(.114,.133,.14),hvac*.76);
-          color+=vec3(.16)*step(.68,fract(facadeUV.x*.34))*hvac;
+          vec3 finish=mix(vec3(.115,.166,.184),vec3(.48,.425,.346),seed);
+          color=mix(color,finish,.48);
+          // The roof carries its plant room radius in the otherwise unused
+          // level channel. Soften the contact shade with distance.
+          float radius=buildingInfo.z;
+          vec2 edge=abs(facadeUV.xy)-radius*vec2(.62,.38);
+          float fade=smoothstep(0.,2.3+footprint.x+footprint.y,max(edge.x,edge.y));
+          color*=1.-.61*step(1.,radius)*(1.-fade);
+          // A pair of vents beside some larger roof houses. The outlines
+          // fade before the units become smaller than a pixel.
+          vec2 vents=abs(vec2(abs(facadeUV.x),facadeUV.y)-radius*vec2(.25,.63));
+          vec2 box=vents-radius*vec2(.18,.09);
+          float aa=.37+footprint.x+footprint.y;
+          float vent=1.-smoothstep(-aa,aa,max(box.x,box.y));
+          color*=1.-.65*vent*step(8.,radius)*step(.28,seed)*(1.-smoothstep(.7,4.,aa));
         #endif
       } else if(kind<2.5){
         color=mix(color,vec3(.54,.57,.56),.72);
@@ -213,7 +229,7 @@ export function cladding(night,mapped=false,clip=null) {
         totalEmissiveRadiance+=vec3(1.6,.04,.014);
       } else {
         color=mix(vec3(.074,.12,.15),vec3(.26,.30,.32),seed);
-        if(seed>.85) color=vec3(.38,.154,.078);
+        if(seed>.88) color=vec3(.31,.139,.084);
       }
       diffuseColor.rgb=color;`);
   };

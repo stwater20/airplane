@@ -1,5 +1,5 @@
 // Street layout in metres relative to each sightseeing landmark.
-import { toWorld, TOURS } from './geo.js?v=20261229121528';
+import { toWorld, TOURS } from './geo.js?v=20261230111635';
 
 export function randomStream(seed) {
   return () => (seed = (Math.imul(1664525,seed) + 1013904223) >>> 0) / 4294967296;

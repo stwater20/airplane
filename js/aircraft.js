@@ -1,6 +1,7 @@
-import { t as tr } from './terminal-text.js?v=20261229121528';
+import { addAirframe } from './airframe.js?v=20261230111635';
+import { t as tr } from './terminal-text.js?v=20261230111635';
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261229121528';
+import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261230111635';
 
 // 單位：SI。機身座標：-Z 前、+Y 上、+X 右
 const G = 9.81;
@@ -94,6 +95,11 @@ function tailLogo() {
 }
 
 let FUS_TEX = null, LOGO_TEX = null, GLOW_TEX = null;
+export function flightEmblem() {
+  LOGO_TEX ||= tailLogo();
+  return LOGO_TEX.image;
+}
+
 function glowTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d');
@@ -144,10 +150,19 @@ function paperPlane() {
   return g;
 }
 
-export function buildAircraftModel(livery = 0x1b4f9c, type = 'narrow') {
+export function buildAircraftModel(livery = 0x00675e, type = 'narrow') {
   if (type === 'paper') return paperPlane();
   const g = new THREE.Group();
-  FUS_TEX ||= fuselageTexture(); LOGO_TEX ||= tailLogo(); GLOW_TEX ||= glowTexture();
+  addAirframe(g,type,livery,LOGO_TEX ||= tailLogo());
+  lights(g);
+  g.scale.setScalar((PLANE_TYPES[type] || PLANE_TYPES.narrow).scale);
+  return g;
+}
+
+// Keep the numerous parked and AI planes inexpensive and instanceable.
+export function buildTrafficModel(livery) {
+  const g = new THREE.Group();
+  FUS_TEX ||= fuselageTexture(); LOGO_TEX ||= tailLogo();
   const body = new THREE.MeshLambertMaterial({ map: FUS_TEX });
   const white = new THREE.MeshLambertMaterial({ color: 0xf2f4f7 });
   const blue = new THREE.MeshLambertMaterial({ color: livery });
@@ -183,7 +198,7 @@ export function buildAircraftModel(livery = 0x1b4f9c, type = 'narrow') {
     // 襟翼滑軌整流罩
     for (const d of [5, 9, 13]) {
       const ft = new THREE.Mesh(new THREE.ConeGeometry(0.22, 2.6, 6), grey);
-      ft.rotation.x = Math.PI / 2; ft.position.set(side * d, -1.25 + d * 0.065 * 0.5, 2.3 + d * 0.38);
+      ft.rotation.x = Math.PI / 2; ft.position.set(side * d, -1.55 + (d-1.5) * .065, 2.28 + (d-1.5) * .065);
       g.add(ft);
     }
     // 引擎：進氣口唇緣、風扇、尾錐、掛架
@@ -192,7 +207,6 @@ export function buildAircraftModel(livery = 0x1b4f9c, type = 'narrow') {
     const eng = new THREE.Mesh(nac, blue);
     eng.position.set(side * 6, -2.15, -3.2);
     g.add(eng);
-    const engParts = [eng];
     const lip = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.12, 8, 24), metal);
     lip.position.set(side * 6, -2.15, -5.6);
     g.add(lip);
@@ -208,15 +222,6 @@ export function buildAircraftModel(livery = 0x1b4f9c, type = 'narrow') {
     const pylon = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1.1, 3.6), grey);
     pylon.position.set(side * 6, -1.4, -2.6);
     g.add(pylon);
-    engParts.push(lip, fan, spin, cone, pylon);
-    if (type === 'biz') {
-      // 商務機：機翼下沒有引擎，改在機尾兩側
-      engParts.forEach((m) => { m.visible = false; });
-      const rear = new THREE.Mesh(nac, blue);
-      rear.scale.setScalar(0.75); rear.position.set(side * 2.9, 1.2, 12.5);
-      g.add(rear);
-      const rp = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.3, 2), grey); rp.position.set(side * 1.9, 1.2, 12.5); g.add(rp);
-    }
     // 水平尾翼
     const hsShape = new THREE.Shape();
     hsShape.moveTo(0, 0); hsShape.lineTo(5.8, 2.4); hsShape.lineTo(5.9, 3.4); hsShape.lineTo(0, 3.2); hsShape.lineTo(0, 0);
@@ -258,35 +263,44 @@ export function buildAircraftModel(livery = 0x1b4f9c, type = 'narrow') {
   }
   g.add(gear);
 
+  g.userData.gear = gear;
+  lights(g);
+  return g;
+}
+
+function lights(g) {
+  GLOW_TEX ||= glowTexture();
   // 燈光：航行燈（紅左綠右）、頻閃、防撞燈、落地燈光暈
   const lamp = (color, x, y, z, size) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.2, 6, 4), new THREE.MeshBasicMaterial({ color }));
+    const m = new THREE.Mesh(new THREE.SphereGeometry(.097, 8, 6), new THREE.MeshBasicMaterial({ color }));
     m.position.set(x, y, z);
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW_TEX, color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
     glow.scale.setScalar(size); m.add(glow);
     g.add(m);
     return m;
   };
-  lamp(0xff2a2a, -18.4, 0.15, 3.0, 2.2);
-  lamp(0x2aff5a, 18.4, 0.15, 3.0, 2.2);
-  const strobe = new THREE.Group();
-  for (const x of [-18.5, 18.5]) { const s = lamp(0xffffff, x, 0.1, 3.6, 4.5); strobe.add(s); }
+  const tip = g.userData.tip || new THREE.Vector3(18.4,.15,3.18);
+  const strobe = new THREE.Group(), lamps=[];
+  for (const side of [-1,1]) {
+    const x=side*tip.x;
+    const nav = lamp(side<0 ? 0xff3525 : 0x19ff84,x,tip.y,tip.z-.27,1.8);
+    const flash = lamp(0xffffff,x,tip.y,tip.z+.27,3.9);
+    strobe.add(flash);
+    lamps.push(nav,flash);
+  }
   g.add(strobe);
   const beacon = new THREE.Group();
-  beacon.add(lamp(0xff3b30, 0, 2.15, 1.5, 3.2), lamp(0xff3b30, 0, -2.2, 0, 3.2));
+  beacon.add(lamp(0xff3b30, 0, 2.045, 1.5, 2.5), lamp(0xff3b30, 0, -2.32, 0, 2.2));
   g.add(beacon);
   const landing = new THREE.Group();
   for (const x of [-2.6, 2.6]) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW_TEX, color: 0xfff2d0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-    s.scale.setScalar(6); s.position.set(x, -1.2, -5.2);
+    s.scale.setScalar(2.6); s.position.set(x, -.88, -3.96);
     landing.add(s);
   }
   g.add(landing);
 
-  g.userData = { gear, strobe, beacon, landing };
-  const sc = (PLANE_TYPES[type] || PLANE_TYPES.narrow).scale;
-  g.scale.setScalar(sc);
-  return g;
+  Object.assign(g.userData,{ strobe, beacon, landing, lamps });
 }
 
 export class Aircraft {
@@ -518,19 +532,23 @@ export class Aircraft {
     this.omega.set(0, 0, 0);
   }
 
-  syncMesh() {
+  syncMesh(dt = 0, mode = 'day') {
     this.mesh.position.copy(this.pos);
     // 模型縮放後讓輪胎仍然貼地
     this.mesh.position.y += GEAR_H * (this.mesh.scale.y - 1);
     this.mesh.quaternion.copy(this.quat);
-    const { gear, strobe } = this.mesh.userData;
-    gear.visible = this.gearPos > 0.05;
-    gear.scale.y = Math.max(0.05, this.gearPos);
-    gear.position.y = (1 - this.gearPos) * 1.5;
+    const { animate, lamps, tip, strobe } = this.mesh.userData;
+    if (animate) {
+      animate(this,dt,mode);
+      for (const light of lamps) light.position.y = tip.y;
+    }
     const ph = this.t % 1.2;
     strobe.visible = ph < 0.06 || (ph > 0.16 && ph < 0.22);   // 雙閃
     const { beacon, landing } = this.mesh.userData;
     if (beacon) beacon.visible = (this.t % 1.0) < 0.12;
-    if (landing) landing.visible = this.gearDown && this.gearPos > 0.9;
+    if (landing) {
+      landing.visible = this.gearDown && this.gearPos > .9;
+      for (const lamp of landing.children) lamp.material.opacity = mode === 'day' ? .48 : .89;
+    }
   }
 }

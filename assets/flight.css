@@ -161,13 +161,11 @@ body[data-stage="cruise"] #skipBtn { left:auto; transform:none; right:12px; top:
   #hProg { width:calc(100vw - 24px); bottom:calc(74px + var(--sb)); }
   #cbar { width:calc(100vw - 24px); justify-content:space-between; }
   #cbar button { width:min(40px, (100vw - 36px) / 8); }
-  body.btnmode:not([data-stage="cruise"]) #skipBtn { bottom:calc(139px + var(--sb)); }
   .playing #hSub .zh {font-size:13px;}
 }
 @media (max-height:520px) {
   #chud .pills, .playing #hSub:has(.zh:not(:empty)) .en, #kbHelp {display:none !important;}
   .playing #hSub {font-size:12px;}
-  body.playing:not([data-stage="cruise"]) #skipBtn { bottom:calc(80px + var(--sb)); }
 }
 .playing #toast { top: auto; bottom:calc(110px + var(--sb));  }
 body.pro #toast { bottom:auto; top:calc(120px + var(--st)); }
@@ -408,6 +406,37 @@ body.at-window.playing #toast { bottom:calc(121px + var(--sb)); }
   body.pro #fcu { top:calc(4px + var(--st)); }
   body.pro #toast { top:calc(26px + var(--st)); bottom:auto; }
 }
+/* Keep the apron visible. On compact screens the skip control shares
+   the progress row, leaving room above for captions and notifications. */
+body.casual.playing:not([data-stage="cruise"]) #skipBtn {
+  left:auto; right:12px; transform:none; bottom:calc(21px + var(--sb));
+  min-height:44px; padding:9px 15px; border-radius:15px; font-size:14px;
+  color:#f3fffd; background:#064b47e8; border:1px solid #b9eddb55;
+  box-shadow:0 3px 14px #042f3045;
+}
+#skipBtn:focus-visible { outline:2px solid #ffdfa5; outline-offset:2px; }
+@media (min-width:680px) and (max-width:989px) {
+  body.casual.playing:not([data-stage="cruise"]) #skipBtn { bottom:calc(57px + var(--sb)); }
+  #kbHelp { bottom:calc(110px + var(--sb)); }
+}
+@media (max-width:679px) {
+  body.casual.playing:not([data-stage="cruise"]) #skipBtn {
+    bottom:calc(77px + var(--sb)); width:132px; padding:8px;
+    justify-content:center; gap:4px; font-size:13px;
+  }
+  body.casual.playing:is([data-stage="boarding"],[data-stage="pushback"],[data-stage="taxi"],[data-stage="briefing"],[data-stage="lineup"],[data-stage="arriving"]) #hProg {
+    left:12px; right:auto; width:calc(100vw - 166px); bottom:calc(81px + var(--sb));
+    gap:8px; padding-inline:10px; font-size:11px;
+  }
+  body.at-window #seatSwitch { bottom:calc(128px + var(--sb)); }
+  body.at-window.playing #toast { bottom:calc(185px + var(--sb)); }
+}
+@media (max-height:540px) {
+  body.casual.playing:is([data-stage="boarding"],[data-stage="pushback"],[data-stage="taxi"],[data-stage="briefing"],[data-stage="lineup"],[data-stage="arriving"]) #hSub {
+    max-width:min(570px,calc(100vw - 32px));
+  }
+}
+
 #voicePanel { text-align:left; border-radius:16px; background:#03232b80; margin:14px 0; padding:0 14px; }
 #voicePanel summary { cursor:pointer; padding:13px 0; color:#a4f1d9; font-size:14px; font-weight:650; }
 #voicePanel div { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 10px; align-items:center; padding:8px 0; border-top:1px solid #ffffff17; }
@@ -418,3 +447,19 @@ body.at-window.playing #toast { bottom:calc(121px + var(--sb)); }
 #voicePanel button[aria-pressed=true] { background:#9ce5cb; color:#123b37; }
 #voicePanel p { font-size:13px; line-height:1.55; margin:0; padding:6px 0 12px; color:#d7efec; }
 #voicePanel p:empty { display:none; }
+
+/* Gate and taxi views use the flight number in place of the arcade score. */
+body.ground-ops .cap .star { display:inline-block; width:21px; height:21px; align-self:center; border-radius:50%; background:#edfff8 url('mark.svg') center/78% no-repeat; }
+body.ground-ops .cap .star svg { display:none; }
+body.ground-ops #hPts { font-size:18px; letter-spacing:.02em; }
+body.ground-ops #hRings, body.ground-ops #hAlt { font-variant-numeric:tabular-nums; letter-spacing:.04em; }
+.playing #hSub { width:max-content; }
+@media (min-width:680px) and (max-width:989px) and (max-height:520px) {
+  body.ground-ops.playing #credits { bottom:calc(56px + var(--sb)); right:164px; max-width:40vw; }
+}
+@media (min-width:990px) {
+  body.ground-ops #hProg { left:auto; right:194px; transform:none; width:min(360px,calc(100vw - 770px)); }
+}
+@media (max-width:679px) {
+  body.ground-ops #hPts { font-size:16px; }
+}

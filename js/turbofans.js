@@ -186,8 +186,8 @@ export function addEngines(group, type, paint, logo) {
   }
 
   let rate = 2;
-  return function updateFans(dt, throttle) {
-    rate = THREE.MathUtils.damp(rate, 2 + 35 * throttle, 1.6, dt);
+  return function updateFans(dt, throttle, parked) {
+    rate = THREE.MathUtils.damp(rate, parked ? 0 : 2 + 35 * throttle, 1.6, dt);
     for (const fan of fans) fan.rotation.z = (fan.rotation.z + dt * rate) % TURN;
   };
 }

@@ -1,10 +1,10 @@
-import { readPlan, flightLink, postcard } from './flight-link.js?v=20261230132949';
-import { t, chapterText, badgeText, paintName } from './terminal-text.js?v=20261230132949';
-import { CHAPTERS } from './journeys.js?v=20261230132949';
-import { openPassport, showItinerary } from './passport.js?v=20261230132949';
-import { ORIGINS, DESTS } from './geo.js?v=20261230132949';
-import { progress, inSeason, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261230132949';
-import { GameAudio } from './audio.js?v=20261230132949';
+import { readPlan, flightLink, postcard } from './flight-link.js?v=20261230234456';
+import { t, chapterText, badgeText, paintName } from './terminal-text.js?v=20261230234456';
+import { CHAPTERS } from './journeys.js?v=20261230234456';
+import { openPassport, showItinerary } from './passport.js?v=20261230234456';
+import { ORIGINS, DESTS } from './geo.js?v=20261230234456';
+import { progress, inSeason, LIVERIES, GACHA_COST, ACHIEVEMENTS, todaySeed, todayKey } from './progress.js?v=20261230234456';
+import { GameAudio } from './audio.js?v=20261230234456';
 
 const $ = (id) => document.getElementById(id);
 const menu = $('menu');
@@ -48,7 +48,7 @@ function choose(key, value) {
     $('changeOrigin').setAttribute('aria-label', t('變更出發機場，目前為', 'Change departure, currently ') + $('originName').textContent);
     updatePreview();
   }
-  if (key === 'dest' || key === 'mode') {
+  if (key === 'dest' || key === 'mode' || key === 'intro') {
     const dest = DESTS[data.dest];
     if (menu.dataset.city !== dest.code) {
       menu.dataset.city = dest.code;
@@ -63,7 +63,7 @@ function choose(key, value) {
       hasBranch() ? chapterText(data.dest, CHAPTERS[data.dest]).extra : t('經典航線', 'Classic route');
     $('arrivalCode').textContent = dest.code;
     $('arrivalName').textContent = t(dest.zh, dest.city);
-    const minutes = mode === 'casual' ? 5 : 4;
+    const minutes = (mode === 'casual' ? 6 : 5) + (data.intro === 'gate' ? 2 : 0);
     $('destInfo').textContent = mode === 'pro' ? t('可加速飛行', 'Time warp available') :
       t(`遊戲約 ${minutes} 分鐘`, `~${minutes} min of play`);
     $('flightDistance').textContent = dest.km.toLocaleString() + ' km';
@@ -210,7 +210,7 @@ $('dailySummary').textContent = data.daily?.date === todayKey() ? t('最佳 ','B
 
 // 開啟停機坪或起飛時才載入 Three.js。兩個入口共用同一個場景。
 async function loadScene() {
-  game ??= await import('./main.js?v=20261230132949');
+  game ??= await import('./main.js?v=20261230234456');
   return game;
 }
 const previewBtn = $('previewBtn');
@@ -243,7 +243,7 @@ if (inSeason() || query.get('event') === 'winter') {
 }
 
 async function launch(kind) {
-  const plan = kind === 'daily' ? dailyPlan() : kind === 'winter' ? winterPlan() : { origin:data.origin, dest:data.dest, plane:data.plane, mode, tod:data.tod, weather:data.weather, branch:hasBranch() };
+  const plan = kind === 'daily' ? dailyPlan() : kind === 'winter' ? winterPlan() : { origin:data.origin, dest:data.dest, plane:data.plane, mode, intro:data.intro, tod:data.tod, weather:data.weather, branch:hasBranch() };
   $('challenge').close(); $('winter').close();
   const loading = $('loading');
   loading.showModal();

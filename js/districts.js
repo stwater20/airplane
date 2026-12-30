@@ -1,12 +1,12 @@
 // Keep one ground texture for the nearest neighborhood. Streets and projected
 // shadows follow the terrain itself, including when higher resolution tiles arrive.
 import * as THREE from 'three';
-import { streetScenes, coverage } from './streets.js?v=20261230132949';
-import { architecture, finishFor } from './architecture.js?v=20261230132949';
-import { centers, layout, restricted, randomStream } from './blocks.js?v=20261230132949';
-import { AIRPORTS, EXTRA_CITIES, toWorld } from './geo.js?v=20261230132949';
-import { snowy, halo } from './snow.js?v=20261230132949';
-import { runways } from './world.js?v=20261230132949';
+import { streetScenes, coverage } from './streets.js?v=20261230234456';
+import { architecture, finishFor } from './architecture.js?v=20261230234456';
+import { centers, layout, restricted, randomStream } from './blocks.js?v=20261230234456';
+import { AIRPORTS, EXTRA_CITIES, toWorld } from './geo.js?v=20261230234456';
+import { snowy, halo } from './snow.js?v=20261230234456';
+import { runways } from './world.js?v=20261230234456';
 
 export const cityPlan={value:null}, planOrigin={value:new THREE.Vector4()};
 let fallbackTexture;

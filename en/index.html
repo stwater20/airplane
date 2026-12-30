@@ -107,7 +107,10 @@
   #skipBtn { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(150px + var(--sb)); border: 0; border-radius: 999px; padding: 13px 22px;
     font-size: 16px; font-weight: 600; color: #fff; background: rgba(0,119,107,0.92); -webkit-backdrop-filter: var(--sat); backdrop-filter: var(--sat);
     box-shadow: 0 8px 24px rgba(0,119,107,0.35); cursor: pointer; }
-  body.casual.playing[data-stage="cruise"] #skipBtn, body.casual.playing[data-stage="briefing"] #skipBtn, body.casual.playing[data-stage="boarding"] #skipBtn, body.casual.playing[data-stage="taxi"] #skipBtn { display: inline-flex; align-items: center; gap: 6px; }
+  body.casual.playing:is([data-stage="boarding"],[data-stage="pushback"],[data-stage="taxi"],[data-stage="briefing"],[data-stage="lineup"],[data-stage="cruise"],[data-stage="arriving"]) #skipBtn { display: inline-flex; align-items: center; gap: 6px; }
+  body[data-stage="pushback"] #skipBtn::before { content: 'Skip pushback'; }
+  body[data-stage="lineup"] #skipBtn::before { content: 'Skip line-up'; }
+  body[data-stage="arriving"] #skipBtn::before { content: 'Park now'; }
   body[data-stage="taxi"] #skipBtn::before { content: 'Skip taxi'; }
   body[data-stage="boarding"] #skipBtn::before { content: 'Skip boarding'; }
   body[data-stage="cruise"] #skipBtn::before { content: 'Skip sightseeing'; }
@@ -145,8 +148,6 @@
   #dpad .right { right: 0; top: 42px; }
   .ctrlSeg { margin-top: 8px; }
   .destSeg { margin-top: 6px; }
-  body.btnmode #skipBtn { bottom: calc(285px + var(--sb)); }
-  @media (min-width: 600px) { body.btnmode #skipBtn { bottom: calc(150px + var(--sb)); } }
   @media (min-width: 600px) { #dpad { left: 200px; transform: none; bottom: calc(80px + var(--sb)); } }
   @media (max-height: 499px) and (min-width: 600px) { #dpad { left: 16px; bottom: calc(70px + var(--sb)); transform: scale(0.85); transform-origin: bottom left; } }
   body:not(.playing) #credits { display: none; }
@@ -177,7 +178,6 @@
   @media (max-height: 499px) and (min-width: 600px) {
     #hSub { top: calc(90px + var(--st)); width: min(440px, calc(100vw - 300px)); }
     #hProg { left: auto; right: 12px; transform: none; width: min(320px, calc(100vw - 330px)); }
-    #skipBtn { bottom: calc(80px + var(--sb)); }
   }
 
   /* ───── 選單（結算面板） ───── */
@@ -265,7 +265,7 @@
   }
   @media (max-width: 700px) { #fcu { top: 8px; right: 8px; transform: scale(.8); transform-origin: top right; } }
 </style>
-<link rel="stylesheet" href="assets/flight.css?v=20261230132949">
+<link rel="stylesheet" href="assets/flight.css?v=20261230234456">
 <link rel="stylesheet" href="/assets/terminal.css?v=5">
 <link rel="stylesheet" href="/assets/routes.css?v=2">
 <link rel="stylesheet" href="/assets/sky.css?v=1">
@@ -341,7 +341,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <button data-c="cinema" aria-label="Cinematic" title="Cinematic (I)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 9V4h5M16 4h5v5M21 15v5h-5M8 20H3v-5M10 8l6 4-6 4Z"/></svg></button>
   <button data-c="tilt" aria-label="Tilt control" class="tiltbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5" transform="rotate(-18 12 12)"/><path d="M3 9a9 9 0 0 1 3-4M21 15a9 9 0 0 1-3 4"/></svg></button>
 </div>
-<button data-c="skip" id="skipBtn"></button>
+<button data-c="skip" id="skipBtn" aria-keyshortcuts="Space Enter"></button>
 <div id="storyGuide" class="glass"><i class="portrait attendant"></i><div><b>Xiaoqing, cabin crew</b><p></p></div></div>
 <div id="cinemaHint" class="glass" role="status">Tap the screen or press I to show the controls</div>
 <div id="postcard" class="glass">
@@ -404,7 +404,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <b><svg class="glyph" aria-hidden="true"><use href="assets/airline.svg#keyboard"/></svg> Keyboard</b>
   <div><span>Turn, climb, descend</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span></div>
   <div><span>Mouse</span><span>Hold and drag to steer</span></div>
-  <div><span>Skip boarding or taxi</span><span><kbd>Space</kbd></span></div>
+  <div><span>Skip current step</span><span><kbd>Space</kbd></span></div>
   <div><span>View, pause</span><span><kbd>C</kbd> <kbd>P</kbd></span></div>
   <div><span>Autopilot, skip stage</span><span><kbd>O</kbd> <kbd>J</kbd></span></div>
   <div><span>Cinematic</span><kbd>I</kbd></div>
@@ -562,15 +562,19 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 </dialog>
 <dialog id="guideEn" aria-label="How to play"><button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button><section class="card"><h2>How to play</h2>
 <p>Select the departure code to switch between Taipei Songshan and Taiwan Taoyuan. Choose from six airports in Japan. Choose a mode on your boarding pass, then press Start flight.</p>
+<h3>Gate or runway?</h3><p>In Settings, select Board and taxi to start at the gate in Casual, Sightseeing or Cinematic mode. Watch the aircraft push back, start its engines and taxi as the crew gives the safety briefing. The aircraft waits short of the runway before lining up for takeoff. Select Start on runway to take off right away. Daily and Professional flights always start on the runway.</p>
 <h3>Casual flight</h3><p>Takeoff and landing are automatic. Drag or use the arrow keys to fly through eight rings on the climb and eight more on approach. In chase and cockpit views, the white marker predicts where you will cross the ring at your current velocity. It turns mint green when you are on target. Aim for the center to score a PERFECT. Chain hits for up to a ×5 multiplier.</p>
-<h3>Sightseeing</h3><p>The plane flies itself from takeoff to landing in about four minutes. Press O to toggle automatic guidance. Steer during a ring section to take over. Assisted flights earn coins but do not set records.</p>
+<h3>Sightseeing</h3><p>The plane flies itself from the runway to your arrival stand in about five minutes. Press O to toggle automatic guidance. Steer during a ring section to take over. Assisted flights earn coins but do not set records.</p>
+<h3>After touchdown</h3><p>The aircraft brakes automatically, takes a left exit and taxis to S2, a fictional stand at all six destinations. Your flight summary appears once the aircraft has parked. Tap Park now during taxi-in to go straight to the stand.</p>
+<h3>Keyboard shortcuts</h3><p>Press P to pause or resume. When a skip button appears, tap it or press Space or Enter to skip the current step.</p>
 <h3>Free orbit</h3><p>On autopilot or during a flyby, press C twice from chase view. Drag to orbit and pinch or scroll to zoom. Dragging in orbit keeps autopilot on. Use the arrow keys during ring sections or switch off autopilot to take over. Use the camera button or F for a snapshot. Switch to landmark view or the left window for photo points.</p>
 <h3>Window seats</h3><p>On autopilot or during a flyby, open the arrow next to the video camera. Pick the left window to see landmarks or the right window for the opposite view. Tap the four corners icon to hide the controls, then tap the screen to bring them back.</p>
-<h3>Announcements</h3><p>In Casual or Autopilot mode, pause and open Voices and previews to hear Captain Lin, your cabin crew, the tower and altitude calls. The game includes English recordings for your route. Press V to toggle the announcements. Captions stay on even if a clip cannot load.</p>
+<h3>Announcements</h3><p>In Casual or Sightseeing mode, pause and open Voices and previews to hear Captain Lin, your cabin crew, the tower and altitude calls. The game includes English recordings for your route. Press V to toggle the announcements. Captions stay on even if a clip cannot load.</p>
 <h3>Cinematic flight</h3><p>Watch the landscape with music, ambient sounds and automatic shots. Tap the screen or press I to restore the controls. The plane stays on autopilot until you take over.</p>
 <h3>Professional</h3><p>Manage the throttle, gear, flaps and autopilot along a full route. Use a keyboard and open the controls guide in the mode menu.</p></section></dialog>
 <dialog id="faqEn" aria-label="FAQ"><button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button><h2>Flight FAQ</h2>
-<h3>How long is a flight?</h3><p>Allow about five minutes for casual play or four for sightseeing. Boarding and taxiing add time. Professional mode follows the full route.</p>
+<h3>How long is a flight?</h3><p>From the runway, allow about six minutes for Casual or five for Sightseeing and Cinematic flights. Starting at the gate adds about two minutes. Daily and Professional flights start on the runway. Flight time in Professional mode depends on how you fly.</p>
+<h3>Why is the aircraft still moving after landing?</h3><p>In Casual, Sightseeing and Cinematic modes, the aircraft brakes and taxis to fictional stand S2 before showing your results. To skip the taxi, choose Park now after leaving the runway. In Cinematic mode, tap the screen or press I to bring back the controls first.</p>
 <h3>Is this a real flight?</h3><p>No. SecTools Airlines and its flights are fictional. This is a free browser game for entertainment only.</p>
 <h3>Can I play on my phone?</h3><p>Yes. Drag to steer, or choose buttons in Settings. For professional mode, use a keyboard.</p>
 <h3>Where is my progress saved?</h3><p>Coins, mileage and photos stay in this browser. Download your photos before clearing site data.</p></dialog>
@@ -595,7 +599,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
       <div class="seg" role="group" aria-label="Departure">
         <button data-intro="gate">Board and taxi</button><button data-intro="runway">Start on runway</button>
       </div>
-      <p>Only casual flights include boarding. All other flights start on the runway.</p>
+      <p>Start at the gate to see pushback, taxi and runway line-up. Allow two extra minutes. Daily and Professional flights always start on the runway.</p>
   <button class="btn primary dismiss">Done</button>
 </dialog>
 
@@ -641,8 +645,8 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
   <button class="dismiss" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <h2 id="modeTitle">Flight mode</h2>
   <div class="options">
-    <button data-mode="casual"><b>Casual</b><small>Takeoff and landing are automatic. Drag or use the arrow keys to fly through rings. Photograph landmarks for extra points.</small></button>
-    <button data-mode="auto"><b>Sightseeing</b><small>Fly and land on autopilot. Take over at any time. You earn coins but cannot set a record.</small></button>
+    <button data-mode="casual"><b>Casual</b><small>Takeoff, landing and parking are automatic. Drag or use the arrow keys to fly through rings. Photograph landmarks for extra points.</small></button>
+    <button data-mode="auto"><b>Sightseeing</b><small>Watch the scenery on autopilot all the way to your stand. Take over at any time. You earn coins but cannot set a record.</small></button>
     <button data-mode="cinema"><b>Cinematic</b><small>Watch the scenery with music and automatic photography. Tap or press I to restore the controls.</small></button>
     <button data-mode="pro"><b>Professional</b><small>Manage the throttle, flaps and landing gear. A keyboard is recommended.</small></button>
   </div>
@@ -702,6 +706,6 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <button class="btn gray" id="hangarClose">Done</button>
 </dialog>
 
-<script type="module" src="js/lobby.js?v=20261230132949"></script>
+<script type="module" src="js/lobby.js?v=20261230234456"></script>
 </body>
 </html>

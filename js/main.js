@@ -1,30 +1,30 @@
-import { setupVoicePanel } from './voices.js?v=20261230132949';
-import { cityName, missionText, stopName, t as tr } from './terminal-text.js?v=20261230132949';
+import { setupVoicePanel } from './voices.js?v=20261230234456';
+import { cityName, missionText, stopName, t as tr } from './terminal-text.js?v=20261230234456';
 import * as THREE from 'three';
-import { buildWorld, runways, terrainHeight } from './world.js?v=20261230132949';
-import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel, flightEmblem } from './aircraft.js?v=20261230132949';
-import { Autopilot } from './autopilot.js?v=20261230132949';
-import { HUD } from './hud.js?v=20261230132949';
-import { arrivalReport } from './passport.js?v=20261230132949';
-import { storePhoto } from './album.js?v=20261230132949';
-import { MISSIONS, lightAt, missionsFor } from './journeys.js?v=20261230132949';
-import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261230132949';
-import { Casual } from './casual.js?v=20261230132949';
-import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261230132949';
-import { SpeedFX } from './effects.js?v=20261230132949';
-import { Winter } from './winter.js?v=20261230132949';
-import { Taoyuan } from './taoyuan.js?v=20261230132949';
-import { DESTS, ORIGINS } from './geo.js?v=20261230132949';
-import { Boarding } from './boarding.js?v=20261230132949';
-import { progress, todayKey, inSeason } from './progress.js?v=20261230132949';
-import { Terrain } from './terrain.js?v=20261230132949';
-import { viewControls } from './view-controls.js?v=20261230132949';
-import { CabinWindow } from './cabin.js?v=20261230132949';
-import { Cockpit } from './cockpit.js?v=20261230132949';
-import { EasterEggs } from './eastereggs.js?v=20261230132949';
-import { landmarks } from './landmarks.js?v=20261230132949';
-import { Scenery } from './scenery.js?v=20261230132949';
-import { Traffic } from './traffic.js?v=20261230132949';
+import { buildWorld, runways, terrainHeight } from './world.js?v=20261230234456';
+import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel, flightEmblem } from './aircraft.js?v=20261230234456';
+import { Autopilot } from './autopilot.js?v=20261230234456';
+import { HUD } from './hud.js?v=20261230234456';
+import { arrivalReport } from './passport.js?v=20261230234456';
+import { storePhoto } from './album.js?v=20261230234456';
+import { MISSIONS, lightAt, missionsFor } from './journeys.js?v=20261230234456';
+import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261230234456';
+import { Casual } from './casual.js?v=20261230234456';
+import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261230234456';
+import { SpeedFX } from './effects.js?v=20261230234456';
+import { Winter } from './winter.js?v=20261230234456';
+import { Taoyuan } from './taoyuan.js?v=20261230234456';
+import { DESTS, ORIGINS } from './geo.js?v=20261230234456';
+import { Boarding } from './boarding.js?v=20261230234456';
+import { progress, todayKey, inSeason } from './progress.js?v=20261230234456';
+import { Terrain } from './terrain.js?v=20261230234456';
+import { viewControls } from './view-controls.js?v=20261230234456';
+import { CabinWindow } from './cabin.js?v=20261230234456';
+import { Cockpit } from './cockpit.js?v=20261230234456';
+import { EasterEggs } from './eastereggs.js?v=20261230234456';
+import { landmarks } from './landmarks.js?v=20261230234456';
+import { Scenery } from './scenery.js?v=20261230234456';
+import { Traffic } from './traffic.js?v=20261230234456';
 const HOME = tr('https://airplane.sectools.tw/', 'https://airplane.sectools.tw/en/');   // 分享用網址
 // 介面圖示用 SVG（不用 emoji／內建符號）
 const STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
@@ -590,7 +590,7 @@ export function startGame(plan) {
 
   document.body.classList.add('playing');
   // 電腦版：開場自動秀一次鍵盤說明
-  if (plan.mode === 'casual' && matchMedia('(pointer: fine)').matches) {
+  if (plan.mode === 'casual' && progress.data.intro==='runway' && matchMedia('(pointer: fine)').matches) {
     const kb = document.getElementById('kbHelp'); kb.classList.add('show');
     clearTimeout(sim.kbT); sim.kbT = setTimeout(() => kb.classList.remove('show'), 9000);
   }
@@ -685,7 +685,7 @@ function beginFlight(replay) {
   if (!sim.casual) { toast(tr('油門 R 推到 100%，速度 150 kt 時按 S/↓ 拉起', 'Hold R for full thrust. At 150 kt, pull up with S or ↓')); return; }
   casual.daily = sim.plan.seed || 0;
   casual.reset();
-  if (sim.autoFly || sim.daily || replay || progress.data.intro === 'runway') casual.startTakeoff();
+  if (sim.daily || replay || (sim.plan.intro ?? (sim.autoFly ? 'runway' : progress.data.intro)) === 'runway') casual.startTakeoff();
   else { boarding.start(ac); casual.setStage('boarding'); }
 }
 document.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => {
@@ -963,7 +963,22 @@ function updateCamera(dt) {
     camera.up.set(0, 1, 0);
     camera.lookAt(center.x, ac.pos.y - 1, center.z);
     camInit = false;
-  } else if (sim.cinema && !['boarding','briefing'].includes(casual.stage)) {
+  } else if ((mode === 0 || sim.cinema) && sim.casual && ['pushback','taxi','briefing','lineup','arriving','parked'].includes(casual.stage)) {
+    // A low apron tracking shot, following the nose through each turn.
+    const push=casual.stage==='pushback', hold=casual.stage==='briefing';
+    const park=casual.stage==='parked' || casual.stage==='arriving' && casual.taxi.length-casual.taxi.distance<110;
+    const turn=casual.stage==='lineup';
+    const f=fwd.setY(0).normalize(), side=new THREE.Vector3(-f.z,0,f.x);
+    sim.briefT=(sim.briefT||0)+dt;
+    const angle=push ? 2.40 : park ? -.54 : hold ? 1.2+.35*Math.cos(sim.briefT*.15) : turn ? -.43 : -.77;
+    const dist=(push?48:park?62:hold?58:65)*Math.max(.94,ac.mesh.scale.x)*Math.max(1,.86/camera.aspect);
+    camera.position.copy(ac.mesh.position).addScaledVector(f,-dist*Math.cos(angle)).addScaledVector(side,dist*Math.sin(angle));
+    camera.position.y+=dist*(push ? .18:park ? .215:hold ? .14:.32);
+    camera.up.set(0,1,0);
+    camera.lookAt(camTarget.copy(ac.mesh.position).addScaledVector(f,push?5:hold?0:10));
+    camera.fov=camera.aspect<1?72:49;
+    camInit=false;
+  } else if (sim.cinema && casual.stage!=='boarding') {
     if (casual.stage !== sim.cutStage) { sim.cutTime = 0; sim.cutStage = casual.stage; }
     sim.cutTime += dt;
     filmCamera(camera, ac, casual, sim.cutTime, still.matches);
@@ -972,31 +987,15 @@ function updateCamera(dt) {
     scenicCamera(camera, ac, casual.tour.target);
     camInit = false;
   } else if (sim.casual && casual.stage === 'boarding') {
-    // 登機：從停機坪側面看著乘客走上登機梯
-    sim.boardCamT = (sim.boardCamT || 0) + dt;
-    const b = boarding;
-    // 從步行路線（巴士 → 登機梯 → 機門）的側面拍，整條路線與機門都入鏡
-    const mid = b.path[0].clone().lerp(b.path[2], 0.55);
-    const L = b.path[1].clone().sub(b.path[0]).setY(0).normalize();
-    let P = new THREE.Vector3(-L.z, 0, L.x);
-    if (P.dot(mid.clone().sub(ac.pos)) < 0) P.negate();
-    const sw = Math.sin(sim.boardCamT * 0.15);
-    camera.position.copy(mid).addScaledVector(P, 34).addScaledVector(L, sw * 8).setY(mid.y + 11);
-    camera.up.set(0, 1, 0);
-    camera.lookAt(mid.x, mid.y + 3, mid.z);
-    camInit = false;
-  } else if (mode === 0 && sim.casual && casual.stage === 'briefing') {
-    // 安全示範時鏡頭緩慢環繞，看看機場、停機坪與起飛的飛機
-    sim.briefT = (sim.briefT || 0) + dt;
-    // 鏡頭在飛機左後方，背景是右側的航廈與停機坪
-    const f = new THREE.Vector3(fwd.x, 0, fwd.z).normalize(), rgt = new THREE.Vector3(-f.z, 0, f.x);
-    const a = 0.5 + 0.55 * Math.sin(sim.briefT * 0.07);
-    const dist = 110;
-    camera.position.copy(ac.pos).addScaledVector(rgt, -dist * Math.cos(a)).addScaledVector(f, -dist * Math.sin(a));
-    camera.position.y = ac.pos.y + 30;
-    camera.up.set(0, 1, 0);
-    camera.lookAt(camTarget.copy(ac.pos).addScaledVector(f, 260).addScaledVector(rgt, 200).add(new THREE.Vector3(0, -10, 0)));
-    camInit = false;
+    const b=boarding, scale=Math.max(.94,b.sc);
+    sim.boardCamT=(sim.boardCamT||0)+dt;
+    const sweep=still.matches ? 0 : Math.sin(sim.boardCamT*.15);
+    const distance=Math.max(1,.93/camera.aspect);
+    camera.position.copy(b.W(-36*distance*scale,11*scale,(-29*distance+6*sweep)*scale));
+    camera.up.set(0,1,0);
+    camera.lookAt(b.W(-5*scale,3*scale,-8*scale));
+    camera.fov=camera.aspect<1?67:48;
+    camInit=false;
   } else if (mode === 0) {
     // 追蹤：位於飛機後上方，平滑跟隨航向
     const hdgFwd = new THREE.Vector3(fwd.x, 0, fwd.z).normalize();
@@ -1180,7 +1179,11 @@ function frame(now = 0) {
   if (!ac.touchdown) sim.tdSmoke = false;
   renderer.toneMappingExposure = env.exposure;
   ac.syncMesh(sim.paused || (!sim.started && still.matches) ? 0 : dt, env.mode);
-  if (!sim.started || (sim.casual && casual.stage==='boarding')) {
+  if (sim.casual && ac.taxiing && casual.stage!=='lineup') {
+    ac.mesh.userData.landing.visible=false;
+    ac.mesh.userData.strobe.visible=false;
+  }
+  if (!sim.started || (sim.casual && ['boarding','parked'].includes(casual.stage))) {
     ac.mesh.userData.landing.visible=false;
     ac.mesh.userData.strobe.visible=false;
     ac.mesh.userData.beacon.visible=false;
@@ -1209,7 +1212,8 @@ function frame(now = 0) {
   renderer.render(scene, camera);
   if (!sim.started) return;
   if (sim.cinema && !sim.paused && casual.tour?.elapsed >= SHOT_SECONDS / 2 && !sim.photoStops.has(casual.tour.name)) takePhoto(true);
-  sim.audio.update(ac.throttle, ac.vel.length(), sim.started && !sim.paused && !ac.crashed && !ac.landed, env.weather === 'rain');
+  const enginesOff=sim.casual && (casual.stage==='boarding' || casual.stage==='parked');
+  sim.audio.update(ac.throttle, ac.vel.length(), sim.started && !sim.paused && !ac.crashed && !ac.landed && !enginesOff, env.weather === 'rain');
   if (sim.started && !sim.paused) sim.audio.pa.tick(dt);
   if (sim.casual) casual.drawHUD(hud, camera, drag, sim.paused ? 0 : dt);
   else { hud.draw(ac, ap, sim); updatePanel(); }

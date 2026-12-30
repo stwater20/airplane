@@ -1,13 +1,14 @@
-import { BRIEFING, CALLOUTS, flightVoices } from './voices.js?v=20261230132949';
-import { courseArt, intercept, aimCue } from './markers.js?v=20261230132949';
+import { departurePaths, arrivalPath, groundPosition, advanceGround } from './surface.js?v=20261230234456';
+import { BRIEFING, CALLOUTS, flightVoices } from './voices.js?v=20261230234456';
+import { courseArt, intercept, aimCue } from './markers.js?v=20261230234456';
 // 輕鬆模式：自動起飛／巡航／降落，玩家只需拖曳讓飛機穿過金色圓環
-import { en, guideText, missionText, stopName, t as tr } from './terminal-text.js?v=20261230132949';
+import { en, guideText, missionText, stopName, t as tr } from './terminal-text.js?v=20261230234456';
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight } from './world.js?v=20261230132949';
-import { GUIDES, MISSIONS, itinerary, lightAt } from './journeys.js?v=20261230132949';
-import { DESTS, ORIGINS } from './geo.js?v=20261230132949';
-import { SHOT_SECONDS, flyPast } from './tour.js?v=20261230132949';
-import { GEAR_H, PLANE_TYPES } from './aircraft.js?v=20261230132949';
+import { RUNWAY_Y, terrainHeight } from './world.js?v=20261230234456';
+import { GUIDES, MISSIONS, itinerary, lightAt } from './journeys.js?v=20261230234456';
+import { DESTS, ORIGINS } from './geo.js?v=20261230234456';
+import { SHOT_SECONDS, flyPast } from './tour.js?v=20261230234456';
+import { GEAR_H, PLANE_TYPES } from './aircraft.js?v=20261230234456';
 
 const D2R = Math.PI / 180, KT = 0.514444, FT = 0.3048;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -18,16 +19,21 @@ const offset = (min, max, rnd = Math.random) => (rnd() < 0.5 ? -1 : 1) * (min + 
 // 可重現的亂數（今日挑戰：每天所有人圓環位置相同）
 export function seeded(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
+const GROUND_STAGES = new Set(['boarding','pushback','taxi','briefing','lineup','rollout','arriving','parked']);
 const STAGE_TEXT = {
   boarding: tr('乘客登機中', 'Boarding'),
-  taxi: tr('滑行到跑道', 'Taxiing to runway'),
+  pushback: tr('後推・啟動引擎', 'Pushback · Engine start'),
+  taxi: tr('滑行・客艙安全示範', 'Taxi · Cabin briefing'),
+  lineup: tr('進入跑道・對正中', 'Lining up'),
   transit: '…',
-  briefing: tr('安全示範中…', 'Safety briefing'),
+  briefing: tr('跑道外等候・安全示範', 'Holding short · Briefing'),
   takeoff: tr('起飛中…準備！', 'Taking off. Get ready!'),
   climb: tr('穿過金色圓環！', 'Fly through the gold rings'),
   cruise: tr('巡航觀景', 'Sightseeing'),
   approach: tr('跟著圓環對準跑道', 'Follow the rings to the runway'),
-  done: tr('降落成功！減速中…', 'Touchdown! Slowing down'),
+  rollout: tr('接地・自動煞車', 'Touchdown · Autobrake'),
+  arriving: tr('滑回停機位 S2','Taxi to stand S2'),
+  parked: tr('抵達 S2・已停妥', 'Parked at S2'),
 };
 
 // 英文廣播的字幕角色與顏色
@@ -69,6 +75,8 @@ export class Casual {
     this.combo = 0; this.mult = 1; this.perfects = 0; this.coinsGot = 0; this.boostT = 0; this.bestCombo = 0;
     this.ring = null;
     this.stage = 'boarding';
+    this.paths=this.taxi=null;
+    this.noExit=false;
     this.boardT = 0;
     this.sim.ac.rollRateMax = PLANE_TYPES[this.sim.ac.type]?.roll || 0.5;
     this.clips = flightVoices(this.sim.plan?.origin || 'TPE',this.sim.ap.dest || 'NRT');
@@ -94,7 +102,7 @@ export class Casual {
   say(id, once = id) {
     if (this.said.has(once)) return;
     this.said.add(once);
-    const briefing = this.stage === 'briefing';
+    const briefing = BRIEFING.includes(id) && (this.stage === 'taxi' || this.stage === 'briefing');
     if (this.sim.cinema) { this.briefBusy = false; return; }
     const { who, text, zh, url } = this.clips[id];
     const group = briefing ? 'briefing' : who === 'crew' || who === 'gpws' ? who : 'normal';
@@ -123,72 +131,145 @@ export class Casual {
     this.sim.audio?.chime();
   }
 
-  // 登機完成：淡出、滑行到跑道（直接切換），開始安全示範
   endBoarding() {
     if (this.stage !== 'boarding') return;
-    const rw = this.sim.boarding.rw;
-    const ac = this.ac;
-    // 滑行路線：停機位 → 斜向滑行道 → 對正起飛點
-    const F = new THREE.Vector3(rw.dirX, 0, rw.dirZ), Rt = new THREE.Vector3(-rw.dirZ, 0, rw.dirX);
-    const at = (s, lat) => new THREE.Vector3(rw.cx, 0, rw.cz).addScaledVector(F, s * rw.halfLen).addScaledVector(Rt, lat);
-    this.taxi = { pts: [ac.pos.clone().setY(0), at(-0.475, 330), at(-0.468, 230), at(-0.461, 120), at(-0.455, 40), at(-0.451, 6), at(-0.45, 0)], d: 0 };
-    if (rw.lineUp > .45) {
-      // Follow the parallel taxiway to the threshold of the shorter runway.
-      this.taxi.pts.splice(3,4,at(-.5,180),at(.05-rw.lineUp,180),at(-rw.lineUp,140),at(-rw.lineUp,20),at(-rw.lineUp,0));
-    }
-    this.taxi.len = this.taxi.pts.slice(1).reduce((a, p, i) => a + p.distanceTo(this.taxi.pts[i]), 0);
-    this.sim.boarding?.stop?.();
-    this.setStage('taxi', tr(`登機完成，滑行到跑道 ${this.origin.rwyId}`, `Boarding complete. Taxiing to runway ${this.origin.rwyId}`));
+    const { boarding }=this.sim;
+    boarding.stop();
+    this.paths=departurePaths(boarding.rw);
+    this.taxi=this.paths.push;
+    this.ac.taxiing=true;
+    this.ac.flaps=this.ac.flapPos=0;
+    this.setStage('pushback');
+    this.warmVoices('hello','welcome','time','taxi','taxirb');
+  }
+
+  beginTaxi() {
+    this.sim.boarding.stop();
+    this.taxi=this.paths.taxi;
+    this.ac.flaps=2;
+    this.setStage('taxi');
     this.say('taxi');
     this.say('taxirb');
-  }
-
-  // 滑行（沿折線前進，機頭看著前方）
-  stepTaxi(dt) {
-    const T = this.taxi, ac = this.ac;
-    this.sim.timeScale = 3;
-    T.d += 13 * dt;
-    if (T.d >= T.len) { this.finishTaxi(); return; }
-    const pointAt = (d) => {
-      let k = 0, rem = Math.min(d, T.len - 0.01);
-      while (k < T.pts.length - 2 && rem > T.pts[k].distanceTo(T.pts[k + 1])) { rem -= T.pts[k].distanceTo(T.pts[k + 1]); k++; }
-      const a = T.pts[k], b = T.pts[k + 1];
-      return a.clone().lerp(b, rem / a.distanceTo(b));
-    };
-    const p = pointAt(T.d), ahead = pointAt(T.d + 30);
-    const dir = ahead.clone().sub(p).setY(0).normalize();
-    const yaw = Math.atan2(dir.x, -dir.z);
-    ac.pos.set(p.x, RUNWAY_Y + GEAR_H, p.z);
-    const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -yaw);
-    ac.quat.slerp(q, Math.min(1, dt * 3));
-    ac.vel.copy(dir).multiplyScalar(13);
-    ac.onGround = true; ac.throttle = 0.12; ac.brakes = false;
-    ac.taxiing = true;
-  }
-
-  finishTaxi() {
-    const rw = this.sim.boarding.rw;
-    this.sim.ac.taxiing = false;
-    this.sim.ac.placeOnRunway(rw, -1);
-    this.sim.timeScale = 1; this.sim.briefT = 0;
-    this.taxi = null;
     this.warmVoices(...BRIEFING);
-    this.setStage('briefing', tr(`對正跑道 ${this.origin.rwyId}，空服員安全示範`, `Lined up on runway ${this.origin.rwyId} for the safety briefing`));
   }
 
-  // 跳過安全示範
+  // The cabin demonstration runs while taxiing. Hold short of the runway
+  // until the final cabin call, with an explicit skip for returning players.
+  briefingStep() {
+    if (this.briefBusy) return;
+    const line=this.brief.shift();
+    if (line) {
+      this.briefBusy=true;
+      this.say(line);
+    } else if (this.stage === 'briefing') this.lineUp();
+  }
+
+  lineUp() {
+    this.taxi=this.paths.line;
+    this.setStage('lineup');
+    this.warmVoices('clr','clrrb','80','v1','vr','pos');
+    this.say('clr');
+    this.say('clrrb');
+  }
+
+  stepGround(dt) {
+    const { ac,sim,stage,taxi }=this;
+    const arriving=stage==='arriving';
+    const push=stage==='pushback';
+    if (stage==='taxi' && dt>0) this.briefingStep();
+    const rw=arriving ? ac.touchdown.rw : sim.boarding.rw;
+    const left=taxi.length-taxi.distance;
+    sim.timeScale=push ? 2 : stage==='lineup' ? 2 : arriving && left<55 ? 1.6 : left>290 ? 4 : 3;
+    const limit=push ? 2.45 : stage==='lineup' ? 7 : left<45 ? 4 : 11.5;
+    const p=advanceGround(taxi,dt,limit);
+    this.placeGround(rw,p);
+    if (push) {
+      ac.throttle=.095*Math.min(1,taxi.distance/40);
+      sim.boarding.pushback(ac,dt,sim.env.mode!=='day');
+    }
+    if (arriving && p.x < -60 && ac.flaps !== 0) {
+      ac.flaps=0;
+      ac.spoilers=false;
+      this.say('arrival');
+    }
+    if (taxi.distance < taxi.length) return;
+    if (push) this.beginTaxi();
+    else if (stage==='taxi') {
+      sim.timeScale=1;
+      sim.briefT=0;
+      this.setStage('briefing');
+    } else if (stage==='lineup') {
+      ac.taxiing=false;
+      ac.brakes=false;
+      this.startTakeoff();
+    } else if (arriving) this.park();
+  }
+
+  placeGround(rw,p) {
+    const {ac,taxi}=this;
+    const yaw=rw.heading*D2R+p.yaw;
+    ac.pos.set(rw.cx+rw.dirX*p.s-rw.dirZ*p.x, RUNWAY_Y+GEAR_H, rw.cz+rw.dirZ*p.s+rw.dirX*p.x);
+    ac.pos.y-=.12*clamp((Math.abs(p.x)-30)/20,0,1)+.28*clamp((p.x-196)/30,0,1);
+    ac.quat.setFromAxisAngle(THREE.Object3D.DEFAULT_UP,-yaw);
+    ac.omega.set(0,0,0);
+    const v=taxi.reverse ? -taxi.speed : taxi.speed;
+    ac.vel.set(Math.sin(yaw)*v,0,-Math.cos(yaw)*v);
+    ac.ias=ac.tas=taxi.speed;
+    ac.onGround=ac.taxiing=true;
+    ac.throttle=taxi.speed ? .12 : .04;
+    ac.brakes=!taxi.speed;
+  }
+
+  rollout() {
+    const { ac,sim }=this;
+    if (this.stage!=='rollout') {
+      this.setStage('rollout');
+      sim.timeScale=1;
+      this.turbT=this.boostT=0;
+      this.doubleRing=false;
+    }
+    if (ac.vel.length()>11 || this.noExit) return;
+    const rw=ac.touchdown.rw;
+    const dx=ac.pos.x-rw.cx, dz=ac.pos.z-rw.cz;
+    this.taxi=arrivalPath(rw,dx*rw.dirX+dz*rw.dirZ,dz*rw.dirX-dx*rw.dirZ,ac.vel.length());
+    if (!this.taxi || rw.airport!==this.ap.dest) { this.noExit=true; return; }
+    ac.taxiing=true;
+    ac.brakes=false;
+    this.setStage('arriving');
+    this.say('gnd');
+    this.say('gndrb');
+  }
+
+  park() {
+    const {ac,sim}=this;
+    this.taxi.distance=this.taxi.length;
+    this.taxi.speed=0;
+    this.placeGround(ac.touchdown.rw, groundPosition(this.taxi));
+    ac.flaps=ac.flapPos=0;
+    ac.spoilers=false;
+    ac.throttle=0;
+    sim.timeScale=1;
+    this.setStage('parked');
+    this.say('arrival');
+    this.setBelt(false);
+    this.parkTime=0;
+  }
+
   skipBriefing() {
-    if (['boarding','taxi','briefing'].includes(this.stage)) {
-      this.sim.audio.pa.cancel();
-      this.subT = 0;
+    if (!['boarding','pushback','taxi','briefing','lineup','arriving'].includes(this.stage)) return;
+    this.sim.audio.pa.cancel();
+    this.subT=0;
+    if (this.stage==='boarding') { this.endBoarding(); return; }
+    if (this.stage==='arriving') { this.park(); return; }
+    if (this.stage==='briefing') {
+      this.brief.length=0;
+      this.briefBusy=false;
+      this.lineUp();
+      return;
     }
-    if (this.stage === 'boarding') {
-      this.endBoarding(); return;
-    }
-    if (this.stage === 'taxi') { this.finishTaxi(); return; }
-    if (this.stage !== 'briefing') return;
-    this.brief = []; this.briefBusy = false;
-    this.startTakeoff();
+    this.taxi.distance=this.taxi.length;
+    this.taxi.speed=0;
+    this.stepGround(0);
   }
 
   startTakeoff() {
@@ -225,6 +306,7 @@ export class Casual {
     if (s === 'climb' && this.sim.plan?.weather === 'dynamic') this.sim.env.setWeather('clear');
     if (msg) this.toast(msg);
     document.body.dataset.stage = s;
+    document.body.classList.toggle("ground-ops", GROUND_STAGES.has(s));
   }
 
   step(dt) {
@@ -233,15 +315,16 @@ export class Casual {
     const att = ac.attitude();
     const agl = ac.pos.y - GEAR_H - RUNWAY_Y;
     const ias = ac.ias / KT;
-    if (ac.touchdown) {
-      if (this.stage !== 'done') {
-        this.setStage('done');
-        this.say('gnd');
-        this.say('gndrb');
-        this.say('arrival');
-      }
+    if (this.stage==='parked') {
+      this.parkTime+=dt;
+      if (this.parkTime>2.4) ac.landed={...ac.touchdown,time:ac.t};
       return;
     }
+    if (this.stage==='pushback' || this.stage==='taxi' || this.stage==='lineup' || this.stage==='arriving') {
+      this.stepGround(dt);
+      return;
+    }
+    if (ac.touchdown) { this.rollout(); return; }
 
     if (this.stage === 'boarding') {
       const b = this.sim.boarding;
@@ -255,27 +338,15 @@ export class Casual {
         this.say('seat');
       }
       this.boardT += dt;
-      b.update(dt, this.sim.env?.mode !== 'day');
+      b.update(dt, this.sim.env?.mode !== 'day', this.boardT);
       const dur = 16;
       this.boarded = Math.min(b.total, Math.round(b.total * this.boardT / dur));
       if (this.boardT > dur + 1) this.endBoarding();
       return;
     }
 
-    if (this.stage === 'taxi') { if (this.taxi) this.stepTaxi(dt); return; }
     if (this.stage === 'transit') return;
-
-    if (this.stage === 'briefing') {
-      ac.brakes = true; ac.throttle = 0;
-      this.sim.timeScale = 1;
-      if (!this.briefBusy) {
-        const line = this.brief.shift();
-        if (!line) { this.startTakeoff(); return; }
-        this.briefBusy = true;
-        this.say(line);
-      }
-      return;
-    }
+    if (this.stage === 'briefing') { this.briefingStep(); return; }
 
     if (this.stage === 'takeoff') {
       this.say('clr');
@@ -365,6 +436,7 @@ export class Casual {
     this.subT = this.boostT = this.turbT = 0;
     this.setBelt(false);
     if (!this.sim.autoFly || this.sim.camMode < 5) this.sim.camMode = 0;
+    this.ac.taxiing=false;
     this.tour = flyPast(this.sim, index, this.stops[index]);
     this.setStage('cruise');
     if (this.sim.plan?.weather === 'dynamic') this.sim.env.setWeather('clear');
@@ -386,6 +458,7 @@ export class Casual {
   jumpTo(stage) {
     const { ac, ap } = this;
     ac.taxiing = false; this.taxi = null;
+    this.noExit=false; ac.touchdown=null; ac.landed=null; ac.brakes=false; ac.spoilers=false;
     this.said.clear();
     this.sim.audio.pa.cancel();
     if (this.ring) { this.scene.remove(this.ring.mesh); this.ring = null; }
@@ -678,11 +751,28 @@ export class Casual {
     // 上方資訊（HTML 玻璃面板）
     const alt = Math.max(0, Math.round(ac.pos.y - GEAR_H - RUNWAY_Y));   // 公尺
     const kmh = Math.round(Math.hypot(ac.vel.x, ac.vel.y, ac.vel.z) * 3.6);
-    setText('hPts', this.score.toLocaleString());
-    setText('hRings', `${this.combo > 1 ? `×${this.mult} · ` : ''}${tr('穿環', 'Rings')} ${this.hits}/${RINGS.climb + RINGS.approach}  ·  ${this.coinWord} ${this.coinsGot}`);
+    const ground=GROUND_STAGES.has(this.stage);
+    if (ground) {
+      setText('hPts', 'ST 123');
+      setText('hRings', this.sim.plan.origin+' → '+ap.dest);
+    } else {
+      setText('hPts', this.score.toLocaleString());
+      setText('hRings', `${this.combo > 1 ? `×${this.mult} · ` : ''}${tr('穿環', 'Rings')} ${this.hits}/${RINGS.climb + RINGS.approach}  ·  ${this.coinWord} ${this.coinsGot}`);
+    }
     setText('hKmh', String(kmh));
-    setText('hAlt', `${tr('高度', 'Alt')} ${alt.toLocaleString()} ${tr('公尺', 'm')}${this.sim.timeScale > 1 ? ` · ${this.sim.timeScale}×` : ''}`);
-    const stageLabel = this.tour ? STAGE_TEXT.cruise
+    if (ground) {
+      const detail=this.stage==='boarding' ? tr('停機位 A5','Stand A5')
+        : this.stage==='pushback' ? tr('拖車連接','Tug attached')
+        : this.stage==='taxi' ? 'N · '+Math.ceil(this.taxi.length-this.taxi.distance)+' m'
+        : this.stage==='arriving' ? 'S2 · '+Math.ceil(this.taxi.length-this.taxi.distance)+' m'
+        : this.stage==='briefing' || this.stage==='parked' ? tr('停機煞車','Park brake')
+        : 'RWY '+(this.stage==='rollout'?this.D.rwyId:this.origin.rwyId);
+      setText('hAlt',detail);
+    } else setText('hAlt', `${tr('高度', 'Alt')} ${alt.toLocaleString()} ${tr('公尺', 'm')}${this.sim.timeScale > 1 ? ` · ${this.sim.timeScale}×` : ''}`);
+    const stageLabel = this.stage === 'briefing' ? tr('跑道 '+this.origin.rwyId+' 外等候','Holding short · '+this.origin.rwyId)
+      : this.stage === 'lineup' ? tr('對正跑道 '+this.origin.rwyId,'Line up · '+this.origin.rwyId)
+      : this.stage === 'arriving' && this.taxi.length-this.taxi.distance<48 ? tr('靠站中','Parking')
+      : this.tour ? STAGE_TEXT.cruise
       : this.stage === 'approach' && this.ring && this.spawned >= 6 ? `${tr('低空', 'Low pass')} ${Math.min(2,this.lowHits)}/2 · ${tr('坡度', 'Bank')} ${Math.ceil(Math.abs(ac.attitude().bank)/D2R)}°`
       : this.rainTask && this.stage === 'climb' && this.spawned === 4 ? tr('穿越雨幕 · 穩住藍環', 'Rain · Hold for the blue ring')
       : this.sim.autoFly && this.ring ? `${tr('自動穿環', 'Autopilot')} · ${this.spawned}/8`
@@ -811,7 +901,7 @@ export class Casual {
       g.beginPath(); g.arc(stick.ox + dx, stick.oy + dy, 26, 0, Math.PI * 2); g.fill();
     }
 
-    if (this.sim.camMode !== 1 && W >= 990 && !short && !quiet && !this.tour && this.sim.started && !$('kbHelp').classList.contains('show')) hud.map(g, ac, ap, 1, true);
+    if (!ground && this.sim.camMode !== 1 && W >= 990 && !short && !quiet && !this.tour && this.sim.started && !$('kbHelp').classList.contains('show')) hud.map(g, ac, ap, 1, true);
   }
 }
 

@@ -263,17 +263,18 @@ urls = [SITE + '/']
 
 # ── 遊戲攻略 ──
 guide_steps = [
-    ('選擇目的地與機型', '點登機證左側的出發代碼切換松山或桃園，再從成田、羽田、大阪、沖繩、福岡和札幌中選一站。展開「飛行設定」，可選隨景點變換的「沿途光影」，也可指定日出、白天、夕陽或夜晚，也可以決定要從登機開始，或直接上跑道。想先認識飛機，到<a href="/fleet/">機隊圖鑑</a>看尺寸、航程與辨認方法。'),
+    ('選擇目的地與機型', '點登機證左側的出發代碼切換松山或桃園，再從成田、羽田、大阪、沖繩、福岡和札幌中選一站。展開「飛行設定」，可選隨景點變換的「沿途光影」，也可指定日出、白天、夕陽或夜晚，也可在「起飛流程」選擇「登機與滑行」或「直接起飛」。想先認識飛機，到<a href="/fleet/">機隊圖鑑</a>看尺寸、航程與辨認方法。'),
     ('選擇飛行模式', '點「飛行模式」。想玩穿環，選「輕鬆飛行」。想專心看風景，選「自動觀光」，飛機會自行起飛、穿環和降落。想隱藏介面、聽風聲與音樂，選「療癒飛行」，機組會沿途替你拍照。想親自控制油門和起落架，選「專業模式」，展開操作指南查看各項按鍵。'),
+    ('從停機位到跑道', '輕鬆飛行、自動觀光與療癒飛行都能從登機開始。登機完成後，飛機後推、啟動引擎，沿滑行道前往跑道。機組在滑行途中示範安全須知，飛機會先在跑道外等候，再進入跑道對正起飛。想從跑道開始，選「直接起飛」。今日挑戰與專業模式固定從跑道開始。'),
     ('對準圓環', '輕鬆飛行會自動起飛。爬升與進場各有 8 個圓環，先沿金幣的方向飛，接近圓環時把手指往起點收，避免轉過頭。'),
     ('拍下沿途風景', '主線有三站，支線有四站。巡航時會切到地標跟拍視角，自動觀光時選好的靠窗座位會保留。每站有 14 秒，按下拍照可得 100 分，等指針進入金色區域再拍可得 300 分。每站計分一次。'),
-    ('平穩落地', '進場最後 120 公尺會自動對正跑道。落地後，點選旅途相片就能下載。回到「旅行護照」還能查看里程、紀念章與攝影圖鑑。'),
+    ('從落地到靠站', '下降到離地 120 公尺時，飛機會自動對正跑道。接地後自動煞車，從左側出口離開跑道，沿滑行道前往 S2 停機位。六座日本機場的 S2 都是遊戲裡的虛構機位。停妥後就能查看成績、下載旅途相片。回到「旅行護照」還能查看里程、紀念章與攝影圖鑑。'),
 ]
 guide_body = '<section class="card"><h2>第一次飛行</h2>' + ''.join(
     f'<h3>{i + 1}. {t}</h3><p>{d}</p>' for i, (t, d) in enumerate(guide_steps)) + '</section>'
 guide_body += '''<section class="card"><h2>飛行與觀景操作</h2><table>
 <tr><th>手機</th><td>按住畫面拖曳。也可在設定選「按鈕操控」，或在支援的裝置上按手機圖示啟用傾斜操控。</td></tr>
-<tr><th>鍵盤</th><td>用方向鍵或 W A S D 控制方向。按 <kbd>P</kbd> 暫停或繼續。</td></tr>
+<tr><th>鍵盤</th><td>用方向鍵或 W A S D 控制方向。按 <kbd>P</kbd> 暫停或繼續。看到略過按鈕時，按空白鍵或 Enter 可略過目前階段。</td></tr>
 <tr><th>穿環準星</th><td>手動穿環時，跟拍和駕駛艙的白色準星會依當下航向與速度預估穿越位置。變成薄荷綠代表目前在命中範圍內，轉彎、爬升和亂流都會改變落點。</td></tr>
 <tr><th>自動穿環</th><td>按指南針或 <kbd>O</kbd> 切換。穿環時拖曳或按方向鍵就能接手。在自由環繞視角，拖曳只會轉動鏡頭，按方向鍵或關閉自動飛行即可接手。</td></tr>
 <tr><th>療癒飛行</th><td>按工具列的播放圖示或 <kbd>I</kbd> 開啟。輕觸畫面或再按 <kbd>I</kbd> 恢復介面，飛機會繼續自動飛行。</td></tr>
@@ -351,7 +352,7 @@ route_body = '''<section class="card"><h2>六條觀景航線</h2>
 <tr><th>抵達</th><td>東京成田國際機場（NRT / RJAA），遊戲使用 34L 跑道 ILS 進場</td></tr>
 <tr><th>直線距離</th><td>約 2,180 公里（約 1,180 海里）</td></tr>
 <tr><th>航程時間參考</th><td>約 3 小時，依風向與航路而定，僅作為遊戲背景資料</td></tr>
-<tr><th>遊戲時間</th><td>自動觀光約 4 分鐘，輕鬆飛行約 5 分鐘，登機與滑行另計</td></tr>
+<tr><th>遊戲時間</th><td>從跑道出發，自動觀光約 5 分鐘，輕鬆飛行約 6 分鐘。從登機開始多約 2 分鐘</td></tr>
 </table></section>
 <section class="card"><h2>地形與場景</h2><p>山脈與海岸使用公開高程資料與 NASA Blue Marble 地表影像。台北信義、東京隅田川、橫濱港等觀景區與八座機場周邊，依 <a href="/tiles/streets/">OpenStreetMap 街景圖資</a> 繪製道路、建築外框與岸線。部分樓高為估算值，地標造型、外牆與植栽經過美術調整。</p></section>
 <section class="card"><h2>出發與抵達機場</h2>
@@ -377,7 +378,8 @@ qas = [
     ('「飛向日本」要錢嗎？需要下載嗎？', '完全免費，不需要下載或註冊，用手機或電腦的瀏覽器打開 airplane.sectools.tw 就能玩。'),
     ('手機怎麼操作？', '直拿與橫拿都可以。拖曳即可轉向，也能在設定改成方向按鈕，或使用支援的手機傾斜操控。'),
     ('只想看風景，可以全程自動嗎？', '點「飛行模式」，選「自動觀光」可以自己切換鏡頭、拍照或接手操控。選「療癒飛行」會自動運鏡與拍照。輕觸畫面或按 I 可恢復介面，按 O 關閉自動穿環。'),
-    ('一局要玩多久？', '從跑道開始，自動觀光約 4 分鐘，輕鬆飛行約 5 分鐘。可在飛行設定選擇是否加上登機與滑行。專業模式依實際操作而定。'),
+    ('一局要玩多久？', '從跑道開始，自動觀光與療癒飛行約 5 分鐘，輕鬆飛行約 6 分鐘。在飛行設定選「登機與滑行」會多約 2 分鐘。今日挑戰與專業模式固定從跑道出發，專業模式時間依實際操作而定。'),
+    ('降落後為什麼還沒看到成績？', '輕鬆飛行、自動觀光與療癒飛行都會在落地後自動煞車，再滑回虛構的 S2 停機位。停妥後才會結算。想快一點，離開跑道後點「直接靠站」。療癒飛行要先輕觸畫面或按 I 恢復介面。'),
     ('可以飛哪些航線？', '點登機證左側的機場代碼，可選松山（TSA）或桃園（TPE）。每座機場都有飛往成田、羽田、大阪關西、沖繩那霸、福岡和札幌新千歲的虛構航班。'),
     ('如何保留照片？', '觀景時按下拍照，結算時點選相片即可下載。「旅行護照」裡的「攝影圖鑑」會在本機瀏覽器保存各景點最新一張照片，沒有上傳到伺服器。若瀏覽器不允許儲存，請在結算時直接下載。'),
     ('為什麼有分數卻沒破紀錄？', '使用自動觀光、療癒飛行、途中開啟自動穿環，或從跳關選單切換階段，都可以賺金幣，但不會更新個人或今日最佳成績。輕鬆飛行內建的自動起降不影響紀錄。'),
@@ -390,17 +392,20 @@ qas = [
 ]
 faq_body = '<section class="card"><h2>常見問題</h2>' + ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in qas) + '</section>'
 urls.append(page('/faq/', 'zh-Hant', '常見問題：免費嗎？手機能玩嗎？地形是真的嗎？｜飛向日本',
-                 '「飛向日本」3D 飛行小遊戲常見問題：免費免下載、手機直拿單手操作、自動起降不易墜機、一局約 5 分鐘、真實地形資料來源與進度保存方式。',
+                 '「飛向日本」3D 飛行小遊戲常見問題：免費免下載、手機直拿單手操作、自動起降不易墜機、一局約 5 至 8 分鐘、真實地形資料來源與進度保存方式。',
                  '常見問題', '資安航空・服務台', '關於費用、手機操作、遊戲時間、真實地形與資料保存的常見問題。', faq_body, [faq_ld(qas)]))
 
 # ── English ──
 en_body = '''<section class="card"><h2>How to play</h2>
 <p>Select the departure code to switch between Taipei Songshan and Taiwan Taoyuan. Choose from six airports in Japan. Choose a mode on your boarding pass, then press Start flight.</p>
+<h3>Gate or runway?</h3><p>In Settings, select Board and taxi to start at the gate in Casual, Sightseeing or Cinematic mode. Watch the aircraft push back, start its engines and taxi as the crew gives the safety briefing. The aircraft waits short of the runway before lining up for takeoff. Select Start on runway to take off right away. Daily and Professional flights always start on the runway.</p>
 <h3>Casual flight</h3><p>Takeoff and landing are automatic. Drag or use the arrow keys to fly through eight rings on the climb and eight more on approach. In chase and cockpit views, the white marker predicts where you will cross the ring at your current velocity. It turns mint green when you are on target. Aim for the center to score a PERFECT. Chain hits for up to a ×5 multiplier.</p>
-<h3>Sightseeing</h3><p>The plane flies itself from takeoff to landing in about four minutes. Press O to toggle automatic guidance. Steer during a ring section to take over. Assisted flights earn coins but do not set records.</p>
+<h3>Sightseeing</h3><p>The plane flies itself from the runway to your arrival stand in about five minutes. Press O to toggle automatic guidance. Steer during a ring section to take over. Assisted flights earn coins but do not set records.</p>
+<h3>After touchdown</h3><p>The aircraft brakes automatically, takes a left exit and taxis to S2, a fictional stand at all six destinations. Your flight summary appears once the aircraft has parked. Tap Park now during taxi-in to go straight to the stand.</p>
+<h3>Keyboard shortcuts</h3><p>Press P to pause or resume. When a skip button appears, tap it or press Space or Enter to skip the current step.</p>
 <h3>Free orbit</h3><p>On autopilot or during a flyby, press C twice from chase view. Drag to orbit and pinch or scroll to zoom. Dragging in orbit keeps autopilot on. Use the arrow keys during ring sections or switch off autopilot to take over. Use the camera button or F for a snapshot. Switch to landmark view or the left window for photo points.</p>
 <h3>Window seats</h3><p>On autopilot or during a flyby, open the arrow next to the video camera. Pick the left window to see landmarks or the right window for the opposite view. Tap the four corners icon to hide the controls, then tap the screen to bring them back.</p>
-<h3>Announcements</h3><p>In Casual or Autopilot mode, pause and open Voices and previews to hear Captain Lin, your cabin crew, the tower and altitude calls. The game includes English recordings for your route. Press V to toggle the announcements. Captions stay on even if a clip cannot load.</p>
+<h3>Announcements</h3><p>In Casual or Sightseeing mode, pause and open Voices and previews to hear Captain Lin, your cabin crew, the tower and altitude calls. The game includes English recordings for your route. Press V to toggle the announcements. Captions stay on even if a clip cannot load.</p>
 <h3>Cinematic flight</h3><p>Watch the landscape with music, ambient sounds and automatic shots. Tap the screen or press I to restore the controls. The plane stays on autopilot until you take over.</p>
 <h3>Professional</h3><p>Manage the throttle, gear, flaps and autopilot along a full route. Use a keyboard and open the controls guide in the mode menu.</p></section>
 <section class="card"><h2>Destinations</h2><p>Casual and sightseeing flights include three short flybys. Start at Taipei 101 and continue to Tokyo Narita, Haneda, Osaka, Okinawa, Fukuoka or Sapporo. Each route has an optional fourth stop.</p>
@@ -465,7 +470,8 @@ def english_game(source):
     html = html.replace('https://sectools.tw/support', 'https://sectools.tw/en/support').replace('小額贊助','Donate')
     guide = en_body.split('</section>\n')[0]
     faq = """<h2>Flight FAQ</h2>
-<h3>How long is a flight?</h3><p>Allow about five minutes for casual play or four for sightseeing. Boarding and taxiing add time. Professional mode follows the full route.</p>
+<h3>How long is a flight?</h3><p>From the runway, allow about six minutes for Casual or five for Sightseeing and Cinematic flights. Starting at the gate adds about two minutes. Daily and Professional flights start on the runway. Flight time in Professional mode depends on how you fly.</p>
+<h3>Why is the aircraft still moving after landing?</h3><p>In Casual, Sightseeing and Cinematic modes, the aircraft brakes and taxis to fictional stand S2 before showing your results. To skip the taxi, choose Park now after leaving the runway. In Cinematic mode, tap the screen or press I to bring back the controls first.</p>
 <h3>Is this a real flight?</h3><p>No. SecTools Airlines and its flights are fictional. This is a free browser game for entertainment only.</p>
 <h3>Can I play on my phone?</h3><p>Yes. Drag to steer, or choose buttons in Settings. For professional mode, use a keyboard.</p>
 <h3>Where is my progress saved?</h3><p>Coins, mileage and photos stay in this browser. Download your photos before clearing site data.</p>"""
@@ -485,14 +491,14 @@ def english_game(source):
         '沿途光影會隨觀景航段轉換時段，專業模式則維持白天。動態天氣在爬升途中帶來一場陣雨。':'Scenic lighting changes at each landmark. Professional mode stays in daylight with this option. Dynamic weather brings a shower on the climb.',
         '輕鬆飛行操控':'Casual controls','操控方式':'Controls','拖曳操控':'Drag','按鈕操控':'Buttons',
         '起飛流程':'Departure','登機與滑行':'Board and taxi','直接起飛':'Start on runway',
-        '療癒飛行、自動觀光、今日挑戰與專業模式從跑道出發。':'Only casual flights include boarding. All other flights start on the runway.',
+        '從登機開始多約 2 分鐘，可看後推、滑行與對正跑道。今日挑戰與專業模式固定從跑道出發。':'Start at the gate to see pushback, taxi and runway line-up. Allow two extra minutes. Daily and Professional flights always start on the runway.',
         '航線任務':'Itinerary','本趟任務':'Flight missions','旅行護照':'Passport','升級進度':'Rank progress','護照頁面':'Passport pages',
         '飛行紀錄':'Logbook','攝影圖鑑':'Photo album','城市紀念章':'City stamps','觀景支線與任務':'Detours and missions',
         '飛抵目的地，累計里程解鎖支線。從大廳的「航線任務」選擇行程。打勾代表已完成的任務。':'Land at your destination to earn miles and unlock detours. Choose one under Itinerary. Checkmarks indicate completed missions.',
         '旅途相片':'Your photos','每個景點保留最新一張照片。點選照片可放大與下載。':'The most recent photo of each stop is saved. Select a photo to view or download it.',
         '下載照片':'Download photo','飛行模式':'Flight mode','輕鬆飛行':'Casual',
-        '自動起降。拖曳或用方向鍵穿過圓環，巡航時拍照加分。':'Takeoff and landing are automatic. Drag or use the arrow keys to fly through rings. Photograph landmarks for extra points.',
-        '自動觀光':'Sightseeing','從跑道出發，自動穿環、賞景與降落。隨時可接手，保留金幣，分數不列入紀錄。':'Fly and land on autopilot. Take over at any time. You earn coins but cannot set a record.',
+        '自動起降與靠站。拖曳或用方向鍵穿過圓環，巡航時拍照加分。':'Takeoff, landing and parking are automatic. Drag or use the arrow keys to fly through rings. Photograph landmarks for extra points.',
+        '自動觀光':'Sightseeing','自動穿環、賞景、降落與靠站。隨時可接手，保留金幣，分數不列入紀錄。':'Watch the scenery on autopilot all the way to your stand. Take over at any time. You earn coins but cannot set a record.',
         '療癒飛行':'Cinematic','全程自動，電影運鏡與輕音樂。隱藏介面，沿途自動拍照。輕觸畫面或按 I 可恢復介面。':'Watch the scenery with music and automatic photography. Tap or press I to restore the controls.',
         '專業模式':'Professional','自行操控油門、襟翼和起落架，建議使用鍵盤。':'Manage the throttle, flaps and landing gear. A keyboard is recommended.',
         '今日挑戰':'Daily flight','每天一條指定航線，使用 A320 挑戰相同的圓環排列與天氣。自動飛行和跳關不計入最佳分數。':'Fly an A320 on a new course each day. Using autopilot or skipping stages disqualifies the score.',
@@ -511,7 +517,7 @@ def english_game(source):
         '方向按鈕':'Direction buttons','爬升':'Climb','左轉':'Turn left','右轉':'Turn right','下降':'Descend',
         '自動駕駛 (K)':'Autopilot (K)','自動油門 (U)':'Autothrottle (U)','航路導航 (N)':'Route navigation (N)','ILS 進場 (L)':'ILS approach (L)',
         '油門+':'Thrust+','起落架':'Gear','襟翼+':'Flaps+','油門−':'Thrust−','煞車':'Brakes','襟翼−':'Flaps−','視角':'View','加速':'Time','減速板':'Spoilers',
-        '鍵盤操作':'Keyboard','轉向／爬升下降':'Turn, climb, descend','或':'or','滑鼠':'Mouse','按住拖曳＝搖桿':'Hold and drag to steer','跳過登機／滑行':'Skip boarding or taxi',
+        '鍵盤操作':'Keyboard','轉向／爬升下降':'Turn, climb, descend','或':'or','滑鼠':'Mouse','按住拖曳＝搖桿':'Hold and drag to steer','略過目前階段':'Skip current step',
         '視角・暫停':'View, pause','自動飛行・跳階段':'Autopilot, skip stage','拍照・語音・音樂':'Photo, voice, music','按':'Press','顯示／隱藏':'to show or hide',
         '地形：USGS SRTM/GMTED2010、NOAA ETOPO1（Mapzen/AWS Terrain Tiles）・地表影像：NASA Blue Marble（NASA GIBS）':'Terrain: USGS SRTM/GMTED2010, NOAA ETOPO1 (Mapzen/AWS Terrain Tiles) · Imagery: NASA Blue Marble (NASA GIBS)',
         '再飛一次':'Fly again','分享成績':'Share','機庫・扭蛋':'Hangar','查看旅行護照':'View passport','降落後來轉一顆資安航空扭蛋':'Draw a capsule at Airlines Gacha','回主選單':'Main menu',
@@ -522,7 +528,8 @@ def english_game(source):
         return re.sub(r'(?<=>)[^<>]+(?=<)|(?<=aria-label=")[^"]+(?=")|(?<=title=")[^"]+(?=")',
                       lambda m: m[0].replace(m[0].strip(), translations.get(m[0].strip(), m[0].strip())) if m[0].strip() else m[0], match[0])
     html = re.sub(r'<body>.*</body>', localize, html, flags=re.S)
-    for zh_text, en_text in (('跳過滑行', 'Skip taxi'), ('跳過登機', 'Skip boarding'), ('略過觀景', 'Skip sightseeing'), ('跳過安全示範', 'Skip briefing')):
+    for zh_text, en_text in (('跳過後推', 'Skip pushback'), ('略過對正', 'Skip line-up'), ('直接靠站', 'Park now'),
+                             ('跳過滑行', 'Skip taxi'), ('跳過登機', 'Skip boarding'), ('略過觀景', 'Skip sightseeing'), ('跳過安全示範', 'Skip briefing')):
         assert zh_text in html
         html = html.replace(zh_text, en_text)
     html = re.sub(r'<noscript>.*?</noscript>', '<noscript>Please enable JavaScript to play Fly to Japan.</noscript>', html)

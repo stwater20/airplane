@@ -1,4 +1,4 @@
-import { t as tr } from './terminal-text.js?v=20261230132949';
+import { t as tr } from './terminal-text.js?v=20261230234456';
 
 // Keep the camera key a one-step cycle. The adjacent disclosure makes
 // distant views directly reachable without cycling through every shot.

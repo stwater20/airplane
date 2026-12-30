@@ -1,4 +1,4 @@
-import { PAPlayer } from './pa-player.js?v=20261230132949';
+import { PAPlayer } from './pa-player.js?v=20261230234456';
 
 // 音效：程式產生的背景音樂、引擎聲、安全帶「叮咚」聲（不需音檔）
 export class GameAudio {

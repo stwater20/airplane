@@ -13,7 +13,7 @@ async function check() {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', msg => { if (msg.type()==='error') errors.push(msg.text()); });
-    await page.goto(new URL('/?origin=TSA&dest=NRT&mode=auto&weather=clear',base).href);
+    await page.goto(new URL('/?origin=TSA&dest=NRT&mode=auto&intro=runway&weather=clear',base).href);
     await page.click('#previewBtn');
     await page.waitForSelector('#menu.apron');
     const checked=await page.evaluate(async()=>{
@@ -115,8 +115,44 @@ async function check() {
     await page.waitForSelector('#voice-captain');
     assert.equal(await page.locator('#voicePanel button').count(),4);
     await page.click('[data-c="resume"]');
+    // Run each stand-to-stand flight on the fixed physics clock. Use the
+    // caption clock for the cabin briefing so no audio device is required.
+    const flights = await page.evaluate(async()=>{
+      const entry=document.querySelector('script[src*="lobby.js"]').src;
+      const {startGame}=await import(entry.replace('lobby.js','main.js'));
+      const {ORIGINS,DESTS}=await import(entry.replace('lobby.js','geo.js'));
+      const sim=window.__sim, {ac,ap,casualGame:g}=sim;
+      const finished=[];
+      sim.fade=fn=>fn();
+      sim.audio.pa.setMuted(true);
+      sim.voice=false;
+      for (const origin of Object.keys(ORIGINS)) for (const dest of Object.keys(DESTS)) {
+        startGame({origin,dest,mode:'auto',intro:'gate',plane:'narrow',weather:'clear',tod:'day'});
+        sim.paused=true;
+        const phases=new Set();
+        for (let i=0; i<120*1500 && !ac.crashed && !ac.landed; i++) {
+          phases.add(g.stage);
+          const dt=1/120, real=dt/sim.timeScale;
+          g.step(dt);
+          ap.update(ac,dt);
+          ac.step(dt);
+          sim.audio.pa.tick(real);
+        }
+        const rw=ap.ilsRunway();
+        const offset=Math.hypot(ac.pos.x-rw.cx-330*rw.dirZ,ac.pos.z-rw.cz+330*rw.dirX);
+        if (ac.landed?.rw.airport!==dest || ac.landed.vs!==ac.touchdown.vs || !ac.brakes ||
+            offset>.01 || ac.vel.length() || g.belt || sim.boarding.group.visible) {
+          throw Error('Incorrect parking or touchdown data at '+origin+'–'+dest+' ('+g.stage+')');
+        }
+        finished.push([...phases].join(' '));
+      }
+      return finished;
+    });
+    assert.equal(flights.length,12);
+    for (const steps of flights) assert.equal(steps,
+      'boarding pushback taxi briefing lineup takeoff climb cruise approach rollout arriving parked');
     assert.deepEqual(errors,[]);
-    console.log('Checked airframes, liveries, controls, marker, cabin, cockpit and voice settings');
+    console.log('Checked airframes, liveries, controls, marker, cabin, cockpit, voice settings and all 12 gate-to-stand routes');
   } finally {
     await browser.close();
   }

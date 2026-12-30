@@ -1,7 +1,7 @@
 // Local coordinates are metres to the right and metres along the published heading.
 // Keep the vertices near their runway origin even on the far side of the map.
 import * as THREE from 'three';
-import { halo, snowy } from './snow.js?v=20261230132949';
+import { halo, snowy } from './snow.js?v=20261230234456';
 
 const sides = [-1, 1];
 const exits = [-.92, -.455, 0, .455, .92];
@@ -148,7 +148,7 @@ export function airfieldDetail(field, rw, labels, center, yaw, y, materials, cod
 
   // Batch the entire network of pavement, painted lines and bays into one mesh.
   const points = [], colors = [], indices = [], color = new THREE.Color();
-  const fixtures = [], bulbs = [], glows = [];
+  const fixtures = [], bulbs = [], glows = [], glazing = [];
   function line(x, s, x2, s2, width, tint, height) {
     const scale = width / (2 * Math.hypot(x2-x, s2-s));
     const a = (s2-s)*scale, b = (x2-x)*scale;
@@ -181,55 +181,87 @@ export function airfieldDetail(field, rw, labels, center, yaw, y, materials, cod
   // The parallel taxiway joins every exit to the apron. The two departures use
   // different connectors in Casual.endBoarding (05R at TPE and 10 at TSA).
   const last = stops[stops.length - 1];
-  line(180,-last-17,180,last+17,34,pavement,-.12);
-  line(180,29-last,180,last-29,.48,yellow,-.07);
-  for (let s = -last; s <= last; s += 30) {
-    light(180,s,-.045,green,.2,3,true);
-    if (!stops.some(t => Math.abs(t-s)<25)) for (const x of [162,198]) light(x,s,.17,blue,.27,4);
-  }
-  for (let i = 0; i < stops.length; i++) {
-    const s = stops[i];
-    line(edge,s,180,s,32,pavement,-.10);
-    for (const side of sides) {
-      for (const offset of [14,14.85]) line(edge+12,s+side*offset,162,s+side*offset,.29,yellow,-.06);
-      for (let x=51; x<=157; x+=23) light(x,s+side*17,.15,blue,.27,4);
-      // Lead-off curves on the runway and flared pavement at each junction.
-      if (s*side < last) {
-        line(148,s,180,s+side*32,25,pavement,-.11);
-        let x=151, z=s;
-        for (let k=1; k<=10; k++) {
-          const angle=k*Math.PI/20, u=151+29*Math.sin(angle), v=s+side*29*(1-Math.cos(angle));
-          line(x,z,u,v,.5,yellow,-.06);
-          x=u; z=v;
-        }
-        x=25; z=s;
-        for (let k=1; k<=12; k++) {
-          const angle=k*Math.PI/24, u=25-25*Math.sin(angle), v=s+side*25*(1-Math.cos(angle));
-          line(x,z,u,v,.50,yellow,.035);
-          x=u; z=v;
-        }
+  const arrival = !!rw.ils;
+  const arrivals = stops.slice(2);
+  const paintLine = line, lamp = light, fixture = box;
+  function taxiway(mirror, junctions, start) {
+    // Build each side in the same right-handed x coordinates, then mirror it.
+    const line = (x,s,end,t,...rest) => paintLine(mirror*x,s,mirror*end,t,...rest);
+    const light = (x,...rest) => lamp(mirror*x,...rest);
+    const box = (x,...rest) => fixture(mirror*x,...rest);
+    line(180,start-17,180,last+17,34,pavement,-.12);
+    line(180,start+29,180,last-29,.48,yellow,-.07);
+    for(const side of sides) {
+      let from=start;
+      for(const s of junctions) {
+        if (s-25 > from) for(const d of [15.2,15.95]) line(180+d*side,from,180+d*side,s-25,.27,yellow,-.074);
+        from=s+25;
       }
     }
-    line(25,s,edge,s,.5,yellow,.035);
-    line(edge,s,151,s,.5,yellow,-.06);
-    for (let x=43; x<150; x+=16) light(x,s,-.03,green,.24,3,true);
-    // Paired solid / dashed holding lines and guard lamps.
-    for (const x of [93,94.2]) {
-      line(x,s-14,x,s+14,.45,yellow,-.04);
-      for (let k=-14; k<14; k+=2) line(x-2.4,s+k,x-2.4,s+k+1.1,.45,yellow,-.04);
+    for (let s = start; s <= last; s += 30) {
+      light(180,s,-.045,green,.2,3,true);
+      if (!junctions.some(t => Math.abs(t-s)<25)) for (const x of [162,198]) light(x,s,.17,blue,.27,4);
     }
-    for (const side of sides) {
-      box(94,s+side*17,.17,1.5,2.8,1.55,0x292a2c);
-      for (const k of [-.6,.6]) light(94.8,s+17*side+k,.48,0xffbf22,.36,4);
+    for (let i = 0; i < junctions.length; i++) {
+      const s = junctions[i];
+      line(edge,s,180,s,32,pavement,-.10);
+      for (const side of sides) {
+        for (const offset of [14,14.85]) line(edge+12,s+side*offset,162,s+side*offset,.29,yellow,-.06);
+        for (let x=51; x<=157; x+=23) light(x,s+side*17,.15,blue,.27,4);
+        // Lead-off curves on the runway and flared pavement at each junction.
+        if (s*side < last) {
+          line(148,s,180,s+side*32,25,pavement,-.11);
+          let x=151, z=s;
+          for (let k=1; k<=10; k++) {
+            const angle=k*Math.PI/20, u=151+29*Math.sin(angle), v=s+side*29*(1-Math.cos(angle));
+            line(x,z,u,v,.5,yellow,-.06);
+            x=u; z=v;
+          }
+          x=25; z=s;
+          for (let k=1; k<=12; k++) {
+            const angle=k*Math.PI/24, u=25-25*Math.sin(angle), v=s+side*25*(1-Math.cos(angle));
+            line(x,z,u,v,.50,yellow,.035);
+            x=u; z=v;
+          }
+        }
+      }
+      line(25,s,edge,s,.5,yellow,.035);
+      line(edge,s,151,s,.5,yellow,-.06);
+      for (let x=43; x<150; x+=16) {
+        light(x,s,-.03,green,.24,3,true);
+        for (const d of sides) line(x-4,s+4*d,x+9,s+4*d,1.35,0x44474c,-.085);
+      }
+      // The enhanced centreline terminates just behind the hold markings.
+      for(const d of sides) for(let x=97;x<148;x+=4.5) line(x,s+d*.85,x+2.9,s+d*.85,.31,yellow,-.039);
+      // Paired solid / dashed holding lines and guard lamps.
+      for (const x of [93,94.2]) {
+        line(x,s-14,x,s+14,.45,yellow,-.04);
+        for (let k=-14; k<14; k+=2) line(x-2.4,s+k,x-2.4,s+k+1.1,.45,yellow,-.04);
+      }
+      for (const side of sides) {
+        box(94,s+side*17,.17,1.5,2.8,1.55,0x292a2c);
+        for (const k of [-.6,.6]) light(94.8,s+17*side+k,.48,0xffbf22,.36,4);
+      }
     }
   }
+  taxiway(1,stops,-last);
+  if (arrival) taxiway(-1,arrivals,-50);
+
   // From the remote stand toward November. Leave the boarding crew's painted
   // stand and stop line unobstructed.
   const join = code === 'TSA' ? -.50*half : stops[1];
   const bend = -.468*half;
   line(180,join,230,bend,28,pavement,-.135);
   line(180,join,230,bend,.5,yellow,-.06);
-  line(230,bend,324,-.475*half,.48,yellow,-.32);
+  const departing = code === 'TSA' || (code === 'TPE' && labels[0] === '05R');
+  const push = -.49*half - 38;
+  if (departing) {
+    // The tug reverses past the stand before turning the aircraft onto November.
+    line(219,push-54,525,push-54,108,0x8d9093,-.405);
+    line(230,bend,356,push,.92,0x4e5052,-.34);
+    line(230,bend,356,push,.47,yellow,-.31);
+    for(let x=240;x<=349;x+=16) light(x,bend+(push-bend)*(x-230)/126,-.295,green,.22,3,true);
+  } else line(230,bend,324,-.475*half,.48,yellow,-.32);
   for (const s of [0,stops[3]]) {
     line(180,s,227,s,30,pavement,-.135);
     line(180,s,227,s,.5,yellow,-.06);
@@ -238,7 +270,7 @@ export function airfieldDetail(field, rw, labels, center, yaw, y, materials, cod
 
   // Service lane and hatched equipment pads behind the remote stand. The
   // access road runs beyond the boarding vehicles and the tail of the aircraft.
-  const rim = -half*.5 - 43;
+  const rim = departing ? push-84 : -half*.5-43;
   line(222,rim,525,rim,13,0x78797a,-.37);
   for (const sign of sides) line(222,rim+6*sign,525,rim+6*sign,.3,white,-.34);
   for (let x=224; x<519; x+=11) line(x,rim,x+5,rim,.26,white,-.34);
@@ -287,7 +319,7 @@ export function airfieldDetail(field, rw, labels, center, yaw, y, materials, cod
     light(.72,s,.06,remain<300 || (remain<900 && j%2) ? red : white,.22,3.6,true);
     if (j%4===0) for (const side of sides) {
       const x = side*(edge+2);
-      if (side>0 && stops.some(t=>Math.abs(t-s)<18)) continue;
+      if ((side>0 ? stops : arrival ? arrivals : []).some(t=>Math.abs(t-s)<18)) continue;
       box(x,s,.02,.38,.38,.44,0xffad21);
       light(x,s,.43,remain<600 ? 0xffbf43 : white,.41,7);
     }
@@ -310,9 +342,187 @@ export function airfieldDetail(field, rw, labels, center, yaw, y, materials, cod
       }
     }
   }
+  // Four directional approach indicators. Compute the angle at the viewing
+  // camera so the lamps also respond when viewed from a passenger window.
+  if (arrival) {
+    const s=337-half, lenses=[];
+    for (let i=0;i<4;i++) {
+      const x=-edge-16-i*9;
+      box(x,s,-.38,3.3,2.2,.5,0x8a8682);
+      box(x,s,.19,1.1,.9,1.1,0xad5a2a);
+      box(x,s,.93,2,.95,.81,0xf2eee6);
+      box(x,s-.49,.96,1.9,.18,.51,0x302f33);
+      lenses.push([x,.96,.62-s,white,10]);
+    }
+    const lamps = halo(lenses);
+    const eye = new THREE.Vector3(), colors = lamps.geometry.getAttribute('color');
+    const pale = new THREE.Color(white), scarlet = new THREE.Color(0xff1003);
+    lamps.visible = true;
+    lamps.frustumCulled = true;
+    lamps.onBeforeRender = (_renderer,_scene,camera) => {
+      eye.copy(camera.position);
+      root.worldToLocal(eye);
+      const dist = eye.z+s;
+      // Only the illuminated face of the fixture is visible from final.
+      lamps.material.opacity = dist>0 && Math.abs(eye.x+60)<dist*.42 ? 1 : 0;
+      if (!lamps.material.opacity) return;
+      const angle = Math.atan2(eye.y-.96,dist)*180/Math.PI;
+      for (let i=0;i<4;i++) {
+        const tint = angle>3.5-i/3 ? pale : scarlet;
+        colors.setXYZ(i,tint.r,tint.g,tint.b);
+      }
+      colors.needsUpdate = true;
+    };
+    root.add(lamps);
+  }
+
+  // The arrival satellite is on the left, reached by the south-side exits.
+  // S2 stays clear for the active aircraft. Its centre is (-330, 0) and the
+  // nose points along -x. Keep even the wide body's wing sweep free of lamps.
+  function satellite() {
+    const navy = 0x233748, whiteMetal = 0xc5caca, silver = 0x88939b, apron = 0x969798;
+    const steel = 0x535f6c, safety = 0xbb3834;
+    const pane = (x,s,y,w,l,h,tint) => glazing.push([x,y,-s,w,h,l,tint]);
+    line(-315,-164,-315,164,236,apron,-.12);
+    // Slabs, expansion joints, protected service lanes and stand boxes.
+    for(let x=-428;x<=-207;x+=9) line(x,-164,x,164,.09,0x63666b,-.097);
+    for(let s=-162;s<=162;s+=9) line(-431,s,-197,s,.095,0x63666b,-.097);
+    for(const x of [-391,-253]) {
+      line(x,-161,x,161,10,0x646770,-.085);
+      for(const d of [-4.6,4.6]) line(x+d,-161,x+d,161,.23,white,-.047);
+      for(let s=-160;s<158;s+=10) line(x,s,x,s+4,.22,white,-.049);
+    }
+    // Continuous ribbon windows with two levels, spandrels and lit counters.
+    box(-450,0,11,80,313,23,steel);
+    box(-411,0,4,7,313,8,navy);
+    for(let i=-15;i<=15;i++) {
+      const s=i*10;
+      box(-407,s,4,1,9.7,6,0x35404a);
+      if (i%3) {
+        box(-405.94,s,3.5,.4,7.45,5.3,navy);
+        for (const d of sides) {
+          pane(-405.71,s+1.84*d,3.7,.1,3.41,4,0x3e5960);
+          pane(-405.51,s+1.84*d,3.35,.33,3.41,.26,0xdda444);
+        }
+        pane(-405.4,s,5.7,.32,7.6,.18,0xffdb9f);
+      }
+      box(-406.4,s,4,1,8.9,5,0x747c81);
+      for(const h of [10,16]) {
+        pane(-409,s,h,3,9.82,5, [0x253c4c,0x325466,0x3e6171,0x24384c][(i+15+(h===10?1:0))%4]);
+        // Alternating depths of glass and reflected ceiling strips.
+        pane(-407.47,s,h+1.53,.18,9.4,.24,0xc2e6f3);
+        box(-407.45,s,h,.3,.21,5,silver);
+        if((i+16+h)%3) pane(-407.32,s-2,h-.8,.26,4.35,1.85, (i+h)%2?0xcda372:0xf0d6a3);
+      }
+      box(-407.1,s-5,13.4,2,.48,13.7,whiteMetal);
+    }
+    for(const h of [7.3,13,19.1]) box(-407,0,h,6,313,.7,whiteMetal);
+    // Glazed roof ridges and overhanging eaves vary in height over the gates.
+    for(let k=-7;k<=7;k++) {
+      const s=21*k, roof=23.3+Math.cos(k*.9)*1.6;
+      box(-445,s,roof,106,20.92,1.25,whiteMetal);
+      box(-436,s,roof+.82,54,7.2,.54,0x3c6477);
+      box(-392.1,s,roof-.4,1,20.9,1.9,0xe2e7e8);
+      box(-400,s,roof-1.45,16,1.3,.82,steel);
+      box(-396,s,.5+roof/2,1.05,1.05,roof,whiteMetal);
+      pane(-392.4,s,roof-1.35,.32,18.9,.13,0xffdb9e);
+      box(-463,s-7,roof+1.2,15,4,1.62,silver);
+      for (let i=-1;i<=1;i++) box(-463+4.4*i,s-7,roof+2,3,3,.32,steel);
+    }
+    // Raise the airport name above the eaves even from the cockpit eye point.
+    box(-393,0,30.8,4,86,10.5,navy);
+    sign(-390.9,0,6,Math.PI/2,84,10,25.75);
+    for(const s of [-42,42]) light(-393,s,36.2,red,.51,9);
+    for(let s=-40;s<=40;s+=8) box(-393,s,24.3,1.2,.7,3.9,silver);
+    // Fixed contact shadows under the canopy and the low service equipment.
+    line(-401,-156,-401,156,13,0x596169,-.091);
+    line(-395,-156,-395,156,5,0x767b80,-.09);
+    // Enclosed glass passenger bridges, paired bogies and docking guidance.
+    for (let k=-1;k<=1;k++) {
+      const s = k*94;
+      for(const dir of sides) {
+        line(-376,s+dir*41,-278,s+dir*41,.39,safety,-.04);
+        line(-376,s+dir*41,-376,s+dir*28,.36,safety,-.04);
+        line(-376,s+dir*27,-367,s+dir*27,.29,safety,-.04);
+        for(let j=0;j<7;j++) line(-376+j*2,s+dir*41,-369+j*2,s+dir*34,.33,safety,-.04);
+      }
+      line(-375,s,-261,s,.93,0x4c5153,-.035);
+      line(-375,s,-261,s,.44,yellow,-.01);
+      for(const x of [-345,-350,-355]) line(x,s-3.5,x,s+3.5,.49,yellow,.006);
+      for (let x=-273;x>-336;x-=12) light(x,s,-.002,green,.24,3,true);
+      for(let j=0;j<7;j++) line(-393+1.1*j,s+15,-393+1.1*j,s+21,.64,white,-.016);
+      const b=s-13;
+      line(-405,b,-365,b,6.7,0x646768,-.056);
+      line(-405,b,-365,b,4.7,0x54595c,-.053);
+      box(-386.5,b,6.5,41,5,4,steel);
+      box(-386.5,b,6.7,40,5.2,2.6,0x23394a);
+      box(-386.5,b,8.6,41.7,5.5,.48,whiteMetal);
+      box(-386.5,b,5,41.7,5.5,.4,whiteMetal);
+      for(let j=0;j<10;j++) {
+        box(-367.7-j*4,b,6.6,.22,5.44,3.7,whiteMetal);
+        pane(-369.4-j*4,b,7.4,3.1,5.28,.21,0xf5dea5);
+      }
+      for (const x of [-399,-377]) box(x,b,2.4,1.5,1.6,5,silver);
+      box(-369,b,5.8,6.7,6.7,5.4,whiteMetal);
+      box(-369,b,6.3,6.9,6.95,2,navy);
+      box(-369,b+4,5.5,5.7,2.5,4.45,0x353c40);
+      for (let j=0;j<5;j++) box(-369,b+3.17+j*.48,5.5,5.99,.21,4.7,0x252c30);
+      pane(-365.42,b,6.9,.25,5.7,.19,0xffdeaa);
+      box(-365.42,b,4.6,.18,6.68,.53,0xe7a52d);
+      for(let j=-3;j<=3;j++) box(-365.24,b+j,4.61,.15,.36,.55,navy);
+      box(-369,b,2.15,1.9,2.1,4.15,steel);
+      for(const dx of [-1,1]) box(-369+dx,b,.69,1.1,3.8,1.55,0x303235);
+      box(-373,s,4,1.1,.41,8,steel);
+      box(-373,s,3.85,1.3,3,2,0x16252d);
+      for(const d of [-.64,0,.64]) pane(-372.32,s+d,3.79,.11,.31,1.19,green);
+      box(-373,s,7,1.3,8.4,3.8,0x172526);
+      sign(-372.3,s,7+k+1,Math.PI/2,8.1,3.4,5.26);
+      for (const x of [-376,-352,-330,-304]) for (const dir of sides) {
+        box(x,s+dir*40,.18,.86,.86,.4,0x3a3b3b);
+        box(x,s+dir*40,.72,.43,.43,.98,0xff761f);
+        box(x,s+dir*40,.92,.445,.445,.19,white);
+      }
+    }
+    // Equipment and apron service traffic sit outside the 82 metre stand.
+    for (const s of [-141,-47,47,141]) {
+      box(-312,s,15,.72,.72,30,silver);
+      box(-312,s,30,2,10,1.6,navy);
+      for(let j=-4;j<=4;j+=2) light(-311.2,s+j,30,0xffefd3,1.05,15);
+      const paint = s>0 ? 0xd79e30 : 0x278086;
+      line(-344,s,-328,s,4.1,0x606166,-.044);
+      line(-367,s,-351,s,2.7,0x606166,-.044);
+      box(-336,s,1.9,13,3.1,3.25,whiteMetal);
+      box(-336,s,2.4,13.17,3.18,1.69,navy);
+      box(-336,s,.91,13.21,3.21,.69,paint);
+      for(let j=-5;j<=5;j+=2) box(-336+j,s,2.4,.28,3.22,1.81,whiteMetal);
+      for(const x of [-340,-332]) box(x,s,.55,1.48,3.35,1.33,0x1d2022);
+      for(let j=0;j<4;j++) {
+        box(-353-j*4,s,.5,3.8,2,.79,steel);
+        box(-353-j*4,s,1.58,3,1.95,1.44,j%2 ? silver : whiteMetal);
+        box(-353-j*4,s,1.77,3.1,2,.32,paint);
+      }
+    }
+    // Two lead-ins are arced where they meet the parallel taxiway.
+    line(-177,0,-222,0,34,pavement,-.105);
+    line(-213,0,-262,0,.48,yellow,-.021);
+    for (const side of sides) {
+      line(-181,side*33,-213,0,29,pavement,-.111);
+      let x=-180, z=side*32;
+      for(let k=1;k<=12;k++) {
+        const a=k*Math.PI/24, u=-212+32*Math.cos(a), v=side*32*(1-Math.sin(a));
+        line(x,z,u,v,.47,yellow,-.037);
+        if (!(k%4)) light(u,v,-.013,green,.27,3,true);
+        x=u; z=v;
+      }
+    }
+    for(const x of [-224,-240]) light(x,0,-.012,green,.27,3,true);
+  }
+
   // A single atlas for runway exits and the red hold-short signs facing the apron.
-  const signs = texture(256, 512, (g,w) => {
-    g.fillStyle='#17191c'; g.fillRect(0,0,w,512);
+  const signs = texture(512, 1024, (g,w) => {
+    g.scale(2,1);
+    w/=2;
+    g.fillStyle='#17191c'; g.fillRect(0,0,w,1024);
     g.textAlign='center'; g.font='bold 45px Arial';
     for (let i=0; i<5; i++) {
       g.fillStyle='#ffd027'; g.fillRect(3,64*i+3,w-6,58);
@@ -320,14 +530,32 @@ export function airfieldDetail(field, rw, labels, center, yaw, y, materials, cod
     }
     g.fillStyle='#be2921'; g.fillRect(3,323,w-6,58);
     g.fillStyle='white'; g.fillText(labels.join('–'),128,368,232);
+    if (arrival) {
+      const name = {HND:'TOKYO HANEDA', NRT:'TOKYO NARITA', KIX:'OSAKA KANSAI',
+        FUK:'FUKUOKA', CTS:'NEW CHITOSE', OKA:'OKINAWA NAHA'}[code];
+      g.save();
+      g.fillStyle='#123d4a'; g.fillRect(0,384,w,64);
+      g.fillStyle='#ffcb60'; g.fillRect(6,390,53,52);
+      g.scale(.52,1);
+      g.fillStyle='#17353b'; g.font='800 40px Arial'; g.fillText(code,62,430,92);
+      g.fillStyle='#f5f2e5'; g.font='600 39px Arial'; g.fillText(name,302,430,341);
+      g.restore();
+      for(let k=0;k<3;k++) {
+        const y=448+64*k;
+        g.fillStyle='#ffcc33';g.fillRect(3,y+2,w-6,60);
+        g.save();g.scale(1.55,1);g.font='bold 44px Arial'; g.fillStyle='#192029'; g.fillText('S'+(k+1),82,y+48); g.restore();
+        g.fillStyle='#ffcd24';g.fillRect(3,y+194,w-6,60);
+        g.fillStyle='#192029';g.fillText('↖  S'+(k+1),127,y+240);
+      }
+    }
   });
   const panels = [], uv = [], index = [];
-  function sign(x,s,row,angle) {
-    const u=Math.cos(angle)*3.25, v=Math.sin(angle)*3.25;
+  function sign(x,s,row,angle,width=6.5,height=1.64,base=.08) {
+    const u=Math.cos(angle)*width/2, v=Math.sin(angle)*width/2;
     const n=panels.length/3;
-    panels.push(x-u,.08,-s+v, x+u,.08,-s-v, x+u,1.72,-s-v, x-u,1.72,-s+v);
-    const a=1-(row+1)/8;
-    uv.push(0,a,1,a,1,a+.125,0,a+.125);
+    panels.push(x-u,base,-s+v, x+u,base,-s-v, x+u,base+height,-s-v, x-u,base+height,-s+v);
+    const a=1-(row+1)/16;
+    uv.push(0,a,1,a,1,a+.0625,0,a+.0625);
     index.push(n,n+1,n+2,n,n+2,n+3);
   }
   for (const [i,s] of stops.entries()) {
@@ -337,6 +565,28 @@ export function airfieldDetail(field, rw, labels, center, yaw, y, materials, cod
     for (const dx of [-2,2]) {
       box(48+dx*.89,s-24-dx*.45,-.26,.18,.18,.8,0x4a4a43);
       box(96,s+23+dx,-.26,.18,.18,.8,0x4a4a43);
+    }
+  }
+  if (arrival) {
+    satellite();
+    for (const [i,s] of arrivals.entries()) {
+      sign(-48,s-24,10+i,.47);
+      sign(-96,s+23,5,-Math.PI/2);
+      box(-95.87,s+23,.9,.24,6.5,1.64,0x48494b);
+      for (const dx of [-2,2]) {
+        box(-48+dx*.89,s-24+dx*.45,-.26,.18,.18,.8,0x4a4a43);
+        box(-96,s+23+dx,-.26,.18,.18,.8,0x4a4a43);
+      }
+    }
+  }
+  // Painted runway IDs either side of the lead-in, facing the incoming crew.
+  for (const [mirror, junctions] of [[1,stops],[-1,arrival ? arrivals : []]]) {
+    for (const s of junctions) for (const side of sides) {
+      const x=99*mirror, a=s+side*8, n=panels.length/3;
+      panels.push(x+2.1*mirror,-.027,-a+5*mirror, x+2.1*mirror,-.027,-a-5*mirror,
+        x-2.1*mirror,-.027,-a-5*mirror, x-2.1*mirror,-.027,-a+5*mirror);
+      uv.push(0,10/16,1,10/16,1,11/16,0,11/16);
+      index.push(n,n+1,n+2,n,n+2,n+3);
     }
   }
   function batch(vertices, attribute, data, size, ids, material) {
@@ -361,6 +611,7 @@ export function airfieldDetail(field, rw, labels, center, yaw, y, materials, cod
     root.add(mesh);
   }
   instances(fixtures,new THREE.BoxGeometry(),materials.fixtures);
+  if (glazing.length) instances(glazing,new THREE.BoxGeometry(),materials.bulbs);
   instances(bulbs,new THREE.OctahedronGeometry(1,0),materials.bulbs);
   const glow = halo(glows);
   root.add(glow);

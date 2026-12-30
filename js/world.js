@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { canopy, controlTower } from './structures.js?v=20261230132949';
-import { airfieldDetail, airfieldMaterials } from './airfield-detail.js?v=20261230132949';
-import { cover, snowy } from './snow.js?v=20261230132949';
-import { COASTLINES, MOUNTAINS, AIRPORTS, toWorld } from './geo.js?v=20261230132949';
+import { canopy, controlTower } from './structures.js?v=20261230234456';
+import { airfieldDetail, airfieldMaterials } from './airfield-detail.js?v=20261230234456';
+import { cover, snowy } from './snow.js?v=20261230234456';
+import { COASTLINES, MOUNTAINS, AIRPORTS, toWorld } from './geo.js?v=20261230234456';
 
 export const RUNWAY_Y = 2.0;      // 跑道表面高度
 const LAND_Y = 1.0;
@@ -165,7 +165,10 @@ function cumulus() {
     const edge=Math.min(1,u/40,(512-u)/40,v/30,(256-v)/38);
     const cloud=(data[(yy*W+xx)*4+3] || 0)/255;
     density[k]=Math.max(0,(cloud*(.96+n*.76)+n*.36)*edge);
-    data[4*k+2]=255*(.49+n*.78);
+    // Blend across the full atlas so the ocean and cirrus don't reveal
+    // the smaller noise tile. Both diagonals wrap exactly at its seams.
+    const longWave = field((x+2*y)>>2,(x-2*y)>>2);
+    data[4*k+2]=255*(.49+n*.63+longWave*.42);
   }
   for (let y=0; y<H; y++) for(let x=0; x<W; x++) {
     const k=y*W+x, d=density[k];
@@ -214,39 +217,84 @@ export function buildWorld(scene) {
       top: { value: new THREE.Color() }, bottom: { value: new THREE.Color() },
       sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() },
       sunSize: { value: 1 }, stars: { value: 0 },
+      moon:{ value:0 }, twilight:{ value:0 }, visibility:{ value:1 },
     },
     vertexShader: 'varying vec3 vP; void main(){ vP = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = p.xyww; }',
     fragmentShader: `
-      uniform sampler2D vapor; uniform float drift;
-      uniform vec3 haze;
-      uniform vec3 top, bottom, sunDir, sunCol; uniform float sunSize, stars; varying vec3 vP;
-      float hash(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+      uniform sampler2D vapor;
+      uniform float drift, visibility, twilight, moon;
+      uniform vec3 haze, top, bottom, sunDir, sunCol;
+      uniform float sunSize, stars;
+      varying vec3 vP;
+
+      float hash(vec2 p) {
+        vec3 q = fract(p.xyx * vec3(.1031,.1030,.0973));
+        q += dot(q,q.yzx+33.33);
+        return fract((q.x+q.y)*q.z);
+      }
+
       void main(){
         vec3 d = normalize(vP);
-        float h = clamp(d.y, 0.0, 1.0);
-        vec3 col = mix(bottom, top, pow(h, 0.37));
-        if (d.y < 0.0) col = mix(bottom, bottom * 0.7, clamp(-d.y * 4.0, 0.0, 1.0));
-        float s = max(dot(d, sunDir), 0.0);
-        // High ice clouds stretch with the upper wind, above the cumulus banks.
-        vec2 uv = d.xz * vec2(.14,.35) / (.17+h) + cameraPosition.xz/155000. - vec2(drift/155000.,0.);
-        float wisp = texture2D(vapor,uv).b * .68 + texture2D(vapor,uv*2.55+vec2(.24,.11)).b * .32;
-        float veil = smoothstep(.48,.84,wisp) * smoothstep(.01,.22,h) * (1.-stars);
-        col = mix(col, mix(bottom,sunCol,.52), veil * (.38 + .14*s));
-        col += sunCol * (pow(s, 6.0) * 0.18 + pow(s, 60.0) * 0.45) * sunSize;
-        col += sunCol * smoothstep(0.99955, 0.9998, s) * 4.0 * min(1.,sunSize * 2.);
-        float dusk = smoothstep(1.,1.75,sunSize);
-        col += dusk * vec3(1.,.26,.07) * exp(-abs(d.y-.035)*7.) * (.35 + pow(s,12.));
-        col += dusk * vec3(1.,.75,.26) * smoothstep(.9987,.99895,s) * 5.;
-        if (stars > 0.0 && d.y > 0.02) {
-          vec3 c = floor(d * 380.0);
-          float st = step(0.9975, hash(c));
-          col += vec3(st * stars * (0.6 + 0.4 * hash(c + 1.0)));
+        float h = max(0., d.y);
+        float facing = dot(d,sunDir);
+        float s = clamp(facing,0.,1.);
+        float radius = length(d-sunDir);
+        float lowSun = twilight*visibility;
+        float silver = moon*visibility;
+        // The evening sky keeps a cool upper dome and a pink counterglow
+        // opposite the sun. Reduce the warm layer as the observer climbs.
+        float height = clamp(cameraPosition.y/9100.,0.,1.);
+        vec3 col = mix(bottom,top,pow(h,.285));
+        vec3 belt = mix(vec3(.26,.2,.39),vec3(.67,.22,.19),s*s);
+        vec3 evening = mix(bottom,belt,smoothstep(.01,.16,h));
+        evening = mix(evening,top,smoothstep(.09,.46-.10*height,h));
+        col = mix(col,evening,lowSun);
+        col *= 1.-.26*height*smoothstep(.04,.48,h);
+        // Forward scattering, brightest along the horizon and around the disc.
+        float aureole = 1./(1.+85.*radius*radius);
+        col += sunCol * sunSize * (.11*pow(s,6.) + .60*aureole);
+        col += lowSun * vec3(1.,.43,.09)*exp(-abs(h-.074)*10.)*(.06+1.07*pow(s,9.));
+        col += vec3(1.,.72,.31)*lowSun*exp(-radius*28.)*1.8;
+
+        if (moon > .5) {
+          // Stars stay anchored to azimuth as the camera pans.
+          vec2 grid = vec2(atan(d.x,d.z)*.15915494+.5,h)*vec2(440.,86.);
+          grid.x += h*20.;
+          vec2 cell = floor(grid);
+          float seed = hash(cell);
+          vec2 delta = fract(grid)-.26-.48*vec2(hash(cell+.1),hash(cell+.3));
+          float radiusPx = clamp(fwidth(grid.y)*.47,.07,.22);
+          float star = 1.-smoothstep(.012,radiusPx,length(delta));
+          col += stars*star*step(.92,seed)*mix(.09,.48,hash(cell-.23))*smoothstep(.04,.29,h)*(1.-aureole);
+          vec3 right = normalize(cross(sunDir,vec3(0.,1.,0.)));
+          vec2 disc = vec2(dot(d,right),dot(d,cross(right,sunDir)))/.022;
+          float phase = smoothstep(.84,1.07,length(disc+vec2(.54,-.24)));
+          float maria = texture2D(vapor,disc*.059+.32).b;
+          col += sunCol * silver * (1.-smoothstep(.021,.023,radius)) * (.034+phase*(1.55+maria));
+        } else {
+          float size = .012+twilight*.016;
+          col += vec3(1.,.87,.60) * 7.*visibility*(1.-smoothstep(size-.001,size+.001,radius));
         }
+
+        // Wind-sheared cirrus. Low streaks occlude the disc and catch light
+        // underneath. The blue channel is periodic across the atlas edges.
+        vec2 uv = d.xz / (.16+h) + (cameraPosition.xz-vec2(drift,0.))/23000.;
+        vec2 curl = uv*vec2(.13,.19);
+        float curlNoise = texture2D(vapor,curl).b;
+        vec2 wind = vec2(.2*uv.x,.64*uv.y-.13*uv.x+.19*curlNoise);
+        float swirls = texture2D(vapor,wind).b;
+        float fine = texture2D(vapor,wind*2.53+.16).b;
+        float wisp = curlNoise*.42 + swirls*.39 + fine*.19;
+        float veil = smoothstep(.44,.74,wisp)*smoothstep(.012,.13,h);
+        vec3 silk = mix(bottom,sunCol,.43)*(.65+.7*swirls+.68*aureole);
+        silk += vec3(1.,.4,.12)*lowSun*(.18+.69*s)*smoothstep(.4,.64,fine);
+        silk = mix(haze,silk,.24+.76*visibility);
+        col = mix(col,silk,veil*(.41+.20*lowSun)*(1.-.82*moon));
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
-        // Terrain and sea already fade to the fog colour in display space.
-        gl_FragColor.rgb = mix(linearToOutputTexel(vec4(haze,1.)).rgb,gl_FragColor.rgb,smoothstep(.001,.092,d.y));
+        // Terrain and sea fade to the same display-space fog.
+        gl_FragColor.rgb = mix(linearToOutputTexel(vec4(haze,1.)).rgb,gl_FragColor.rgb,smoothstep(.001,.069,d.y));
       }`,
   });
   const sky = new THREE.Mesh(skyGeo, skyMat);
@@ -274,11 +322,14 @@ export function buildWorld(scene) {
         mat2 wind = mat2(.96,.28,-.28,.96);
         vec2 q = wind*p;
         // 兩組波系往不同方向傳播，紋理的 mipmap 讓遠方細浪自然消退。
-        vec3 swell = texture2D(detailMap, q/vec2(4920.,2630.) + vec2(.006,-.011)*time).rgb;
-        vec3 chop = texture2D(detailMap, (wind*q)/vec2(865.,345.) + vec2(-.014,-.043)*time).rgb;
-        vec3 spray = texture2D(detailMap, p/vec2(193.,86.) + vec2(.021,-.084)*time).rgb;
+        float tide = texture2D(detailMap, p/36200.).b;
+        vec3 swell = texture2D(detailMap, q/vec2(4920.,2630.) + vec2(.006,-.011)*time + vec2(.41,-.31)*tide).rgb;
+        vec3 chop = texture2D(detailMap, (wind*q)/vec2(865.,345.) + vec2(-.014,-.043)*time + vec2(.48,-.33)*swell.b).rgb;
+        vec3 spray = texture2D(detailMap, p/vec2(193.,86.) + vec2(.021,-.084)*time + vec2(.62,.28)*chop.b).rgb;
         float current = texture2D(detailMap, p/17200. + .18*swell.bb).b;
-        vec2 g = (swell.rg-.5)*.15 + (chop.rg-.5)*.23 + (spray.rg-.5)*.17;
+        // Only B is seamless noise. R/G contain the non-repeating puff shapes.
+        vec2 g = vec2(swell.b-chop.b, spray.b-current)*.24
+               + vec2(spray.b-swell.b, chop.b-swell.b)*.12;
         vec3 N = normalize(vec3(g.x,1.,g.y));
         float island = 1.-smoothstep(25000.,78000.,distance(p,reef));
         float daylight = min(1.,sunInt)*(.08+.92*smoothstep(.018,.48,skyCol.g));
@@ -455,17 +506,20 @@ export function buildWorld(scene) {
   // 雲（Instanced billboard）
   // 讓雲層分布在飛機周圍，不用繪製整段航路上數千公里外的雲。
   const puffList = [];
+  // Stable placement keeps the same weather between shots and replays.
+  let cloudSeed = 70441;
+  const cloudRand = () => (cloudSeed = cloudSeed * 16807 % 2147483647) / 2147483647;
   const cloudCount = matchMedia('(pointer: coarse)').matches ? 55 : 76;
   for (let i = 0; i < cloudCount; i++) {
-    const cx = Math.random() * 100000, cz = Math.random() * 100000;
-    const y = 2400 + Math.random() * 3200;
-    const size = 2800 + Math.random() * 6100;
+    const cx = cloudRand() * 100000, cz = cloudRand() * 100000;
+    const y = 2150 + cloudRand() * 4000;
+    const size = 2850 + cloudRand() * 6500;
     for (let k = -1; k <= 1; k++) {
-      puffList.push([cx + k * size * .52, y - Math.abs(k) * Math.random() * 480, cz + k * size * .5, size * (k ? .45 + Math.random() * .45 : 1)]);
+      puffList.push([cx + k * size * .52, y - Math.abs(k) * cloudRand() * 480, cz + k * size * .5, size * (k ? .45 + cloudRand() * .45 : 1)]);
     }
   }
   // 高空才看見的下層雲海。保留近景視線，避免遮住觀景地標。
-  for (let i=0; i<98; i++) puffList.push([Math.random()*100000,950+Math.random()*550,Math.random()*100000,6500+Math.random()*8500]);
+  for (let i=0; i<98; i++) puffList.push([cloudRand()*100000,950+cloudRand()*550,cloudRand()*100000,6500+cloudRand()*8500]);
   const cloudMat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, fog: true,
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { drift: { value: 0 }, map: { value: null }, lit: { value: new THREE.Color(1, 1, 1) }, shade: { value: new THREE.Color(0.75, 0.8, 0.88) } }]),
@@ -473,7 +527,10 @@ export function buildWorld(scene) {
       #include <common>
       #include <fog_pars_vertex>
       #include <logdepthbuf_pars_vertex>
-      varying vec2 vUv; varying float cover; uniform float drift;
+      varying vec2 vUv;
+      varying float cover, forwardLight, crest;
+      uniform vec3 sunDir;
+      uniform float drift;
       void main() {
         vUv = uv;
         float variant = floor(fract(instanceMatrix[3].y * .033) * 4.);
@@ -483,6 +540,9 @@ export function buildWorld(scene) {
         vec3 offset = instanceMatrix[3].xyz - cameraPosition;
         offset.xz = mod(offset.xz + vec2(drift,0.) + 50000., 100000.) - 50000.;
         float d = length(offset.xz);
+        vec3 toSun = sunDir - normalize(offset);
+        forwardLight = 1./(1.+7.*dot(toSun,toSun));
+        crest = uv.y + (uv.x-.5)*(viewMatrix*vec4(sunDir,0.)).x*.53;
         cover = smoothstep(6200.,13000.,d) * (1.-smoothstep(39000.,50000.,d));
         if (instanceMatrix[3].y < 1600.) cover *= smoothstep(1900.,3200.,cameraPosition.y)*smoothstep(13500.,23000.,d)*.86;
         if (cover < .001) { gl_Position = vec4(2.,2.,2.,1.); return; }
@@ -498,17 +558,36 @@ export function buildWorld(scene) {
       #include <fog_pars_fragment>
       #include <logdepthbuf_pars_fragment>
       uniform sampler2D map; uniform vec3 lit, shade;
-      varying vec2 vUv; varying float cover; uniform float drift;
+      varying vec2 vUv;
+      varying float cover, forwardLight, crest;
+      uniform float twilight, visibility;
       void main() {
         #include <logdepthbuf_fragment>
         vec4 c = texture2D(map, vUv);
-        vec3 col = mix(shade, lit, smoothstep(.12, .93, c.r)) + lit * c.g * .38;
-        gl_FragColor = vec4(col, c.a * cover * .96);
+        float slope = smoothstep(.0,.8,crest);
+        float light = smoothstep(.14,.88,c.r + .27*(slope-.54));
+        float edge = c.g+.36*(1.-c.a);
+        float backlit = forwardLight*visibility;
+        vec3 col = mix(shade,lit,light*(1.-.47*backlit));
+        vec3 rim = mix(lit,vec3(1.,.51,.17),twilight*.86);
+        col += rim*edge*(.49+backlit*2.6);
+        col += backlit*twilight*vec3(.34,.068,.009);
+        // Tint the billows toward haze, then thin out into the distant
+        // sky instead of leaving a solid peach silhouette at the fog limit.
+        float distanceFade = 0.;
+        #ifdef USE_FOG
+          distanceFade = smoothstep(fogNear,fogFar,vFogDepth);
+        #endif
+        float opacity = c.a*cover*(.98-.78*distanceFade)*(1.-.44*backlit);
+        gl_FragColor = vec4(col,opacity);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
-        #include <fog_fragment>
+        #ifdef USE_FOG
+          gl_FragColor.rgb = mix(gl_FragColor.rgb,fogColor,distanceFade*.68);
+        #endif
       }`,
   });
+  for (const key of ['sunDir','twilight','visibility']) cloudMat.uniforms[key] = skyMat.uniforms[key];
   cloudMat.uniforms.map.value = vapor;
   cloudMat.uniforms.drift = drift;
   const clouds = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), cloudMat, puffList.length);
@@ -522,7 +601,7 @@ export function buildWorld(scene) {
       hemiSky: 0xdfefff, hemiGround: 0x8ba6bf, hemiI: 1.65, deep: 0x00577c, lit: 0xffffff, shade: 0x869fbf, stars: 0, city: false, exposure: 1.0 },
     dawn: { top: 0x24386f, bottom: 0xffb27a, fog: 0xeaa985, sunDir: [0.85, 0.1, -0.5], sunCol: 0xffa860, sunI: 2.0, sunSize: 1.3,
       hemiSky: 0xffd2b0, hemiGround: 0x5a4a50, hemiI: 1.3, deep: 0x1a2440, lit: 0xffd3ad, shade: 0x8d6a86, stars: 0, city: true, exposure: 1.05 },
-    sunset: { top: 0x393275, bottom: 0xffa27c, fog: 0xed9a78, sunDir: [-.98,.092,-.18], sunCol: 0xff9e56, sunI: 2.6, sunSize: 1.75,
+    sunset: { top: 0x253a75, bottom: 0xffb57f, fog: 0xed9a78, sunDir: [-.98,.092,-.18], sunCol: 0xff9e56, sunI: 2.6, sunSize: 1.75,
       hemiSky: 0xffd2bc, hemiGround: 0x564966, hemiI: 1.45, deep: 0x27365c, lit: 0xffe3b4, shade: 0x775578, stars: .06, city: true, exposure: 1.05 },
     night: { top: 0x01030b, bottom: 0x0c1834, fog: 0x0b1530, sunDir: [-0.3, 0.55, -0.6], sunCol: 0x9fb4ff, sunI: 0.55, sunSize: 0.25,
       hemiSky: 0x9fbae2, hemiGround: 0x283455, hemiI: 0.8, deep: 0x040a18, lit: 0x39436a, shade: 0x161c33, stars: 1, city: true, exposure: 1.25 },
@@ -541,6 +620,9 @@ export function buildWorld(scene) {
       this.snowLevel = cover.value = snowLevel;
       const P = PRESETS[mode] || PRESETS.day;
       this.mode = mode;
+      skyMat.uniforms.moon.value = mode === 'night' ? 1 : 0;
+      skyMat.uniforms.twilight.value = mode === 'sunset' ? 1 : mode === 'dawn' ? .76 : 0;
+      skyMat.uniforms.visibility.value = (1-rainLevel)*(1-.78*snowLevel);
       this.sunDir.set(...P.sunDir).normalize();
       skyMat.uniforms.top.value.set(P.top); skyMat.uniforms.bottom.value.set(P.bottom);
       skyMat.uniforms.sunDir.value.copy(this.sunDir); skyMat.uniforms.sunCol.value.set(P.sunCol);

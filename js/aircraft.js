@@ -1,7 +1,7 @@
-import { addAirframe } from './airframe.js?v=20261230132949';
-import { t as tr } from './terminal-text.js?v=20261230132949';
+import { addAirframe } from './airframe.js?v=20261230234456';
+import { t as tr } from './terminal-text.js?v=20261230234456';
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261230132949';
+import { RUNWAY_Y, terrainHeight, runwayAt } from './world.js?v=20261230234456';
 
 // 單位：SI。機身座標：-Z 前、+Y 上、+X 右
 const G = 9.81;
@@ -360,7 +360,10 @@ export class Aircraft {
     if (this.crashed) return;
     this.t += dt;
     // 滑行時位置由滑行動畫控制，不跑物理與墜機判定（滑行道不在跑道上）
-    if (this.taxiing) return;
+    if (this.taxiing) {
+      this.flapPos += Math.sign(this.flaps - this.flapPos) * Math.min(Math.abs(this.flaps - this.flapPos), dt * .25);
+      return;
+    }
     const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(this.quat);
     const up = new THREE.Vector3(0, 1, 0).applyQuaternion(this.quat);
     const right = new THREE.Vector3(1, 0, 0).applyQuaternion(this.quat);

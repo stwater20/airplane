@@ -1,11 +1,11 @@
 // 觀景航段的近景。每個街區與橋體以實例繪製，遠離鏡頭時整組剔除。
 import * as THREE from 'three';
-import { architecture, finishFor } from './architecture.js?v=20261230111635';
-import { randomStream } from './blocks.js?v=20261230111635';
-import { lattice, quayside } from './structures.js?v=20261230111635';
-import { neighborhoods } from './districts.js?v=20261230111635';
-import { snowy } from './snow.js?v=20261230111635';
-import { toWorld, TOURS } from './geo.js?v=20261230111635';
+import { architecture, finishFor } from './architecture.js?v=20261230125216';
+import { randomStream } from './blocks.js?v=20261230125216';
+import { lattice, quayside, landmarkNight } from './structures.js?v=20261230125216';
+import { neighborhoods } from './districts.js?v=20261230125216';
+import { snowy } from './snow.js?v=20261230125216';
+import { toWorld, TOURS } from './geo.js?v=20261230125216';
 
 function blocks(parts, material) {
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(), material, parts.length);
@@ -193,7 +193,7 @@ function ferrisWheel() {
 function towerMaterial() {
   // 使用建物本地座標產生窗格，避免大世界座標的浮點誤差。
   const material = new THREE.MeshLambertMaterial();
-  const night = { value: 0 };
+  const night = landmarkNight;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.night = night;
     const facade = 'varying vec3 facade; varying float wall, tint;\n';

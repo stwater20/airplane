@@ -1,27 +1,30 @@
-import { cityName, missionText, stopName, t as tr } from './terminal-text.js?v=20261230111635';
+import { setupVoicePanel } from './voices.js?v=20261230125216';
+import { cityName, missionText, stopName, t as tr } from './terminal-text.js?v=20261230125216';
 import * as THREE from 'three';
-import { buildWorld, runways, terrainHeight } from './world.js?v=20261230111635';
-import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel, flightEmblem } from './aircraft.js?v=20261230111635';
-import { Autopilot } from './autopilot.js?v=20261230111635';
-import { HUD } from './hud.js?v=20261230111635';
-import { arrivalReport } from './passport.js?v=20261230111635';
-import { storePhoto } from './album.js?v=20261230111635';
-import { MISSIONS, lightAt, missionsFor } from './journeys.js?v=20261230111635';
-import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261230111635';
-import { Casual } from './casual.js?v=20261230111635';
-import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261230111635';
-import { SpeedFX } from './effects.js?v=20261230111635';
-import { Winter } from './winter.js?v=20261230111635';
-import { Taoyuan } from './taoyuan.js?v=20261230111635';
-import { DESTS, ORIGINS } from './geo.js?v=20261230111635';
-import { Boarding } from './boarding.js?v=20261230111635';
-import { progress, todayKey, inSeason } from './progress.js?v=20261230111635';
-import { Terrain } from './terrain.js?v=20261230111635';
-import { Cockpit } from './cockpit.js?v=20261230111635';
-import { EasterEggs } from './eastereggs.js?v=20261230111635';
-import { landmarks } from './landmarks.js?v=20261230111635';
-import { Scenery } from './scenery.js?v=20261230111635';
-import { Traffic } from './traffic.js?v=20261230111635';
+import { buildWorld, runways, terrainHeight } from './world.js?v=20261230125216';
+import { Aircraft, GEAR_H, FLAP_NAMES, PLANE_TYPES, buildAircraftModel, flightEmblem } from './aircraft.js?v=20261230125216';
+import { Autopilot } from './autopilot.js?v=20261230125216';
+import { HUD } from './hud.js?v=20261230125216';
+import { arrivalReport } from './passport.js?v=20261230125216';
+import { storePhoto } from './album.js?v=20261230125216';
+import { MISSIONS, lightAt, missionsFor } from './journeys.js?v=20261230125216';
+import { filmCamera, scenicCamera, SCENIC_FOV, SHOT_SECONDS } from './tour.js?v=20261230125216';
+import { Casual } from './casual.js?v=20261230125216';
+import { audio, achieve, toast, refreshCoins } from './lobby.js?v=20261230125216';
+import { SpeedFX } from './effects.js?v=20261230125216';
+import { Winter } from './winter.js?v=20261230125216';
+import { Taoyuan } from './taoyuan.js?v=20261230125216';
+import { DESTS, ORIGINS } from './geo.js?v=20261230125216';
+import { Boarding } from './boarding.js?v=20261230125216';
+import { progress, todayKey, inSeason } from './progress.js?v=20261230125216';
+import { Terrain } from './terrain.js?v=20261230125216';
+import { viewControls } from './view-controls.js?v=20261230125216';
+import { CabinWindow } from './cabin.js?v=20261230125216';
+import { Cockpit } from './cockpit.js?v=20261230125216';
+import { EasterEggs } from './eastereggs.js?v=20261230125216';
+import { landmarks } from './landmarks.js?v=20261230125216';
+import { Scenery } from './scenery.js?v=20261230125216';
+import { Traffic } from './traffic.js?v=20261230125216';
 const HOME = tr('https://airplane.sectools.tw/', 'https://airplane.sectools.tw/en/');   // 分享用網址
 // 介面圖示用 SVG（不用 emoji／內建符號）
 const STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
@@ -98,6 +101,7 @@ fx.initTips(scene);
 fx.initSnow(scene);
 scene.add(camera);
 const cockpit = new Cockpit(camera);
+const cabin = new CabinWindow(camera);
 const ac = new Aircraft();
 scene.add(ac.mesh);
 const ap = new Autopilot();
@@ -114,6 +118,7 @@ sim.audio = audio;
 sim.runways = runways;
 window.__sim = sim;
 const casual = new Casual(scene, sim, (m) => toast(m));
+const views = viewControls(sim, casual, cameraOrder, selectCamera);
 // 彩蛋：地標、巨型扭蛋、UFO
 const eggs = new EasterEggs(scene, sim, (id, msg, opts = {}) => {
   toast(msg);
@@ -130,7 +135,7 @@ winter.onCaught = () => {
 };
 sim.casualGame = casual;
 const SCALES = [1, 2, 4, 8, 16, 32, 64];
-const CAM_NAMES = [tr('追蹤視角', 'Chase view'), tr('駕駛艙', 'Cockpit'), tr('自由環繞', 'Free orbit'), tr('塔台／地面', 'Tower view'), tr('機翼視角', 'Wing view')];
+const CAM_NAMES = [tr('追蹤視角', 'Chase view'), tr('駕駛艙', 'Cockpit'), tr('自由環繞', 'Free orbit'), tr('塔台／地面', 'Tower view'), tr('機翼視角', 'Wing view'), tr('左側靠窗', 'Left window'), tr('右側靠窗', 'Right window')];
 
 // ───── 輸入 ─────
 const keys = new Set();
@@ -150,7 +155,7 @@ function keyName(e) {
   return (e.key || '').toLowerCase();
 }
 addEventListener('keydown', (e) => {
-  if (document.getElementById('pauseSheet').open && keyName(e) === 'p' && !e.repeat) { pause(false); return; }
+  if (document.getElementById('pauseSheet').open && e.target.tagName !== 'SELECT' && keyName(e) === 'p' && !e.repeat) { pause(false); return; }
   if (!sim.started || document.querySelector('dialog[open]') || e.target.tagName === 'INPUT') return;
   if (e.target.closest?.('button, a') && ['Enter', 'Space'].includes(e.code)) return;
   if (shownResult) {
@@ -158,6 +163,14 @@ addEventListener('keydown', (e) => {
     return;
   }
   const k = keyName(e);
+  if (!views.panel.hidden) {
+    views.close();
+    if (k === 'escape') return;
+  }
+  if (document.body.classList.contains('seat-clean') && k !== 'f') {
+    document.body.classList.remove('seat-clean');
+    if (k === 'escape') return;
+  }
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'pageup', 'pagedown'].includes(k)) e.preventDefault();
   if (e.repeat) { keys.add(k); return; }
   keys.add(k); tapped.add(k);
@@ -201,13 +214,26 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => keys.delete(keyName(e)));
 
+function cameraOrder() {
+  return !sim.casual ? [0, 1, 2, 3, 4]
+    : sim.autoFly || casual.tour ? [0, 4, 2, 5, 6, 1, 3] : [0, 4, 1, 3];
+}
 function cycleCam() {
-  const order = !sim.casual ? [0, 1, 2, 3, 4]
-    : sim.autoFly || casual.tour ? [0, 4, 2, 1, 3] : [0, 4, 1, 3];
+  if (sim.casual && casual.stage === 'boarding') {
+    toast(tr('登機結束後就能切換視角。','Views open after boarding.'));
+    return;
+  }
+  const order = cameraOrder();
+  selectCamera(order[(order.indexOf(sim.camMode) + 1) % order.length]);
+}
+function selectCamera(mode) {
+  views.close();
+  document.getElementById('jumpSheet').classList.add('hidden');
   orbitPointers.clear();
   drag.active = false;
-  sim.camMode = order[(order.indexOf(sim.camMode) + 1) % order.length];
+  sim.camMode = mode;
   sim.resetCam = true;
+  if (mode >= 5) return;
   if (sim.camMode === 2) {
     toast(tr('自由環繞 · 拖曳轉動，雙指或滾輪縮放', 'Orbit · Drag to rotate, pinch or scroll to zoom'));
     return;
@@ -239,6 +265,10 @@ view.style.touchAction = 'none';
 view.addEventListener('pointerdown', (e) => {
   if (sim.cinema) { setCinema(false); return; }
   if (!sim.started || sim.paused) return;
+  if (document.body.classList.contains('seat-clean')) {
+    document.body.classList.remove('seat-clean');
+    return;
+  }
   if (sim.camMode === 2) {
     if (orbitPointers.size < 2) {
       orbitPointers.set(e.pointerId,new THREE.Vector2(e.clientX,e.clientY));
@@ -362,6 +392,8 @@ document.addEventListener('visibilitychange', () => {
 });
 
 const pauseSheet = document.getElementById('pauseSheet');
+const voicePanel = setupVoicePanel(tr);
+document.querySelector('[data-c="voice"]').setAttribute('aria-pressed','true');
 function pause(on) {
   if (shownResult) return;
   sim.paused = on;
@@ -375,9 +407,12 @@ function pause(on) {
       const detail = id === 'explore' ? sim.photoStops.size+'/'+casual.stops.length : id === 'low' ? Math.min(2,casual.lowHits)+'/2' : '';
       return `<div class="task"><b>${done ? CHECK_SVG : RING_SVG}${m.title}</b><em>${done ? tr('完成', 'Done') : detail}</em><small>${m.hint}</small></div>`;
     }).join('') : '';
+    voicePanel.section.hidden = !sim.casual || sim.cinema;
     pauseSheet.showModal();
     window.speechSynthesis?.pause(); sim.audio.suspend();
   } else {
+    voicePanel.stop();
+    voicePanel.section.open = false;
     pauseSheet.close();
     window.speechSynthesis?.resume(); sim.audio.resume();
   }
@@ -426,14 +461,15 @@ function labelPhoto(g, w, h, shot) {
 function takePhoto(postcard = false) {
   const shot = casual.tour;
   if (postcard && (!shot || casual.stage !== 'cruise' || sim.photoStops.has(shot.name))) return;
-  if (postcard && sim.camMode !== 0) { sim.camMode = 0; sim.resetCam = true; return; }
+  if (postcard && sim.camMode === 6) { selectCamera(5); return; }
+  if (postcard && sim.camMode !== 0 && sim.camMode !== 5) { sim.camMode = 0; sim.resetCam = true; return; }
   renderer.render(scene, camera);
   const src = renderer.domElement;
   const w = src.width, h = src.height;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d');
   g.drawImage(src, 0, 0);
-  labelPhoto(g,w,h,shot);
+  labelPhoto(g,w,h,sim.camMode === 6 ? null : shot);
   if (!sim.cinema) {
     const flash = document.getElementById('flash');
     flash.classList.remove('on'); void flash.offsetWidth;
@@ -563,7 +599,7 @@ export function startGame(plan) {
 
 function setAuto(on) {
   sim.autoFly = on;
-  if (!on && sim.casual && sim.camMode===2 && !casual.tour) {
+  if (!on && sim.casual && (sim.camMode===2 || sim.camMode>=5) && !casual.tour) {
     sim.camMode=0;
     sim.resetCam=true;
     orbitPointers.clear();
@@ -661,13 +697,14 @@ document.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('clic
   document.querySelectorAll('#cbar [data-c]').forEach((b) => { if (K[b.dataset.c]) b.title = `${b.getAttribute('aria-label')}${tr('（', ' (')}${K[b.dataset.c]}${tr('）', ')')}`; }); }
 document.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', () => {
   const c = b.dataset.c;
+  views.close();
   if (c === 'cinema') toggleCinema();
   if (c === 'cam') cycleCam();
   if (c === 'skip') { if (casual.stage === 'cruise') casual.fadeTo(() => casual.toApproach()); else casual.skipBriefing(); }
   if (c === 'music') { sim.audio.musicOn = !sim.audio.musicOn; b.classList.toggle('off', !sim.audio.musicOn); }
   if (c === 'tilt') { if (sim.autoFly) setAuto(false); toggleTilt(b); }
   if (c === 'capture') takePhoto(true);
-  if (c === 'photo') takePhoto(sim.camMode === 0 && !!casual.tour && !sim.photoStops.has(casual.tour.name));
+  if (c === 'photo') takePhoto((sim.camMode === 0 || sim.camMode === 5) && !!casual.tour && !sim.photoStops.has(casual.tour.name));
   if (c === 'auto') {
     setAuto(!sim.autoFly);
     toast(sim.autoFly ? tr('自動飛行已開啟，本趟不列入紀錄', 'Autopilot on. This flight will not set a record') : tr('自動飛行已關閉', 'Autopilot off'));
@@ -681,7 +718,9 @@ document.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click',
   }
   if (c === 'voice') {
     sim.voice = !sim.voice; b.classList.toggle('off', !sim.voice);
+    b.setAttribute('aria-pressed',String(sim.voice));
     if (!sim.voice && window.speechSynthesis) speechSynthesis.cancel();
+    toast(sim.voice ? tr('語音廣播開啟，可在暫停選單試聽','Voice on. Preview voices in Pause.') : tr('語音廣播關閉','Voice off'));
   }
   b.blur();
 }));
@@ -707,6 +746,8 @@ document.getElementById('shareBtn').addEventListener('click', async () => {
 function showResult() {
   if (shownResult) return;
   shownResult = true;
+  views.close();
+  document.body.classList.remove('seat-clean');
   if (sim.cinema) setCinema(false);
   const completed = [...casual.completed];
   arrivalReport(sim, completed);
@@ -888,8 +929,17 @@ function updateCamera(dt) {
   ac.mesh.visible = mode !== 1;
   if (mode !== sim.viewMode) {
     view.parentElement.classList.toggle('orbit',mode===2);
+    document.body.classList.toggle('at-window',mode>=5);
+    document.body.classList.toggle('on-deck',mode===1);
+    document.body.classList.remove('seat-clean');
     if (mode!==2) orbitPointers.clear();
     sim.viewMode=mode;
+  }
+  if (mode !== sim.controlsMode || casual.stage !== sim.controlsStage || sim.autoFly !== sim.controlsAuto) {
+    views.sync();
+    sim.controlsMode = mode;
+    sim.controlsStage = casual.stage;
+    sim.controlsAuto = sim.autoFly;
   }
   const touring = mode === 0 && sim.casual && casual.tour;
   if (!sim.started) {
@@ -968,6 +1018,24 @@ function updateCamera(dt) {
     // 鏡頭只輕微跟著坡度傾斜，保留飛機本身的傾斜感
     if (sim.casual) { camRoll += (-ac.attitude().bank * 0.08 - camRoll) * Math.min(1, dt * 2); camera.rotateZ(camRoll); }
     // 直式手機：視線抬高，飛機在畫面下方、前方空間較多
+  } else if (mode >= 5) {
+    const side = mode === 5 ? -1 : 1;
+    const portrait = camera.aspect < 1;
+    const target = side === -1 && casual.tour?.target;
+    // For steep island flybys, use a seat ahead of the nacelle. Use the
+    // planned geometry so the seat stays fixed as the landmark passes by.
+    const stop = target && casual.stops[casual.tour.index];
+    const steep = stop ? THREE.MathUtils.smoothstep((stop.altitude-stop.height)/stop.range,.34,.61) : 0;
+    const seat = new THREE.Vector3(side*2.28,1.84,(portrait ? -2.82 : -5.6) - 5.1*steep)
+      .multiplyScalar(ac.mesh.scale.x).applyQuaternion(ac.quat);
+    camera.position.copy(ac.mesh.position).add(seat);
+    camera.up.copy(up);
+    const look = target
+      ? target.clone().sub(camera.position).normalize().applyAxisAngle(up,portrait ? .142 : .20)
+      : new THREE.Vector3(13*side,-2.85,portrait ? 5.3 : 6.6).applyQuaternion(ac.quat);
+    look.y += .12*steep;
+    camera.lookAt(look.add(camera.position));
+    camInit = false;
   } else if (mode === 4) {
     const portraitTour = camera.aspect < 1 && sim.casual && casual.tour;
     const seat = new THREE.Vector3(-2.23,portraitTour ? 1.86 : 1.55,portraitTour ? -3.3 : -5.8).multiplyScalar(ac.mesh.scale.x).applyQuaternion(ac.quat);
@@ -1023,6 +1091,7 @@ function updateCamera(dt) {
       sim.lastCamera=mode;
     }
     if (touring) camera.fov = SCENIC_FOV;
+    else if (mode >= 5) camera.fov = camera.aspect < 1 ? 86 : 58;
     else if (mode === 4) camera.fov = camera.aspect < 1 ? 79 : 67;
     else if (mode !== 3 && mode !== 2) camera.fov += (wantFov - camera.fov) * Math.min(1, dt * 2);
   }
@@ -1117,8 +1186,9 @@ function frame(now = 0) {
   updateCamera(sim.paused ? 0 : dt);
   env.setView(camera.position);
   traffic.setView(camera.position);
-  cockpit.update(dt, ac, ap, camera, sim.started && sim.camMode === 1);
-  fx.updateRain(ac, camera, dt, sim.started && !sim.paused ? sim.timeScale : 0, env.rainLevel > .25);
+  cockpit.update(dt, ac, ap, camera, sim.started && sim.viewMode === 1, env);
+  cabin.update(sim.paused || still.matches ? 0 : dt, ac, env, sim.viewMode === 5 ? -1 : sim.viewMode === 6 ? 1 : 0);
+  fx.updateRain(ac, camera, dt, sim.started && !sim.paused ? sim.timeScale : 0, env.rainLevel > .25 && sim.viewMode < 5);
   fx.updateSnow(ac, camera, sim.started && sim.paused ? 0 : dt, sim.started ? sim.timeScale : 1, env.snowLevel, env.mode === 'night');
   fx.updateTips(ac, camera, sim.started && !sim.paused ? dt * sim.timeScale : 0, sim.timeScale, env.weather === 'rain');
   terrain.update(camera.position, clock.elapsedTime);
@@ -1126,13 +1196,13 @@ function frame(now = 0) {
   const nextStop = sim.started && sim.casual && !sim.paused && (casual.tour || casual.stage === 'climb')
     ? casual.stops[(casual.tour?.index ?? -1) + 1] : null;
   sights.update(camera, env.mode, sim.paused || still.matches ? 0 : dt, terrain, sim.started && sim.casual ? casual.tour?.target : null, nextStop);
-  fx.dim = sim.cinema || casual.tour || sim.camMode === 2 ? 0 : (env.mode === 'night' ? 0.35 : 1) * (sim.casual && casual.boostT > 0 ? 2.2 : 1);
+  fx.dim = sim.cinema || casual.tour || sim.camMode === 2 || sim.camMode >= 5 ? 0 : (env.mode === 'night' ? 0.35 : 1) * (sim.casual && casual.boostT > 0 ? 2.2 : 1);
   fx.update(ac, camera, dt, sim.started && !sim.paused ? dt * sim.timeScale : 0, sim.timeScale);
   if (sim.casual) {
     const showCourse = !sim.cinema && !casual.tour && !(sim.autoFly && sim.camMode > 1);
     if (casual.ring) casual.ring.mesh.visible = showCourse;
     for (const coin of casual.coins) coin.visible = showCourse;
-    for (const capsule of eggs.capsules) if (!capsule.popped) capsule.mesh.visible = !sim.cinema;
+    for (const capsule of eggs.capsules) if (!capsule.popped) capsule.mesh.visible = !sim.cinema && sim.camMode < 5;
   }
   renderer.render(scene, camera);
   if (!sim.started) return;

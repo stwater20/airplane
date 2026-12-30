@@ -1,8 +1,8 @@
-import { t as tr } from './terminal-text.js?v=20261230111635';
-import { COASTLINES, ROUTE, toLonLat } from './geo.js?v=20261230111635';
-import { FLAP_NAMES, GEAR_H } from './aircraft.js?v=20261230111635';
-import { terrainHeight } from './world.js?v=20261230111635';
-import { wrap180 } from './autopilot.js?v=20261230111635';
+import { t as tr } from './terminal-text.js?v=20261230125216';
+import { COASTLINES, ROUTE, toLonLat } from './geo.js?v=20261230125216';
+import { FLAP_NAMES, GEAR_H } from './aircraft.js?v=20261230125216';
+import { terrainHeight } from './world.js?v=20261230125216';
+import { wrap180 } from './autopilot.js?v=20261230125216';
 
 const R2D = 180 / Math.PI;
 const GREEN = '#3dff8a', CYAN = '#4fe3ff', MAG = '#ff5cf0', AMBER = '#ffb52e', WHITE = '#f4f7fb';
@@ -33,49 +33,67 @@ export class HUD {
     const vs = ac.vel.y * 196.85;
     const compact = this.w < 700;
     const cockpit = sim.camMode === 1;
-    // 駕駛艙視角：置中大型 HUD；其他視角：縮小置於下方
-    const S = cockpit ? (compact ? 0.7 : 1) : Math.max(0.5, Math.min(0.72, (this.w - 560) / 600, (this.h - 120) / 640));
+    // The flight deck has its own PFD, navigation and systems displays.
+    const S = cockpit ? Math.min(1,this.h / 900,this.w / 630) : Math.max(0.5, Math.min(0.72, (this.w - 560) / 600, (this.h - 120) / 640));
     const cx = this.w / 2;
-    const cy = cockpit ? this.h * 0.42 : this.h - 250 * S - (compact ? 150 : 8);
+    const cy = cockpit ? this.h * 0.405 : this.h - 250 * S - (compact ? 150 : 8);
     g.globalAlpha = cockpit ? 1 : 0.95;
-    this.horizon(g, cx, cy, att, 150 * S, ac, ap);
-    this.tape(g, cx - 210 * S, cy, ias, 10, 'SPD', ap.ap || ap.athr ? Math.round(ap.spdTarget ?? ap.spd) : null, S, ac);
-    this.tape(g, cx + 210 * S, cy, alt, 100, 'ALT', ap.ap ? ap.alt : null, S);
-    this.vsi(g, cx + 275 * S, cy, vs, S);
-    this.compass(g, cx, cy + 190 * S, att.heading, ap, S);
+    if (cockpit) {
+      // Project the actual flight path on the clear windshield.
+      if (ac.vel.length() > 20) {
+        const ray = ac.vel.clone().normalize().applyQuaternion(sim.camera.quaternion.clone().invert());
+        const focal = this.h / (2*Math.tan(sim.camera.fov*Math.PI/360));
+        const x = -focal*ray.x/ray.z, y = focal*ray.y/ray.z;
+        if (ray.z < 0 && Math.abs(x) < this.w*.28 && Math.abs(y) < this.h*.12) {
+          g.save();
+          g.translate(cx+x,this.h*.5+y);
+          g.shadowColor='#001c1d'; g.shadowBlur=3; g.strokeStyle=GREEN; g.lineWidth=2;
+          g.beginPath(); g.arc(0,0,6,0,Math.PI*2);
+          g.moveTo(-17,0); g.lineTo(-6,0); g.moveTo(6,0); g.lineTo(17,0);
+          g.moveTo(0,-6); g.lineTo(0,-13); g.stroke();
+          g.restore();
+        }
+      }
+    } else {
+      this.horizon(g, cx, cy, att, 150 * S, ac, ap);
+      this.tape(g, cx - 210 * S, cy, ias, 10, 'SPD', ap.ap || ap.athr ? Math.round(ap.spdTarget ?? ap.spd) : null, S, ac);
+      this.tape(g, cx + 210 * S, cy, alt, 100, 'ALT', ap.ap ? ap.alt : null, S);
+      this.vsi(g, cx + 275 * S, cy, vs, S);
+      this.compass(g, cx, cy + 190 * S, att.heading, ap, S);
 
-    // ── 狀態面板（左下） ──
-    const lines = [
-      [`THR ${Math.round(ac.throttle * 100)}%`, ac.throttle > 0.95 ? AMBER : WHITE],
-      [`FLAPS ${FLAP_NAMES[ac.flaps]}`, WHITE],
-      [`GEAR ${ac.gearDown ? (ac.gearPos > 0.99 ? 'DOWN' : 'TRANSIT') : (ac.gearPos < 0.01 ? 'UP' : 'TRANSIT')}`, ac.gearDown ? GREEN : WHITE],
-      [`BRK ${ac.brakes ? 'ON' : 'OFF'}   SPLR ${ac.spoilers ? 'ON' : 'OFF'}`, ac.brakes ? AMBER : WHITE],
-      [`GS ${Math.round(Math.hypot(ac.vel.x, ac.vel.z) * 1.94384)} kt   TAS ${Math.round(ac.tas * 1.94384)}   M${ac.mach.toFixed(2)}`, WHITE],
-      [`G ${ac.gLoad.toFixed(2)}   AoA ${(ac.alpha * R2D).toFixed(1)}°`, WHITE],
-      [`TIME x${sim.timeScale}${sim.paused ? '  PAUSED' : ''}`, sim.timeScale > 1 ? AMBER : WHITE],
-    ];
-    g.font = `${13 * S}px ui-monospace, Menlo, monospace`;
-    g.textAlign = 'left';
-    const px = 14, py = this.h - 14 - lines.length * 17 * S;
-    g.fillStyle = 'rgba(0,10,20,0.55)';
-    g.fillRect(px - 8, py - 18 * S, 300 * S, lines.length * 17 * S + 14);
-    lines.forEach(([t, col], i) => { g.fillStyle = col; g.fillText(t, px, py + i * 17 * S); });
+      // ── 狀態面板（左下） ──
+      const lines = [
+        [`THR ${Math.round(ac.throttle * 100)}%`, ac.throttle > 0.95 ? AMBER : WHITE],
+        [`FLAPS ${FLAP_NAMES[ac.flaps]}`, WHITE],
+        [`GEAR ${ac.gearDown ? (ac.gearPos > 0.99 ? 'DOWN' : 'TRANSIT') : (ac.gearPos < 0.01 ? 'UP' : 'TRANSIT')}`, ac.gearDown ? GREEN : WHITE],
+        [`BRK ${ac.brakes ? 'ON' : 'OFF'}   SPLR ${ac.spoilers ? 'ON' : 'OFF'}`, ac.brakes ? AMBER : WHITE],
+        [`GS ${Math.round(Math.hypot(ac.vel.x, ac.vel.z) * 1.94384)} kt   TAS ${Math.round(ac.tas * 1.94384)}   M${ac.mach.toFixed(2)}`, WHITE],
+        [`G ${ac.gLoad.toFixed(2)}   AoA ${(ac.alpha * R2D).toFixed(1)}°`, WHITE],
+        [`TIME x${sim.timeScale}${sim.paused ? '  PAUSED' : ''}`, sim.timeScale > 1 ? AMBER : WHITE],
+      ];
+      g.font = `${13 * S}px ui-monospace, Menlo, monospace`;
+      g.textAlign = 'left';
+      const px = 14, py = this.h - 14 - lines.length * 17 * S;
+      g.fillStyle = 'rgba(0,10,20,0.55)';
+      g.fillRect(px - 8, py - 18 * S, 300 * S, lines.length * 17 * S + 14);
+      lines.forEach(([t, col], i) => { g.fillStyle = col; g.fillText(t, px, py + i * 17 * S); });
 
-    // ── FMA（自動駕駛模式）──
-    g.font = `bold ${14 * S}px ui-monospace, Menlo, monospace`;
-    g.textAlign = 'center';
-    const fx = cx, fy = compact ? 150 : 22 * S;
-    g.fillStyle = 'rgba(0,10,20,0.55)';
-    g.fillRect(fx - 230 * S, fy - 16 * S, 460 * S, 24 * S);
-    const fma = [
-      [ap.athr ? 'SPEED' : '', GREEN],
-      [ap.ap ? (ap.vert === 'GS' ? 'G/S' : ap.vert === 'FLARE' ? 'FLARE' : 'ALT') : '', GREEN],
-      [ap.ap ? ap.lat : (ap.appArmed ? 'APP' : ''), GREEN],
-      [ap.ap ? 'AP1' : '', WHITE],
-      [ap.athr ? 'A/THR' : '', WHITE],
-    ];
-    fma.forEach(([t, col], i) => { g.fillStyle = col; g.fillText(t, fx - 184 * S + i * 92 * S, fy); });
-    if (ap.appArmed && ap.lat !== 'LOC') { g.fillStyle = CYAN; g.font = `${11 * S}px ui-monospace, monospace`; g.fillText('LOC  G/S armed', fx + 92 * S, fy + 16 * S); }
+      // ── FMA（自動駕駛模式）──
+      g.font = `bold ${14 * S}px ui-monospace, Menlo, monospace`;
+      g.textAlign = 'center';
+      const fx = cx, fy = compact ? 150 : 22 * S;
+      g.fillStyle = 'rgba(0,10,20,0.55)';
+      g.fillRect(fx - 230 * S, fy - 16 * S, 460 * S, 24 * S);
+      const fma = [
+        [ap.athr ? 'SPEED' : '', GREEN],
+        [ap.ap ? (ap.vert === 'GS' ? 'G/S' : ap.vert === 'FLARE' ? 'FLARE' : 'ALT') : '', GREEN],
+        [ap.ap ? ap.lat : (ap.appArmed ? 'APP' : ''), GREEN],
+        [ap.ap ? 'AP1' : '', WHITE],
+        [ap.athr ? 'A/THR' : '', WHITE],
+      ];
+      fma.forEach(([t, col], i) => { g.fillStyle = col; g.fillText(t, fx - 184 * S + i * 92 * S, fy); });
+      if (ap.appArmed && ap.lat !== 'LOC') { g.fillStyle = CYAN; g.font = `${11 * S}px ui-monospace, monospace`; g.fillText('LOC  G/S armed', fx + 92 * S, fy + 16 * S); }
+    }
 
     // ── ILS 偏差 ──
     const ils = ap.ilsData(ac);
@@ -104,7 +122,7 @@ export class HUD {
     }
 
     g.globalAlpha = 1;
-    this.map(g, ac, ap, S);
+    if (!cockpit) this.map(g, ac, ap, S);
   }
 
   horizon(g, cx, cy, att, R, ac, ap) {

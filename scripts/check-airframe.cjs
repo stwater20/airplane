@@ -94,8 +94,29 @@ async function check() {
     assert.equal(await page.evaluate(()=>window.__sim.autoFly),true);
     await page.click('[data-c="auto"]');
     await page.waitForFunction(()=>window.__sim.camMode===0);
+    await page.click('[data-c="auto"]');
+    await page.click('#viewList');
+    await page.click('#viewPanel [data-camera="1"]');
+    await page.waitForSelector('body.on-deck');
+    await page.click('#viewList');
+    await page.click('#viewPanel [data-camera="5"]');
+    await page.waitForSelector('body.at-window');
+    await page.click('#seatSwitch [data-camera="6"]');
+    await page.waitForFunction(()=>window.__sim.viewMode===6);
+    await page.click('#seatHide');
+    await page.waitForSelector('#cbar',{state:'hidden'});
+    await page.mouse.click(460,300);
+    await page.waitForSelector('#cbar');
+    assert.equal(await page.evaluate(()=>window.__sim.autoFly),true);
+    await page.click('[data-c="auto"]');
+    await page.waitForFunction(()=>window.__sim.viewMode===0);
+    await page.click('[data-c="pause"]');
+    await page.click('#voicePanel summary');
+    await page.waitForSelector('#voice-captain');
+    assert.equal(await page.locator('#voicePanel select').count(),4);
+    await page.click('[data-c="resume"]');
     assert.deepEqual(errors,[]);
-    console.log('Checked airframes, liveries, controls, marker and camera');
+    console.log('Checked airframes, liveries, controls, marker, cabin, cockpit and voice settings');
   } finally {
     await browser.close();
   }

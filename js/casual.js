@@ -1,12 +1,13 @@
-import { courseArt, intercept, aimCue } from './markers.js?v=20261230111635';
+import { announcement } from './voices.js?v=20261230125216';
+import { courseArt, intercept, aimCue } from './markers.js?v=20261230125216';
 // 輕鬆模式：自動起飛／巡航／降落，玩家只需拖曳讓飛機穿過金色圓環
-import { en, guideText, missionText, stopName, t as tr } from './terminal-text.js?v=20261230111635';
+import { en, guideText, missionText, stopName, t as tr } from './terminal-text.js?v=20261230125216';
 import * as THREE from 'three';
-import { RUNWAY_Y, terrainHeight } from './world.js?v=20261230111635';
-import { GUIDES, MISSIONS, itinerary, lightAt } from './journeys.js?v=20261230111635';
-import { DESTS, ORIGINS } from './geo.js?v=20261230111635';
-import { SHOT_SECONDS, flyPast } from './tour.js?v=20261230111635';
-import { GEAR_H, PLANE_TYPES } from './aircraft.js?v=20261230111635';
+import { RUNWAY_Y, terrainHeight } from './world.js?v=20261230125216';
+import { GUIDES, MISSIONS, itinerary, lightAt } from './journeys.js?v=20261230125216';
+import { DESTS, ORIGINS } from './geo.js?v=20261230125216';
+import { SHOT_SECONDS, flyPast } from './tour.js?v=20261230125216';
+import { GEAR_H, PLANE_TYPES } from './aircraft.js?v=20261230125216';
 
 const D2R = Math.PI / 180, KT = 0.514444, FT = 0.3048;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -44,17 +45,6 @@ const SPEAKER = {
   gpws: [tr('自動語音', 'Aircraft'), '#ffb52e'],
   gate: [tr('登機門廣播', 'Gate'), '#a0e0ff'],
 };
-// 盡量挑性別合適的英文語音（各裝置可用語音不同）
-const FEMALE = /samantha|karen|victoria|zira|susan|moira|tessa|serena|allison|ava|female|google us english/i;
-const MALE = /daniel|alex|fred|david|tom|aaron|mark|male|google uk english male/i;
-function pickVoice(who, idx) {
-  const v = speechSynthesis.getVoices().filter((x) => x.lang.startsWith('en'));
-  if (!v.length) return null;
-  const want = (who === 'cabin' || who === 'gate') ? FEMALE : (who === 'captain' || who === 'pilot') ? MALE : null;
-  const m = want && v.find((x) => want.test(x.name));
-  return m || v[idx % v.length];
-}
-
 // 起飛前的空服員安全示範（英文＋中文字幕）
 const BRIEFING = [
   ['captain', 'This flight experience is made and maintained by sectools dot T W.', '本遊戲由 sectools.tw 製作與維護。'],
@@ -70,14 +60,6 @@ const BRIEFING = [
     '請確認安全帶已繫好、椅背豎直、餐桌收妥、遮陽板打開。謝謝您的合作。'],
   ['captain', 'Cabin crew, please be seated for takeoff.', '空服員請就座，準備起飛。'],
 ];
-
-const VOICE = {
-  tower: { voice: 0, rate: 1.15, pitch: 0.85 }, atc: { voice: 0, rate: 1.15, pitch: 0.85 },
-  pilot: { voice: 2, rate: 1.1, pitch: 1.05 }, crew: { voice: 2, rate: 1.05, pitch: 1.05 },
-  captain: { voice: 1, rate: 0.95, pitch: 1 }, cabin: { voice: 3, rate: 0.95, pitch: 1.1 },
-  gpws: { voice: 0, rate: 1.0, pitch: 0.7 },
-  gate: { voice: 3, rate: 1.0, pitch: 1.05 },
-};
 
 export class Casual {
   constructor(scene, sim, toast) {
@@ -140,18 +122,20 @@ export class Casual {
     // 部分裝置無英文語音，甚至不會觸發 onstart，不能因此停在安全示範。
     if (onDone) setTimeout(done, (dur + 7) * 1000);
     if (this.sim.cinema) { done(); return; }
-    if (!this.sim.voice || !window.speechSynthesis) { show(); if (onDone) setTimeout(done, dur * 1000); return; }
-    // 副機師的短呼叫若語音正忙就只顯示字幕，避免延遲到時機之後才唸
+    const u = this.sim.voice && announcement(who,text);
+    const captions = () => { show(); if (onDone) setTimeout(done, dur * 1000); };
+    if (!u) { captions(); return; }
+    // Skip a late callout rather than queueing it behind a long radio exchange.
     if (who === 'crew' && (speechSynthesis.speaking || speechSynthesis.pending)) { show(); done(); return; }
-    const u = new SpeechSynthesisUtterance(text.replace(/ILS/g, 'I L S'));
-    u.lang = 'en-US';
-    const style = VOICE[who] || VOICE.captain;
-    const voice = pickVoice(who, style.voice);
-    if (voice) u.voice = voice;
-    u.rate = style.rate; u.pitch = style.pitch;
-    u.onstart = show;
-    u.onend = done; u.onerror = done;
-    speechSynthesis.speak(u);
+    if (who === 'gpws' && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+    let started = false;
+    u.onstart = () => { started = true; show(); };
+    u.onend = done;
+    u.onerror = (event) => {
+      if (started || event.error === 'canceled' || event.error === 'interrupted') done();
+      else captions();
+    };
+    try { speechSynthesis.speak(u); } catch { captions(); }
   }
 
   setBelt(on) {
@@ -394,7 +378,7 @@ export class Casual {
     window.speechSynthesis?.cancel();
     this.subT = this.boostT = this.turbT = 0;
     this.setBelt(false);
-    this.sim.camMode = 0;
+    if (!this.sim.autoFly || this.sim.camMode < 5) this.sim.camMode = 0;
     this.tour = flyPast(this.sim, index, this.stops[index]);
     this.setStage('cruise');
     if (this.sim.plan?.weather === 'dynamic') this.sim.env.setWeather('clear');
@@ -425,7 +409,7 @@ export class Casual {
     this.sim.resetCam = true;
     this.setBelt(true);
     this.sim.boarding?.stop();
-    this.sim.camMode = 0;
+    if (!this.sim.autoFly || this.sim.camMode < 5) this.sim.camMode = 0;
     if (this.sim.plan?.tod === 'story') this.sim.env.setTime(lightAt(this.sim,'depart'));
     if (this.sim.plan?.weather === 'dynamic') this.sim.env.setWeather('clear');
     if (stage === 'cruise') { this.startTour(0); return; }
@@ -459,7 +443,7 @@ export class Casual {
   // 傳送到目的地 ILS 跑道五邊 8 浬處
   toApproach() {
     const { ac, ap } = this;
-    this.sim.camMode = 0;
+    if (!this.sim.autoFly || this.sim.camMode < 5) this.sim.camMode = 0;
     if (this.ring) { this.scene.remove(this.ring.mesh); this.ring = null; }
     for (const c of this.coins) this.scene.remove(c);
     this.coins = [];
@@ -724,7 +708,7 @@ export class Casual {
       const perfect = Math.abs(elapsed - SHOT_SECONDS / 2) <= 2;
       setText('stopIndex', `${STAGE_TEXT.cruise}   ${index + 1} / ${this.stops.length}`);
       setText('stopName', stopName(name));
-      setText('shootLabel', taken ? tr('已收進相簿', 'Saved') : this.sim.camMode !== 0 ? tr('回到地標視角', 'Landmark view') : `${tr('拍照', 'Photo')} ${perfect ? '+300' : '+100'}`);
+      setText('shootLabel', taken ? tr('已收進相簿', 'Saved') : this.sim.camMode === 6 ? tr('切到左窗', 'Left window') : this.sim.camMode !== 0 && this.sim.camMode !== 5 ? tr('回到地標視角', 'Landmark view') : `${tr('拍照', 'Photo')} ${perfect ? '+300' : '+100'}`);
       $('capture').disabled = taken;
       $('postcard').classList.toggle('golden', perfect && !taken);
       $('windowBar').style.transform = `translateX(${Math.min(1, elapsed / SHOT_SECONDS) * 100}%)`;
@@ -770,7 +754,7 @@ export class Casual {
     }
 
     // 操作提示
-    const room = !$('toast').classList.contains('show') && !(this.guideLine?.remaining>0);
+    const room = this.sim.camMode !== 1 && !$('toast').classList.contains('show') && !(this.guideLine?.remaining>0);
     if (room && !short && (this.stage === 'climb' || this.stage === 'approach') && !this.sim.autoFly && !stick.active && this.total <= 1 && this.sim.ctrl !== 'buttons') {
       g.save(); g.font = font(15); g.fillStyle = '#fff'; g.shadowColor = '#123336'; g.shadowBlur=5;
       g.fillText(small ? tr('拖曳，讓白色準星對準圓環', 'Drag to line up the marker') : tr('拖曳讓白色準星進入圓環，變綠表示已對準', 'Steer the white marker into the ring. Green means on course.'), W / 2, H - (small ? 278 : 120) - safeBottom());
@@ -834,7 +818,7 @@ export class Casual {
       g.beginPath(); g.arc(stick.ox + dx, stick.oy + dy, 26, 0, Math.PI * 2); g.fill();
     }
 
-    if (W >= 990 && !short && !quiet && !this.tour && this.sim.started && !$('kbHelp').classList.contains('show')) hud.map(g, ac, ap, 1, true);
+    if (this.sim.camMode !== 1 && W >= 990 && !short && !quiet && !this.tour && this.sim.started && !$('kbHelp').classList.contains('show')) hud.map(g, ac, ap, 1, true);
   }
 }
 

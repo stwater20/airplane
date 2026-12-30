@@ -1,10 +1,10 @@
 // 真實地形：USGS/NOAA 高程（公有領域）＋ NASA Blue Marble 地表顏色，近距離疊加程序細節
 // 圖磚由 scripts/build_tiles.py 產生，放在 tiles/
 import * as THREE from 'three';
-import { centers } from './blocks.js?v=20261230111635';
-import { cityPlan, planOrigin, suburbMap } from './districts.js?v=20261230111635';
-import { cover } from './snow.js?v=20261230111635';
-import { toWorld, toLonLat, AIRPORTS } from './geo.js?v=20261230111635';
+import { centers } from './blocks.js?v=20261230125216';
+import { cityPlan, planOrigin, suburbMap } from './districts.js?v=20261230125216';
+import { cover } from './snow.js?v=20261230125216';
+import { toWorld, toLonLat, AIRPORTS } from './geo.js?v=20261230125216';
 
 const populated=[
   ...centers.map(p=>({...p,r:17200})),
@@ -28,18 +28,25 @@ function perimeter(size) {
 }
 const edges = {32:perimeter(32), 64:perimeter(64)};
 const harbor = toWorld(135.187,34.68);
-const kerama = toWorld(127.35,26.20);
 
-// 近岸用相鄰的高程樣本估計沙洲與礁盤範圍。只改著色，保留原始地表高度。
-function reefCover(dem, n, x, y) {
-  let weight = 0, land = 0;
-  for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) {
-    if (x+i < 0 || x+i >= n || y+j < 0 || y+j >= n) continue;
-    const w = 1 / (1 + i*i + j*j);
-    if (dem[(y+j)*n+x+i] > 0) land += w;
-    weight += w;
+// 在既有色彩屬性儲存兩種尺度的陸地比例，分別控制水線與淺灘。
+// 邊界先沿接縫取樣，鄰近圖磚載入後再銜接兩側的漸層。
+function smoothCoast(colors, n) {
+  const row = 4*n;
+  for (let pass = 0; pass < 3; pass++) {
+    const src = pass === 0 ? 3 : 0;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const k = j*row + i*4 + src;
+      colors[k-src+1] = i === 0 || i === n-1 ? colors[k] :
+        (colors[k-4]+2*colors[k]+colors[k+4])*.25;
+    }
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const k = j*row + i*4;
+      colors[k] = j === 0 || j === n-1 ? colors[k+1] :
+        (colors[k-row+1]+2*colors[k+1]+colors[k+row+1])*.25;
+      if (pass === 0) colors[k+3] = colors[k]*.85 + colors[k+3]*.15;
+    }
   }
-  return Math.sqrt(land / weight);
 }
 
 const x2lon = (x, z) => x / 2 ** z * 360 - 180;
@@ -83,14 +90,21 @@ function detailTexture() {
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     let n = 0, amp = 0.5, f = 4;
     for (let o = 0; o < 5; o++) { n += amp * noise(x / size * f, y / size * f, o, f); amp *= 0.5; f *= 2; }
-    const v = Math.round(255 * (.53 + .68*(n-.5)));
     const k = (y * size + x) * 4;
-    img.data[k] = v * 0.97; img.data[k + 1] = v; img.data[k + 2] = Math.round(255 * n); img.data[k + 3] = 255;
+    img.data[k + 2] = Math.round(255 * n); img.data[k + 3] = 255;
+  }
+  // 藍色是高度，紅綠儲存週期紋理的偏導數，供海浪與山坡共用。
+  const mask = size - 1;
+  const sample = (x,y) => img.data[4*((y&mask)*size+(x&mask))+2];
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const k = (y*size+x)*4;
+    img.data[k] = 128 + 12*(sample(x+1,y)-sample(x-1,y));
+    img.data[k+1] = 128 + 12*(sample(x,y-1)-sample(x,y+1));
   }
   g.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.anisotropy = 8;
+  t.anisotropy = 4;
   return t;
 }
 
@@ -101,12 +115,13 @@ export class Terrain {
     this.night = { value:0 };
     this.nodes9 = new Map();      // key -> { mesh, children, state }
     this.dem11 = new Map();       // key -> Int16Array (65x65)
+    this.fineEdges = new Map();
     this.imageRequests = 0;
     this.baseMap = new THREE.DataTexture(new Uint8Array([112,144,99,255]),1,1);
     this.baseMap.colorSpace = THREE.SRGBColorSpace;
     this.baseMap.needsUpdate = true;
     this.loader = new THREE.TextureLoader();
-    this.detail = detailTexture();
+    scene.userData.ocean.uniforms.detailMap.value = detailTexture();
     this.suburbs = suburbMap();
     this.material = new Map();    // 每張 z8 影像一個材質
     this.lastUpdate = 0;
@@ -145,9 +160,7 @@ export class Terrain {
       const m = new THREE.MeshLambertMaterial({ map: this.baseMap, vertexColors: true, alphaTest: 0.5, color: new THREE.Color(1.35, 1.35, 1.35) });
       m.userData.imageUrl = `${BASE}img/8/${sx}_${sy}.jpg`;
       m.userData.retryAt = 0;
-      const detail = this.detail;
       m.onBeforeCompile = (sh) => {
-        sh.uniforms.detailMap = { value: detail };
         const point = (lon, lat) => { const p = toWorld(lon, lat); return { value: new THREE.Vector2(p.x, p.z) }; };
         sh.uniforms.suburbs = {value:this.suburbs};
         sh.uniforms.cityPlan = cityPlan;
@@ -159,9 +172,12 @@ export class Terrain {
         sh.uniforms.river = point(139.799,35.712);
         sh.uniforms.quay = point(135.187,34.68);
         sh.uniforms.kerama = point(127.35, 26.20);
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying float slope;\nattribute vec2 aFill;\nvarying vec2 vFill;')
-          .replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvFill = aFill; slope = 1.-abs(normal.y);');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying float slope;\nvarying vec2 vFill;\nuniform sampler2D detailMap, cityPlan, suburbs; uniform vec4 planOrigin; uniform vec2 fukuoka, yokohama, kerama, river, quay; uniform float nightLights, snowCover;')
+        sh.uniforms.fuji = point(138.72986, 35.36666);
+        const ocean = this.scene.userData.ocean;
+        Object.assign(sh.uniforms, ocean.uniforms);
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 terrainNormal;\nattribute vec2 aFill;\nvarying vec2 vFill;')
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvFill = aFill; terrainNormal = normal;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 terrainNormal;\nvarying vec2 vFill;\nuniform sampler2D cityPlan, suburbs; uniform vec4 planOrigin; uniform vec2 fukuoka, yokohama, kerama, river, quay, fuji; uniform float nightLights, snowCover;\n' + ocean.source)
           .replace('#include <map_fragment>', `#include <map_fragment>
             // 手工橋面、河岸和神戶碼頭下方讓出水面，不讓低解析度地形蓋過實景模型。
             vec2 block = vWP.xz - planOrigin.xy;
@@ -178,21 +194,36 @@ export class Terrain {
             vec2 slopeUV = rot*vWP.xz;
             float broad = texture2D(detailMap,slopeUV/21870.).b;
             float patches = texture2D(detailMap,vWP.xz/4340.).b;
-            float middle = texture2D(detailMap,rot*slopeUV/1130.).b;
-            float fine = texture2D(detailMap,slopeUV/231.).b;
+            vec3 hills = texture2D(detailMap,rot*slopeUV/1130.).rgb;
+            float middle = hills.b;
+            vec3 canopy = texture2D(detailMap,slopeUV/231.).rgb;
+            float fine = canopy.b;
             float grain = clamp(.6*patches + .4*middle + .39*(broad-.5),.0,1.);
-            float ridge = clamp(slope,.0,1.);
-            float rock = smoothstep(1680.,2800.,vWP.y+(patches-.5)*710.+ridge*5500.);
-            float snow = smoothstep(2610.,3200.,vWP.y+(middle-.5)*880.+(grain-.5)*1300.-ridge*2900.);
-            vec3 forest = mix(vec3(.018,.087,.06),vec3(.25,.36,.139),grain);
-            float ravine = smoothstep(.36,.63,patches*.34+middle*.39+fine*.27);
-            snow *= .61+.39*smoothstep(.0,.85,ravine+smoothstep(3200.,3850.,vWP.y));
-            vec3 granite = mix(vec3(.07,.067,.079),vec3(.315,.303,.292),.34*middle+.66*ravine);
-            vec3 soil = mix(diffuseColor.rgb,forest,.49+.28*smoothstep(160.,700.,vWP.y));
+            vec3 landN = normalize(terrainNormal);
+            float ridge = clamp(1.-abs(landN.y),.0,1.);
+            float relief = smoothstep(.012,.28,length(landN.xz));
+            float mountain = smoothstep(760.,1930.,vWP.y);
+            // 富士山的放射狀山溝沿著火山錐下降，海拔愈低，雪線愈受溝谷深度影響。
+            vec2 cone = vWP.xz-fuji;
+            float radius = length(cone);
+            float volcano = (1.-smoothstep(6600.,12800.,radius))*mountain;
+            vec2 channels = cone/max(490.,radius)*5.6 + cone/7400.;
+            channels += vec2(patches,middle)*vec2(.34,.15);
+            float gullies = texture2D(detailMap,channels).b;
+            float valley = mix(.46*patches+.34*middle+.20*fine, gullies*.66+.18*middle+.16*fine, volcano);
+            float ravine = smoothstep(.33,.64,valley);
+            float rock = smoothstep(1620.,2540.,vWP.y+(patches-.5)*540.+ridge*3200.);
+            float snow = smoothstep(2530.,3190.,vWP.y+(ravine-.5)*880.+(grain-.5)*650.-ridge*1940.);
+            vec3 forest = mix(vec3(.018,.073,.048),vec3(.168,.293,.117),smoothstep(.19,.82,grain));
+            vec3 granite = mix(vec3(.047,.045,.055),vec3(.224,.197,.185),.32*middle+.68*ravine);
+            vec3 soil = mix(diffuseColor.rgb,forest,.49+.29*smoothstep(100.,700.,vWP.y));
             soil = mix(soil,granite,rock);
-            soil = mix(soil,vec3(.87,.92,.98),snow);
-            float shade = .84+.32*smoothstep(.31,.74,broad);
-            diffuseColor.rgb = soil*shade*(.66+.41*middle+.29*fine);
+            soil = mix(soil,vec3(.76,.87,.99),snow);
+            float shade = .83+.32*smoothstep(.31,.74,broad);
+            float facets = dot(canopy.rg-.5,rot*sunDir.xz) + .94*dot(hills.rg-.5,rot*rot*sunDir.xz);
+            float sideLight = dot(landN.xz,sunDir.xz);
+            shade *= clamp(1.+1.25*sideLight + relief*((ravine-.5)*.52 + .72*facets),.49,1.49);
+            diffuseColor.rgb = soil*shade*(.65+.39*middle+.31*fine);
             vec2 coast = vWP.xz-fukuoka, bay = vWP.xz-yokohama;
             vec2 wharf = vec2(dot(bay,vec2(.847,-.531)),dot(bay,vec2(.531,.847)));
             if (!mapped && abs(wharf.x)<1050.+max(0.,wharf.y-300.)*.84 && wharf.y > -175. && wharf.y < 2100.) discard;
@@ -224,22 +255,35 @@ export class Terrain {
             diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.89,.706,.441)*(.81+.3*fine),sand);
             float island = 1. - smoothstep(35000.,80000.,distance(vWP.xz,kerama));
             float coastNoise = texture2D(detailMap,vWP.xz/970.).b;
-            float mask = vColor.a + (grain-.5)*.42 + (coastNoise-.5)*.23 + (fine-.5)*.18;
             float foam = texture2D(detailMap,vWP.xz/485.).b;
-            float shallows = mask + .12*(foam-.5);
-            vec3 coral = mix(vec3(.008,.16,.22), vec3(.034,.55,.52), smoothstep(.21,.43,shallows));
-            coral = mix(coral,vec3(.44,.92,.81),smoothstep(.34,.61,shallows));
-            coral *= .61 + .67*foam + .28*coastNoise;
-            vec3 beach = mix(coral,vec3(.93,.84,.66),smoothstep(.51,.565,shallows));
-            diffuseColor.rgb = mix(diffuseColor.rgb,beach, (1.-smoothstep(.586,.66,mask))*island*(1.-urban));
+            float detail = (patches-.5)*.22 + (coastNoise-.5)*.17 + (fine-.5)*.067;
+            float mask = mix(vColor.a,vColor.r,.27) + detail;
+            // 港區與人工島保持原有配置，天然海岸則由同一條水線銜接陸地和波浪。
+            float built = mapped ? 1. : max(urban,vFill.x);
+            float coastal = smoothstep(.001,.22,vColor.r);
+            float shallows = smoothstep(.0,.55,vColor.r+(detail+.21*(foam-.5))*coastal);
+            shallows *= .80+.2*smoothstep(.22,.67,coastNoise);
+            float sandline = smoothstep(.461,.51,mask)*(1.-smoothstep(.50,.54+.09*foam,mask));
+            sandline *= 1.-.57*relief;
+            vec3 beach = mix(vec3(.206,.184,.148),vec3(.84,.67,.392),island);
+            diffuseColor.rgb = mix(diffuseColor.rgb,beach*(.72+.46*fine),sandline*(1.-built));
             // 下雪天：平地與山坡積雪，樹林和街道透出底色。
             float drift = smoothstep(.2,.62,grain*.55+foam*.45) * smoothstep(.44,.6,mask) * mix(1.,.8,urban) * mix(1.,.45,road*urban);
             // 中海拔的針葉林留住深色，遠看才有層次
             float woods = smoothstep(260.,900.,vWP.y + (grain-.5)*700.) * (1.-smoothstep(1900.,2700.,vWP.y + (grain-.5)*900.));
             drift *= 1. - .82*woods;
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.80,.87,.94)*(.86+.2*coastNoise), snowCover*(.4-.12*woods+.56*drift)*smoothstep(.4,.5,mask));`)
-          .replace('#include <color_fragment>', `#include <color_fragment>
-            diffuseColor.a = max(mapped ? 1. : urban,step(.50 - island * .29, mask));`);
+          .replace('#include <color_fragment>', `
+            diffuseColor.rgb *= vColor.b;
+            diffuseColor.a = max(built,step(.001,vColor.r));`)
+          .replace('#include <opaque_fragment>', `
+            if(mask < .51 && built < 1.) {
+              float wave = .5+.5*sin(mask*118.-time*1.6+foam*4.);
+              float surf = smoothstep(.32,.46,mask)*(.36+.64*wave)*smoothstep(.23,.56,foam);
+              vec3 water = oceanLight(vWP.xz,shallows,surf);
+              outgoingLight = mix(water,outgoingLight,max(built,smoothstep(.435,.51,mask)));
+            }
+            #include <opaque_fragment>`);
       };
       this.material.set(key, m);
     }
@@ -272,12 +316,8 @@ export class Terrain {
         pos.set([w.x, y3, w.z], k * 3);
         uv.set([ox + span * i / N, 1 - (oy + span * j / N)], k * 2);
         const snow = h > 3100 ? 1.45 : 1;
-        let cover = land ? 1 : 0;
-        if (z === 11 && Math.abs(w.x-kerama.x) < 21000 && Math.abs(w.z-kerama.z) < 21000) {
-          const blend = 1 - THREE.MathUtils.smoothstep(Math.hypot(w.x-kerama.x,w.z-kerama.z), 14000, 21000);
-          cover += (reefCover(dem,n,i,j) - cover) * blend;
-        }
-        col.set([snow, snow, snow, cover], k * 4);
+        const landMask = land ? 1 : 0;
+        col.set([landMask, 0, snow, landMask], k * 4);
         fill[2*k] = h <= 0.5 && f < 1 ? 1 : 0;
         let density=0;
         for(const area of areas){
@@ -288,6 +328,7 @@ export class Terrain {
         k++;
       }
     }
+    if (z === 11) smoothCoast(col,n);
     const idx = [];
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const a = j * (N + 1) + i, b = a + 1, c = a + N + 1, d = c + 1;
@@ -313,10 +354,37 @@ export class Terrain {
     geo.computeVertexNormals();
     edge.forEach((v, i) => geo.attributes.normal.copyAt(base + i, geo.attributes.normal, v));
     geo.setIndex(idx);
+    if (z === 11) this.joinCoasts(x,y,geo);
     geo.computeBoundingSphere();
     const mesh = new THREE.Mesh(geo, mat);
     mesh.receiveShadow = true;
     return mesh;
+  }
+
+  // 圖磚邊界的兩份高程偶爾落在水線兩側。共用相鄰兩排的色彩，
+  // 包括接縫的垂直面，避免沙灘在圖磚邊緣被直線截斷。保留原高程和法線。
+  joinCoasts(x,y,geo) {
+    const key = x + ',' + y;
+    const color = geo.attributes.color;
+    this.fineEdges.set(key,color);
+    geo.addEventListener('dispose', () => this.fineEdges.delete(key));
+    const edge = edges[64];
+    const base = 65*65;
+    for (const [side,dx,dy] of [[0,0,-1],[1,1,0],[2,0,1],[3,-1,0]]) {
+      const other = this.fineEdges.get((x+dx)+','+(y+dy));
+      if (!other) continue;
+      const step = dx+65*dy;
+      for (let i=1;i<64;i++) {
+        const a = side*64+i;
+        const b = ((side+2)%4)*64+64-i;
+        for (const channel of [0,3]) {
+          const blend = (color.array[4*(edge[a]-step)+channel] + other.array[4*(edge[b]+step)+channel])*.5;
+          color.array[4*edge[a]+channel] = color.array[4*(base+a)+channel] = blend;
+          other.array[4*edge[b]+channel] = other.array[4*(base+b)+channel] = blend;
+        }
+      }
+      color.needsUpdate = other.needsUpdate = true;
+    }
   }
 
   // 只請求能見範圍內的地表影像。下載期間用共用底色，避免同時載入整條航線。

@@ -1,26 +1,49 @@
 // Keep the live geometry limited to a single sightseeing or airport area.
 // The original procedural district remains in view until its replacement is complete.
 import * as THREE from 'three';
-import { toWorld } from './geo.js?v=20261230111635';
-import { cladding } from './architecture.js?v=20261230111635';
-import { snowy, halo } from './snow.js?v=20261230111635';
-import { runways } from './world.js?v=20261230111635';
+import { toWorld } from './geo.js?v=20261230125216';
+import { cladding } from './architecture.js?v=20261230125216';
+import { snowy, halo } from './snow.js?v=20261230125216';
+import { runways } from './world.js?v=20261230125216';
 
 const base='/tiles/streets/';
 const mobile=matchMedia('(pointer: coarse)').matches;
 export const coverage={value:new THREE.Vector3()};
 
-// Stadium locations and footprints are mapped. Use shallow segmented roof
-// shells at these two landmarks instead of extruding a flat cap to the apex.
-function stadium(site) {
+// Rib spacing follows the curvature of the dome. The two roof styles share a
+// shader, a single draw and the same elevation anchor as the original shell.
+function stadium(site,night) {
   const taipei=site.id==='Taipei';
   if(!taipei && site.id!=='FUK') return null;
   const roof=new THREE.SphereGeometry(1,72,16,0,Math.PI*2,0,Math.PI*.5);
-  const metal=snowy(new THREE.MeshPhongMaterial({
-    color:taipei?0xc0ced6:0xb99d84, specular:0x9ea3a4,shininess:25,
-    flatShading:true,emissive:0x090e13,
-  }));
-  const dome=new THREE.Mesh(roof,metal);
+  const metal=new THREE.MeshPhongMaterial({
+    color:taipei?0xbfcdd2:0xb99d84,specular:0x768089,shininess:27,
+  });
+  metal.onBeforeCompile=shader=>{
+    shader.uniforms.night=night;
+    shader.uniforms.retractable={value:taipei?0:1};
+    const shared='varying vec3 shell;\n';
+    shader.vertexShader=shared+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      shell=vec3(uv,position.y);`);
+    shader.fragmentShader=shared+'uniform float night, retractable;\n'+
+      shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      vec2 courses=vec2(shell.x*36.,shell.y*13.);
+      vec2 width=fwidth(courses);
+      vec2 edge=abs(fract(courses+.5)-.5);
+      vec2 seams=(1.-smoothstep(vec2(.015),vec2(.112)+.46*width,edge))*
+                 (1.-smoothstep(vec2(.26),vec2(.84),width));
+      float rail=abs(fract(shell.x*3.+.5)-.5);
+      float roofSplit=retractable*(1.-smoothstep(.006,.018+width.x*.028,rail));
+      float rib=seams.x*(1.-smoothstep(.76,1.,shell.y));
+      float belt=1.-smoothstep(.14,.21,shell.z);
+      diffuseColor.rgb*=1.-.30*rib-.17*seams.y-.57*roofSplit;
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.026,.069,.10),belt);
+      float rim=1.-smoothstep(.014,.071,abs(shell.z-.125));
+      totalEmissiveRadiance+=night*(vec3(.038,.076,.13)*(.9+rib*1.3)+
+        vec3(1.,.61,.28)*rim*(1.-.69*seams.x)+vec3(.051,.27,.47)*belt);
+    `);
+  };
+  const dome=new THREE.Mesh(roof,snowy(metal));
   if(taipei){
     dome.position.set(-477,0,-926);
     dome.scale.set(105,34,86);
@@ -32,7 +55,7 @@ function stadium(site) {
   return dome;
 }
 
-function realize(data, site, material, heightAt){
+function realize(data, site, material, heightAt, night){
   const group=new THREE.Group();
   group.position.set(site.x,0,site.z);
   group.name='OpenStreetMap / '+site.id;
@@ -43,7 +66,7 @@ function realize(data, site, material, heightAt){
   geo.setIndex(new THREE.BufferAttribute(mesh.index,1));
   const city=new THREE.Mesh(geo,material);
   group.add(city);
-  const dome=stadium(site);
+  const dome=stadium(site,night);
   if(dome) group.add(dome);
   const texture=new THREE.Texture(data.map);
   texture.flipY=false;
@@ -150,7 +173,7 @@ export function streetScenes(scene,night){
       console.warn('City fallback',site.id,reason);
     }
     try{
-      const task=new Worker(new URL('./streets-worker.js?v=20261230111635',import.meta.url),{type:'module'});
+      const task=new Worker(new URL('./streets-worker.js?v=20261230125216',import.meta.url),{type:'module'});
       worker=task;
       task.onerror=e=>{e.preventDefault();fallback(e.message);task.terminate();if(task===worker) worker=null;};
       task.onmessage=({data})=>{
@@ -178,7 +201,7 @@ export function streetScenes(scene,night){
     if(site && site!==live?.site) load(site);
     if(ready && requested===site){
       try{
-        const next=realize(ready,site,mat,heightAt);
+        const next=realize(ready,site,mat,heightAt,night);
         live?.dispose();live=next;
         scene.add(live.group);
       }catch(e){ready.map.close();retryAt.set(site.id,performance.now()+30000);console.warn('City fallback',e);}

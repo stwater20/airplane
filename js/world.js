@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { canopy, controlTower } from './structures.js?v=20261230111635';
-import { airfieldDetail, airfieldMaterials } from './airfield-detail.js?v=20261230111635';
-import { cover, snowy } from './snow.js?v=20261230111635';
-import { COASTLINES, MOUNTAINS, AIRPORTS, toWorld } from './geo.js?v=20261230111635';
+import { canopy, controlTower } from './structures.js?v=20261230125216';
+import { airfieldDetail, airfieldMaterials } from './airfield-detail.js?v=20261230125216';
+import { cover, snowy } from './snow.js?v=20261230125216';
+import { COASTLINES, MOUNTAINS, AIRPORTS, toWorld } from './geo.js?v=20261230125216';
 
 export const RUNWAY_Y = 2.0;      // 跑道表面高度
 const LAND_Y = 1.0;
@@ -255,13 +255,54 @@ export function buildWorld(scene) {
   scene.add(sky);
 
   // 海洋：程式波浪法線＋菲涅耳反射＋太陽反光
-  const seaMat = new THREE.ShaderMaterial({
-    fog: true,
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
+  // 地形上的淺灘與外海共用同一個光照模型，接縫兩側有相同的波紋和倒影。
+  const ocean = scene.userData.ocean = {
+    uniforms: {
       reef: { value: new THREE.Vector2(toWorld(127.5, 26.28).x, toWorld(127.5, 26.28).z) },
+      detailMap: { value: vapor },
       time: { value: 0 }, deep: { value: new THREE.Color() }, skyCol: { value: new THREE.Color() },
       sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, sunInt: { value: 1 },
-    }]),
+    },
+    source: `
+      uniform sampler2D detailMap;
+      uniform vec2 reef;
+      uniform float time, sunInt;
+      uniform vec3 deep, skyCol, sunDir, sunCol;
+
+      vec3 oceanLight(vec2 p, float shelf, float surf){
+        vec3 V = normalize(cameraPosition - vec3(p.x,0.,p.y));
+        mat2 wind = mat2(.96,.28,-.28,.96);
+        vec2 q = wind*p;
+        // 兩組波系往不同方向傳播，紋理的 mipmap 讓遠方細浪自然消退。
+        vec3 swell = texture2D(detailMap, q/vec2(4920.,2630.) + vec2(.006,-.011)*time).rgb;
+        vec3 chop = texture2D(detailMap, (wind*q)/vec2(865.,345.) + vec2(-.014,-.043)*time).rgb;
+        vec3 spray = texture2D(detailMap, p/vec2(193.,86.) + vec2(.021,-.084)*time).rgb;
+        float current = texture2D(detailMap, p/17200. + .18*swell.bb).b;
+        vec2 g = (swell.rg-.5)*.15 + (chop.rg-.5)*.23 + (spray.rg-.5)*.17;
+        vec3 N = normalize(vec3(g.x,1.,g.y));
+        float island = 1.-smoothstep(25000.,78000.,distance(p,reef));
+        float daylight = min(1.,sunInt)*(.08+.92*smoothstep(.018,.48,skyCol.g));
+        float currentLight = smoothstep(.25,.74,current*.73+swell.b*.27);
+        vec3 water = deep*(.68+.46*currentLight);
+        water = mix(water,vec3(.001,.32,.42)*daylight, island*(.13+.54*currentLight));
+        vec3 shallows = mix(vec3(.018,.26,.25),vec3(.016,.68,.58),island);
+        water = mix(water,shallows*daylight,shelf*(.48+.46*island));
+        water += vec3(.14,.19,.14)*daylight*shelf*shelf;
+        water *= .86+.25*chop.b+.09*spray.b;
+        float fres = pow(1.-clamp(dot(N,V),.0,1.),4.);
+        vec3 col = mix(water,skyCol,.045+.78*fres);
+        vec3 R = reflect(-V,N);
+        float sd = max(dot(R,sunDir),0.);
+        col += sunCol * sunInt * (pow(sd,260.)*2.9 + pow(sd,18.)*.10);
+        float alignment = max(0.,dot(normalize(R.xz+.00001),normalize(sunDir.xz)));
+        float streak = pow(alignment,45.)*exp(-abs(R.y-sunDir.y)*5.);
+        col += sunCol*sunInt*streak*(.19+.83*chop.b)*(1.-smoothstep(.1,.56,sunDir.y));
+        return mix(col,skyCol*.53+vec3(.63)*daylight,surf*(.28+.7*spray.b));
+      }`,
+  };
+  const seaMat = new THREE.ShaderMaterial({
+    fog: true,
+    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...ocean.uniforms },
     vertexShader: `
       #include <common>
       #include <fog_pars_vertex>
@@ -278,33 +319,11 @@ export function buildWorld(scene) {
       #include <common>
       #include <fog_pars_fragment>
       #include <logdepthbuf_pars_fragment>
-      uniform vec2 reef; uniform float time, sunInt; uniform vec3 deep, skyCol, sunDir, sunCol;
+      ${ocean.source}
       varying vec3 vW;
       void main(){
         #include <logdepthbuf_fragment>
-        vec2 p = vW.xz; float t = time;
-        vec2 d1 = normalize(vec2(1.0, 0.3)), d2 = normalize(vec2(-0.4, 1.0)), d3 = normalize(vec2(0.7, -0.8)), d4 = normalize(vec2(-1.0, -0.2));
-        vec2 g = d1 * cos(dot(d1, p) * 0.021 + t * 1.1) * 0.6 + d2 * cos(dot(d2, p) * 0.037 + t * 1.5) * 0.4
-               + d3 * cos(dot(d3, p) * 0.093 + t * 2.2) * 0.25 + d4 * cos(dot(d4, p) * 0.21 + t * 3.1) * 0.15;
-        vec3 V = normalize(cameraPosition - vW);
-        float dist = length(cameraPosition - vW);
-        float k = 0.18 * clamp(800.0 / dist, .012, 1.);
-        float waterPatch = sin(p.x * .0013 + sin(p.y * .0025)) * sin(p.y * .0027 + cos(p.x * .0021));
-        float lagoon = (1. - smoothstep(25000.,78000.,distance(p,reef))) * (.31 + .19 * waterPatch);
-        vec3 water = mix(deep,vec3(.006,.50,.53)*min(1.,sunInt),lagoon);
-        vec3 N = normalize(vec3(-g.x * k, 1.0, -g.y * k));
-        float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0);
-        vec3 col = mix(water, skyCol, 0.055 + 0.83 * fres);
-        vec3 R = reflect(-V, N);
-        float sd = max(dot(R, sunDir), 0.0);
-        col += sunCol * (pow(sd, 220.0) * 2.5 + pow(sd, 18.0) * 0.12) * sunInt;
-        // 遠處細長的日照光帶與近處跳動的反光分開取樣。
-        float alignment = max(0.,dot(normalize(R.xz + .00001), normalize(sunDir.xz)));
-        float streak = pow(alignment, 42.) * exp(-abs(V.y-sunDir.y)*4.7);
-        float ripple = .6 + .4 * sin(dot(p,vec2(.039,.115)) + 3.5*g.x + .54*t);
-        col += sunCol * sunInt * streak * (.22 + .72*ripple) * (1.-smoothstep(.1,.56,sunDir.y));
-        col += sunCol * sunInt * pow(sd, 60.) * smoothstep(.67,1.,g.x) * .45;
-        gl_FragColor = vec4(col, 1.0);
+        gl_FragColor = vec4(oceanLight(vW.xz,0.,0.), 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #include <fog_fragment>
